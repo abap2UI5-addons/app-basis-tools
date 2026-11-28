@@ -953,13 +953,14 @@ CLASS z2ui5_cl_tc_app_maint IMPLEMENTATION.
 
         " past the table buffer, as the check before the save reads it -
         " the rows of the selection
-        " BYPASSING BUFFER right after FROM: behind ORDER BY the 702 downport
-        " leaves it where 7.02 takes no addition
+        " INTO before WHERE (abaplint.jsonc, strict_sql): the 702 downport
+        " of abap2UI5's unit run leaves a trailing BYPASSING BUFFER behind
+        " ORDER BY, where 7.02 takes no addition
         SELECT *
           FROM (mv_table) BYPASSING BUFFER
+          INTO CORRESPONDING FIELDS OF TABLE @<table>
           WHERE (mv_where)
-          ORDER BY PRIMARY KEY
-          INTO CORRESPONDING FIELDS OF TABLE @<table>.
+          ORDER BY PRIMARY KEY.
 
         SORT <table>.
 
@@ -1039,11 +1040,14 @@ CLASS z2ui5_cl_tc_app_maint IMPLEMENTATION.
     " before another server's change, and the save compares with the
     " database
     TRY.
+        " INTO before WHERE (abaplint.jsonc, strict_sql): the 702 downport
+        " of abap2UI5's unit run leaves a trailing BYPASSING BUFFER behind
+        " ORDER BY, where 7.02 takes no addition
         SELECT *
           FROM (mv_table) BYPASSING BUFFER
+          INTO CORRESPONDING FIELDS OF TABLE @<db>
           WHERE (where_clause)
-          ORDER BY PRIMARY KEY
-          INTO CORRESPONDING FIELDS OF TABLE @<db>.
+          ORDER BY PRIMARY KEY.
       CATCH cx_root.
         CLEAR result.
     ENDTRY.

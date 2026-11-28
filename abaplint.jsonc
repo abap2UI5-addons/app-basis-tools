@@ -278,7 +278,12 @@
       "allowInTestclassIncludes": false,
       "exclude": []
     },
-    "strict_sql": true,
+    // the two SELECTs of the maintenance that bypass the table buffer: with
+    // INTO last the BYPASSING BUFFER behind it does not survive the 702
+    // downport of the unit run (abaplint 2.120.120) - valid 7.40 SQL there
+    "strict_sql": {
+      "exclude": ["_cl_tc_app_maint\\.clas\\.abap$"]
+    },
     "superfluous_value": true,
     "sy_modification": true,
     "tabl_enhancement_category": true,

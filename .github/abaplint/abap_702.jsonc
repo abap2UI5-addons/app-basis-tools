@@ -21,7 +21,7 @@
       // ui-kit: the popups, the layouts and the select-options (its downported 702 branch)
       "url": "https://github.com/abap2UI5-addons/ui-kit",
       "branch": "702",
-      "folder": "/ui-kit",
+      "folder": "/ui-kit-702",
       "files": "/src/**/*.*"
     }
   ],

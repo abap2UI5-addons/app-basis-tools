@@ -20,7 +20,6 @@ build/
 # .github/ci/README.md) and the folders it fills
 .deps/
 .ci-template/
-/abap2UI5-layout/
-/popups/
-.github/abaplint/abap2UI5-layout/
-.github/abaplint/popups/
+/ui-kit/
+.github/abaplint/ui-kit/
+.github/abaplint/ui-kit-702/
