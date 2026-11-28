@@ -1,0 +1,42 @@
+{
+  "master": "abap-util/abap-util",
+  "commit": "b8202278caea96530dcaa9e63097b3452bcbb1d9",
+  "rename": [
+    [
+      "z2ui5_cl_tc_util_context",
+      "zabaputil_cl_util_context"
+    ],
+    [
+      "z2ui5_cx_tc_util_error",
+      "zabaputil_cx_util_error"
+    ],
+    [
+      "z2ui5_cl_tc_util_xlsx",
+      "zabaputil_cl_util_xlsx"
+    ]
+  ],
+  "copies": [
+    {
+      "copy": "src/util/z2ui5_cl_tc_util_context.clas.abap",
+      "master": "src/zabaputil_cl_util_context.clas.abap",
+      "trimmed": true,
+      "settled": {
+        "json_parse": "calls this addon's own ajson copy (z2ui5_cl_tc_ajs, vendored from abap-util/mirror-ajson like the master's zabaputil_cl_ajson) - a rename, not drift",
+        "json_stringify": "same - this addon's own ajson copy",
+        "class_constructor": "trimmed to the constants the kept methods read - the master sets every constant of the catalog",
+        "rtti_get_t_fixvalues": "its local table type takes EMPTY KEY, not DEFAULT KEY - this addon's lint forbids a default key (avoid_use); the same rows"
+      },
+      "own": {
+        "db_get_table_name": "checks a bound table name before it reaches a dynamic FROM (a plain DDIC structure name, nothing else); not in the master yet - to be synced back"
+      }
+    },
+    {
+      "copy": "src/util/z2ui5_cl_tc_util_xlsx.clas.abap",
+      "master": "src/zabaputil_cl_util_xlsx.clas.abap"
+    },
+    {
+      "copy": "src/util/z2ui5_cx_tc_util_error.clas.abap",
+      "master": "src/zabaputil_cx_util_error.clas.abap"
+    }
+  ]
+}

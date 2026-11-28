@@ -1,0 +1,26 @@
+downport
+node_modules
+output
+# the linter's README badges: every run rewrites them, CI publishes them to
+# the `badges` branch - never committed here
+.github/badges/
+.github/abaplint/output/
+.github/abaplint/rename-deps/
+.github/abaplint/rename_run.json
+/.rename_run.json
+.github/out/
+site/node_modules/
+site/.vitepress/cache/
+site/.vitepress/dist/
+build/
+# the abap2UI5 checkout npm run unit builds in
+.unit/
+
+# the shared CI template: the sibling checkouts of pin-deps.mjs (rap-ext
+# .github/ci/README.md) and the folders it fills
+.deps/
+.ci-template/
+/abap2UI5-layout/
+/popups/
+.github/abaplint/abap2UI5-layout/
+.github/abaplint/popups/
