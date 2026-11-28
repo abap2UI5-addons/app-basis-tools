@@ -11,7 +11,7 @@ INTERFACE z2ui5_if_tc_embed
   " The App is in an unsaved state - Message pops up when leaving
   DATA mv_change_active     TYPE abap_bool.
 
-  DATA ms_transport         TYPE z2ui5_cl_tc_util_context=>ty_s_transport.
+  DATA ms_transport         TYPE z2ui5_cl_uik_util_context=>ty_s_transport.
 
   TYPES:
     "! What a caller sets before the app runs - z2ui5_cl_tc_app_maint=>factory( ),

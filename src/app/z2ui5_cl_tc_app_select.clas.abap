@@ -95,7 +95,7 @@ CLASS z2ui5_cl_tc_app_select IMPLEMENTATION.
     DATA lt_filter TYPE z2ui5_cl_uik_util_context=>ty_t_filter_multi.
 
     TRY.
-        DATA(lt_comp) = z2ui5_cl_tc_util_context=>rtti_get_t_attri_by_table_name( tabname ).
+        DATA(lt_comp) = z2ui5_cl_uik_util_context=>rtti_get_t_attri_by_table_name( tabname ).
       CATCH cx_root.
         RETURN.
     ENDTRY.
@@ -246,7 +246,7 @@ CLASS z2ui5_cl_tc_app_select IMPLEMENTATION.
     mv_tabname = to_upper( mv_tabname ).
     mv_tabname_loaded = mv_tabname.
     IF mv_tabname IS NOT INITIAL.
-      mr_table = z2ui5_cl_tc_util_context=>rtti_create_tab_by_name( mv_tabname ).
+      mr_table = z2ui5_cl_uik_util_context=>rtti_create_tab_by_name( mv_tabname ).
       IF mr_table IS BOUND.
         " the selection variants are shared by display and maintenance
         mo_multiselect = z2ui5_cl_uik_var_filter=>factory_by_name(

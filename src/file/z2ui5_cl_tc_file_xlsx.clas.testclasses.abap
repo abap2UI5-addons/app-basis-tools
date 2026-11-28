@@ -44,10 +44,10 @@ CLASS ltcl_unit_test IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD part.
-    DATA(lt_file) = z2ui5_cl_tc_util_context=>zip_unpack( file ).
+    DATA(lt_file) = z2ui5_cl_uik_util_context=>zip_unpack( file ).
     LOOP AT lt_file INTO DATA(ls_file).
       IF ls_file-name = name.
-        result = z2ui5_cl_tc_util_context=>conv_get_string_by_xstring( ls_file-content ).
+        result = z2ui5_cl_uik_util_context=>conv_get_string_by_xstring( ls_file-content ).
       ENDIF.
     ENDLOOP.
   ENDMETHOD.
@@ -146,7 +146,7 @@ CLASS ltcl_unit_test IMPLEMENTATION.
         z2ui5_cl_tc_file_xlsx=>get_xlsx_by_table( val          = rows( )
                                                   fieldcatalog = VALUE #( ( name = `CARRID` position = 1 ) ) ).
         cl_abap_unit_assert=>fail( `a catalog that shows no column has to raise` ).
-      CATCH z2ui5_cx_tc_util_error INTO DATA(x).
+      CATCH z2ui5_cx_uik_util_error INTO DATA(x).
         cl_abap_unit_assert=>assert_true( xsdbool( x->get_text( ) CS `XLSX_NO_COLUMN` ) ).
     ENDTRY.
   ENDMETHOD.
@@ -180,7 +180,7 @@ CLASS ltcl_unit_test IMPLEMENTATION.
     TRY.
         z2ui5_cl_tc_file_xlsx=>get_table_by_xlsx( CONV xstring( `48656C6C6F` ) ).
         cl_abap_unit_assert=>fail( `a file that is no workbook has to raise` ).
-      CATCH z2ui5_cx_tc_util_error INTO DATA(x).
+      CATCH z2ui5_cx_uik_util_error INTO DATA(x).
         cl_abap_unit_assert=>assert_true( xsdbool( x->get_text( ) CS `XLSX_NO_WORKBOOK` ) ).
     ENDTRY.
   ENDMETHOD.

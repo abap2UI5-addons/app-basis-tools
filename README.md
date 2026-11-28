@@ -168,12 +168,12 @@ replace the names - in launchpad tiles and `?app_start=` links too:
 | `z2ui5_cl_tm_002` (table-maintenance) | `z2ui5_cl_tc_app_cluster` |
 | `z2ui5_cl_tm_pop` (table-maintenance) | `z2ui5_cl_tc_pop_edit` |
 | `z2ui5_if_tm_001` (table-maintenance) | `z2ui5_if_tc_embed` |
-| `z2ui5_cl_tm_context`, `z2ui5_cx_tm_error` | `z2ui5_cl_tc_util_context`, `z2ui5_cx_tc_util_error` |
+| `z2ui5_cl_tm_context`, `z2ui5_cx_tm_error` | `z2ui5_cl_uik_util_context`, `z2ui5_cx_uik_util_error` (ui-kit) |
 | `z2ui5_cl_tm_se16_01`, later `z2ui5_cl_se16_app_01` (se16n) | `z2ui5_cl_tc_app_select` |
 | `z2ui5_cl_tm_se16_02`, later `z2ui5_cl_se16_app_02` (se16n) | `z2ui5_cl_tc_app_display` |
 | `z2ui5_cl_tcl_app_00` (table-content-loader, the start page) | `z2ui5_cl_tc_app_start` |
 | `z2ui5_cl_tcl_app_01` - `_06` (table-content-loader) | **Export** in the display and the maintenance, **Import** in the maintenance |
-| `z2ui5_cl_tcl_xlsx`, `z2ui5_cl_tcl_xlsx_api` (table-content-loader) | `z2ui5_cl_tc_util_xlsx`, `z2ui5_cl_tc_file_xlsx` |
+| `z2ui5_cl_tcl_xlsx`, `z2ui5_cl_tcl_xlsx_api` (table-content-loader) | `z2ui5_cl_uik_util_xlsx` (ui-kit), `z2ui5_cl_tc_file_xlsx` |
 
 What changes beyond the names:
 
@@ -320,8 +320,8 @@ XLSX takes the medium texts of the data elements as headers and maps them
 back on import; a header with the field name works too. CSV and JSON name
 the columns after the fields. Dates in CSV may be `YYYYMMDD`, `YYYY-MM-DD` or
 `DD.MM.YYYY`. The classes behind it - `z2ui5_cl_tc_file`, the XLSX reader and
-writer `z2ui5_cl_tc_util_xlsx` and its wrapper `z2ui5_cl_tc_file_xlsx` - are in
-`src/02`.
+writer `z2ui5_cl_uik_util_xlsx` (from ui-kit) and its wrapper
+`z2ui5_cl_tc_file_xlsx` - are in `src/file` and ui-kit.
 
 ## Features
 

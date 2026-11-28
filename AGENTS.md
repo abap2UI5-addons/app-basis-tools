@@ -19,8 +19,6 @@ and CI gates every change. It is installed with abapGit and depends on the
 | --- | --- |
 | `src/app/` | The apps (`z2ui5_cl_tc_app_*`): the start page (`_start`), the selection (`_select`, also the entry of the maintenance in its maintain mode, and `get_where( )`, the WHERE clause of a filter on the fields of a table only), the result list of the display (`_display`), the maintenance (`_maint`) and the view cluster (`_cluster`); the row popup `z2ui5_cl_tc_pop_edit` and the embedding interface `z2ui5_if_tc_embed` |
 | `src/file/` | Export and import: `z2ui5_cl_tc_file` (a table as an XLSX, CSV or JSON file and back) and `z2ui5_cl_tc_file_xlsx`, the wrapper of the XLSX class |
-| `src/util/` | **Vendored copies from abap-util, see below**: `z2ui5_cl_tc_util_context`, `z2ui5_cx_tc_util_error`, `z2ui5_cl_tc_util_xlsx` |
-| `src/ajs/` | ajson, **vendored** from [abap-util/mirror-ajson](https://github.com/abap-util/mirror-ajson) by `.github/scripts/vendor-mirror.mjs` (`.github/vendor-mirror.json`, renamed to `z2ui5_*_tc_ajs*`) - never edited here, `noIssues` in every abaplint config |
 
 The maintenance with a selection (`mt_filter`, `mv_where`) reads, saves and
 deletes the rows of that selection only: `get_data( )` and the optimistic
@@ -39,39 +37,20 @@ over **the element this app renders into**, normally the `sap.m.Page`. It used
 to be the whole view, which the app then searched for a `Page` by name; the
 generic view builder has no such lookup.
 
-## The utility copy principle
+## Utilities: from ui-kit
 
-`z2ui5_cl_tc_util_context` is a **renamed copy** of `zabaputil_cl_util_context`
-from the [abap-util](https://github.com/abap-util/abap-util) master catalog,
-**trimmed to the members this repository uses** (DDIC/RTTI reads, conversion
-exits, messages, URL parameters) plus the private helpers, types and constants
-those need. `z2ui5_cx_tc_util_error` is `zabaputil_cx_util_error`, renamed and
-copied as-is, and `z2ui5_cl_tc_util_xlsx` is `zabaputil_cl_util_xlsx`, renamed
-and copied as-is. abapGit has no dependency management, so utilities are
-vendored, not referenced. It is the union of the copies of table-maintenance,
-se16n and table-content-loader (2026-11).
+This repository vendors no utilities of its own. It calls the abap-util
+classes ui-kit carries for the addons built on it: `z2ui5_cl_uik_util_context`
+(DDIC/RTTI reads, conversion exits, messages, URL parameters, CSV, JSON),
+`z2ui5_cl_uik_util_xlsx` (the .xlsx writer and reader behind
+`z2ui5_cl_tc_file_xlsx`) and `z2ui5_cx_uik_util_error`; JSON goes through
+ui-kit's ajson copy.
 
 1. **Nothing of abap2UI5-ext.** `z2ui5_cl_util*` and `z2ui5_cx_util_error`
-   left the core with its `src/99/01` for abap2UI5-ext; every
-   utility call goes through `z2ui5_cl_tc_util_context`, every utility exception is
-   `z2ui5_cx_tc_util_error`.
-2. **New methods are added locally** to `z2ui5_cl_tc_util_context`; if abap-util
-   already has the method, copy it from there with its private helpers.
-3. **Periodic AI sync-back** merges what was added or fixed here into abap-util.
-4. **Keep the copies close to the master.** `abaplint.jsonc` excludes both files
-   from the style rules the master does not follow (`avoid_use`,
-   `slow_parameter_passing`, `align_pseudo_comments`,
-   `classic_exceptions_overlap`, `prefer_string_template`); do not reformat
-   them.
-
-`.github/abap-util.json` names the copies and their masters for abap-util's
-`sync-check`: with abap-util checked out next to this repository,
-`node ../abap-util/.github/scripts/sync-check.mjs --consumer . --report`
-lists every method whose body or declaration differs from the master and
-every method only this copy has. `commit` is the abap-util commit the copies
-match: run the script without `--report` at that commit and it fails on any
-difference that is not named under `settled` or `own`. After a refresh, set
-`commit` to the commit the copies were taken from.
+   left the core with its `src/99/01` for abap2UI5-ext.
+2. **A utility this repository needs and ui-kit has not** is added to ui-kit's
+   copy (from the abap-util master, with its helpers), not here - ui-kit's
+   AGENTS.md, "Utility Access".
 
 ## Dependencies
 

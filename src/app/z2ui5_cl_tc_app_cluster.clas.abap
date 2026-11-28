@@ -41,7 +41,7 @@ CLASS z2ui5_cl_tc_app_cluster DEFINITION
     DATA mv_shown_key      TYPE string.
     " the tab asked for while the shown one had unsaved changes
     DATA mv_pending_key    TYPE string.
-    DATA ms_transport      TYPE z2ui5_cl_tc_util_context=>ty_s_transport.
+    DATA ms_transport      TYPE z2ui5_cl_uik_util_context=>ty_s_transport.
 
     METHODS init.
 
@@ -103,10 +103,10 @@ CLASS z2ui5_cl_tc_app_cluster IMPLEMENTATION.
     DATA(lt_startup) = client->get( )-t_comp_params.
     DATA(lv_tables) = VALUE string( lt_startup[ n = `tables` ]-v OPTIONAL ).
     IF lv_tables IS INITIAL.
-      lv_tables = z2ui5_cl_tc_util_context=>url_param_get( val = `tables`
+      lv_tables = z2ui5_cl_uik_util_context=>url_param_get( val = `tables`
                                                     url = client->get( )-s_config-search ).
     ENDIF.
-    mv_title = z2ui5_cl_tc_util_context=>url_param_get( val = `title`
+    mv_title = z2ui5_cl_uik_util_context=>url_param_get( val = `title`
                                                  url = client->get( )-s_config-search ).
     IF mv_title IS INITIAL.
       mv_title = VALUE #( lt_startup[ n = `title` ]-v OPTIONAL ).
@@ -122,7 +122,7 @@ CLASS z2ui5_cl_tc_app_cluster IMPLEMENTATION.
         CONTINUE.
       ENDIF.
       INSERT VALUE #( tabname = lv_name
-                      text    = z2ui5_cl_tc_util_context=>rtti_get_table_desrc( lv_name )
+                      text    = z2ui5_cl_uik_util_context=>rtti_get_table_desrc( lv_name )
                       count   = get_count( lv_name ) ) INTO TABLE mt_table.
     ENDLOOP.
 

@@ -31,7 +31,7 @@ CLASS z2ui5_cl_tc_pop_edit DEFINITION
       IMPORTING
         io_table      TYPE REF TO data
         iv_row_id     TYPE string
-        it_dfies      TYPE z2ui5_cl_tc_util_context=>ty_t_dfies
+        it_dfies      TYPE z2ui5_cl_uik_util_context=>ty_t_dfies
         is_layout     TYPE REF TO z2ui5_cl_uik_layo_manager OPTIONAL
         iv_edit_mode  TYPE abap_bool
         iv_copy_mode  TYPE abap_bool OPTIONAL
@@ -57,7 +57,7 @@ CLASS z2ui5_cl_tc_pop_edit DEFINITION
     DATA mv_f4_fname  TYPE string.
     DATA mv_shlpfield TYPE string.
 
-    DATA mt_dfies     TYPE z2ui5_cl_tc_util_context=>ty_t_dfies.
+    DATA mt_dfies     TYPE z2ui5_cl_uik_util_context=>ty_t_dfies.
     " Importing
     DATA mv_tabname   TYPE string.
 
@@ -92,7 +92,7 @@ CLASS z2ui5_cl_tc_pop_edit DEFINITION
     "! field name - a popup opened by another app may come without a layout
     METHODS get_label
       IMPORTING
-        dfies         TYPE z2ui5_cl_tc_util_context=>ty_s_dfies
+        dfies         TYPE z2ui5_cl_uik_util_context=>ty_s_dfies
       RETURNING
         VALUE(result) TYPE string.
 
@@ -406,7 +406,7 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
 
     IF rollname IS NOT INITIAL.
       TRY.
-          result = z2ui5_cl_tc_util_context=>rtti_get_data_element_texts( rollname )-long.
+          result = z2ui5_cl_uik_util_context=>rtti_get_data_element_texts( rollname )-long.
         CATCH cx_root.
           CLEAR result.
       ENDTRY.
@@ -509,7 +509,7 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
   METHOD get_fixval.
 
     DATA comp        TYPE cl_abap_structdescr=>component_table.
-    DATA lt_fixval   TYPE z2ui5_cl_tc_util_context=>ty_t_fix_val.
+    DATA lt_fixval   TYPE z2ui5_cl_uik_util_context=>ty_t_fix_val.
     DATA structdescr TYPE REF TO cl_abap_structdescr.
 
     FIELD-SYMBOLS <s_fixval> TYPE any.
@@ -537,7 +537,7 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
         CONTINUE.
       ENDIF.
 
-      <fixval> = z2ui5_cl_tc_util_context=>rtti_get_t_ddic_fixed_values( dfies->rollname ).
+      <fixval> = z2ui5_cl_uik_util_context=>rtti_get_t_ddic_fixed_values( dfies->rollname ).
 
     ENDLOOP.
 
@@ -682,9 +682,9 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
         " the entered value goes there first, as in the branch below
         <value_tab> = <value_struc>.
         TRY.
-            z2ui5_cl_tc_util_context=>conv_exit( EXPORTING convexit = dfies-convexit
+            z2ui5_cl_uik_util_context=>conv_exit( EXPORTING convexit = dfies-convexit
                                           CHANGING  value    = <value_tab> ).
-          CATCH z2ui5_cx_tc_util_error ##NO_HANDLER.
+          CATCH z2ui5_cx_uik_util_error ##NO_HANDLER.
             " the exit refused the value or does not exist - the value
             " stays as it was entered
         ENDTRY.
@@ -809,7 +809,7 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
     ENDIF.
 
     TRY.
-        DATA(comp) = z2ui5_cl_tc_util_context=>rtti_get_t_attri_by_any( io_table ).
+        DATA(comp) = z2ui5_cl_uik_util_context=>rtti_get_t_attri_by_any( io_table ).
       CATCH cx_root ##NO_HANDLER.
     ENDTRY.
 

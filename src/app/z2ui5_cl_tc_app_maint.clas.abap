@@ -104,7 +104,7 @@ CLASS z2ui5_cl_tc_app_maint DEFINITION
     " clause is built from the filter in on_init( )
     DATA mt_filter         TYPE z2ui5_cl_uik_util_context=>ty_t_filter_multi.
     DATA mv_where          TYPE string.
-    DATA mt_dfies          TYPE z2ui5_cl_tc_util_context=>ty_t_dfies.
+    DATA mt_dfies          TYPE z2ui5_cl_uik_util_context=>ty_t_dfies.
     DATA client            TYPE REF TO z2ui5_if_client.
     DATA check_initialized TYPE abap_bool.
     DATA mv_multi_edit     TYPE abap_bool.
@@ -388,7 +388,7 @@ CLASS z2ui5_cl_tc_app_maint IMPLEMENTATION.
   METHOD get_text_by_dtel.
 
     TRY.
-        DATA(texts) = z2ui5_cl_tc_util_context=>rtti_get_data_element_texts( roll ).
+        DATA(texts) = z2ui5_cl_uik_util_context=>rtti_get_data_element_texts( roll ).
 
         CASE type.
           WHEN 'L'.
@@ -416,7 +416,7 @@ CLASS z2ui5_cl_tc_app_maint IMPLEMENTATION.
   METHOD get_text_by_msg.
 
     TRY.
-        result = z2ui5_cl_tc_util_context=>msg_get_by_msg( id = id
+        result = z2ui5_cl_uik_util_context=>msg_get_by_msg( id = id
                                                       no = no
                                                       v1 = v1 )-text.
       CATCH cx_root.
@@ -456,7 +456,7 @@ CLASS z2ui5_cl_tc_app_maint IMPLEMENTATION.
     " ABAP Cloud records nothing on a request (popups' bus_tr_add( ) has no
     " Cloud branch, and its request list stays empty) - no popup to ask for
     " one that would not be written
-    IF ms_transport IS INITIAL AND z2ui5_cl_tc_util_context=>check_abap_cloud( ) = abap_true.
+    IF ms_transport IS INITIAL AND z2ui5_cl_uik_util_context=>check_abap_cloud( ) = abap_true.
       ms_transport-locl = abap_true.
     ENDIF.
 
@@ -515,7 +515,7 @@ CLASS z2ui5_cl_tc_app_maint IMPLEMENTATION.
         RETURN.
       ENDIF.
 
-      DATA(comp) = z2ui5_cl_tc_util_context=>rtti_get_t_attri_by_table_name( mv_table ).
+      DATA(comp) = z2ui5_cl_uik_util_context=>rtti_get_t_attri_by_table_name( mv_table ).
 
       TRY.
 
@@ -639,7 +639,7 @@ CLASS z2ui5_cl_tc_app_maint IMPLEMENTATION.
 
       " a buffered table would show the old entries until the next buffer
       " synchronisation - here, in the app, after a refresh
-      z2ui5_cl_tc_util_context=>db_reset_table_buffer( mv_table ).
+      z2ui5_cl_uik_util_context=>db_reset_table_buffer( mv_table ).
 
       " what was saved is the database state the next save compares
       " against - the deletions are done, rows added since can be deleted
@@ -779,7 +779,7 @@ CLASS z2ui5_cl_tc_app_maint IMPLEMENTATION.
     DATA lv_contflag TYPE c LENGTH 1.
     DATA lv_option   TYPE c LENGTH 1.
 
-    IF z2ui5_cl_tc_util_context=>check_abap_cloud( ) = abap_true.
+    IF z2ui5_cl_uik_util_context=>check_abap_cloud( ) = abap_true.
       RETURN.
     ENDIF.
 
@@ -856,7 +856,7 @@ CLASS z2ui5_cl_tc_app_maint IMPLEMENTATION.
       ENDIF.
       ASSIGN db->* TO <tab>.
 
-      DATA(comp) = z2ui5_cl_tc_util_context=>rtti_get_t_attri_by_table_name( mv_table ).
+      DATA(comp) = z2ui5_cl_uik_util_context=>rtti_get_t_attri_by_table_name( mv_table ).
 
       TRY.
 
@@ -908,7 +908,7 @@ CLASS z2ui5_cl_tc_app_maint IMPLEMENTATION.
 
     TRY.
 
-        DATA(comp) = z2ui5_cl_tc_util_context=>rtti_get_t_attri_by_table_name( mv_table ).
+        DATA(comp) = z2ui5_cl_uik_util_context=>rtti_get_t_attri_by_table_name( mv_table ).
 
         IF xsdbool( line_exists( comp[ name = mc_row_id ] ) ) = abap_false.
           INSERT LINES OF VALUE cl_abap_structdescr=>component_table(
@@ -1126,7 +1126,7 @@ CLASS z2ui5_cl_tc_app_maint IMPLEMENTATION.
     FIELD-SYMBOLS <varkey> TYPE any.
 
     result = abap_true.
-    IF z2ui5_cl_tc_util_context=>check_abap_cloud( ) = abap_true.
+    IF z2ui5_cl_uik_util_context=>check_abap_cloud( ) = abap_true.
       RETURN.
     ENDIF.
 
@@ -1202,7 +1202,7 @@ CLASS z2ui5_cl_tc_app_maint IMPLEMENTATION.
     DATA lr_varkey  TYPE REF TO data.
     FIELD-SYMBOLS <varkey> TYPE any.
 
-    IF z2ui5_cl_tc_util_context=>check_abap_cloud( ) = abap_true.
+    IF z2ui5_cl_uik_util_context=>check_abap_cloud( ) = abap_true.
       RETURN.
     ENDIF.
 
@@ -1267,7 +1267,7 @@ CLASS z2ui5_cl_tc_app_maint IMPLEMENTATION.
     result = abap_true.
     IF mv_lock_active = abap_true
         OR ms_config-read_only = abap_true
-        OR z2ui5_cl_tc_util_context=>check_abap_cloud( ) = abap_true.
+        OR z2ui5_cl_uik_util_context=>check_abap_cloud( ) = abap_true.
       RETURN.
     ENDIF.
 
@@ -1312,7 +1312,7 @@ CLASS z2ui5_cl_tc_app_maint IMPLEMENTATION.
 
   METHOD get_dfies.
 
-    mt_dfies = z2ui5_cl_tc_util_context=>rtti_get_t_dfies_by_table_name( mv_table ).
+    mt_dfies = z2ui5_cl_uik_util_context=>rtti_get_t_dfies_by_table_name( mv_table ).
 
     " every check of the app and of the popup finds the client column by its
     " data type CLNT - ABAP Cloud answers the fields without one
@@ -1417,7 +1417,7 @@ CLASS z2ui5_cl_tc_app_maint IMPLEMENTATION.
       DATA(startup_params) = client->get( )-t_comp_params.
       DATA(tab) = VALUE string( startup_params[ n = 'table' ]-v OPTIONAL ).
       IF tab IS INITIAL.
-        tab = z2ui5_cl_tc_util_context=>url_param_get( val = 'table'
+        tab = z2ui5_cl_uik_util_context=>url_param_get( val = 'table'
                                                 url = client->get( )-s_config-search ).
       ENDIF.
 
@@ -1449,7 +1449,7 @@ CLASS z2ui5_cl_tc_app_maint IMPLEMENTATION.
     " every save was refused as changed in the database), and Delete and
     " Copy acted on the stored SELKZ values. Such a table is refused
     TRY.
-        DATA(lt_comp) = z2ui5_cl_tc_util_context=>rtti_get_t_attri_by_table_name( mv_table ).
+        DATA(lt_comp) = z2ui5_cl_uik_util_context=>rtti_get_t_attri_by_table_name( mv_table ).
       CATCH cx_root ##NO_HANDLER.
     ENDTRY.
     IF line_exists( lt_comp[ name = mc_row_id ] ) OR line_exists( lt_comp[ name = `SELKZ` ] ).
@@ -1716,7 +1716,7 @@ CLASS z2ui5_cl_tc_app_maint IMPLEMENTATION.
         )->ele( `Menu` ).
 
     " ABAP Cloud records nothing on a transport request - no menu for it
-    IF z2ui5_cl_tc_util_context=>check_abap_cloud( ) = abap_false.
+    IF z2ui5_cl_uik_util_context=>check_abap_cloud( ) = abap_false.
       menu->tag( `MenuItem`
           )->a( n = `icon`  v = 'sap-icon://shipping-status'
           )->a( n = `text`  v = get_txt( roll = 'ALLES_FUB' fallback = `Transport All Entries` )
@@ -2195,7 +2195,7 @@ CLASS z2ui5_cl_tc_app_maint IMPLEMENTATION.
     ENDIF.
 
     TRY.
-        DATA(rows) = z2ui5_cl_tc_util_context=>rtti_create_tab_by_name( mv_table ).
+        DATA(rows) = z2ui5_cl_uik_util_context=>rtti_create_tab_by_name( mv_table ).
         ASSIGN rows->* TO <rows>.
         z2ui5_cl_tc_file=>get_rows( EXPORTING content = ls_file-content
                                               format  = lv_format
@@ -2272,7 +2272,7 @@ CLASS z2ui5_cl_tc_app_maint IMPLEMENTATION.
       UNASSIGN <id>.
       ASSIGN COMPONENT mc_row_id OF STRUCTURE <line> TO <id>.
       IF <id> IS ASSIGNED.
-        <id> = z2ui5_cl_tc_util_context=>uuid_get_c32( ).
+        <id> = z2ui5_cl_uik_util_context=>uuid_get_c32( ).
       ENDIF.
       INSERT VALUE #( key   = key-key
                       tabix = lines( <tmp> ) ) INTO TABLE key_index.
@@ -2297,7 +2297,7 @@ CLASS z2ui5_cl_tc_app_maint IMPLEMENTATION.
     " that is not X used to hide the tile's startup parameter
     DATA(startup_params) = client->get( )-t_comp_params.
     DATA(lt_value) = VALUE string_table(
-        ( z2ui5_cl_tc_util_context=>url_param_get( val = 'readonly'
+        ( z2ui5_cl_uik_util_context=>url_param_get( val = 'readonly'
                                               url = client->get( )-s_config-search ) )
         ( VALUE #( startup_params[ n = 'readonly' ]-v OPTIONAL ) ) ).
 

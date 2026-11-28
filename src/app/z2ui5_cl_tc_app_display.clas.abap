@@ -92,7 +92,7 @@ CLASS z2ui5_cl_tc_app_display IMPLEMENTATION.
     FIELD-SYMBOLS <tab> TYPE STANDARD TABLE.
 
     TRY.
-        DATA(lr_rows) = z2ui5_cl_tc_util_context=>rtti_create_tab_by_name( mo_prev->mv_tabname ).
+        DATA(lr_rows) = z2ui5_cl_uik_util_context=>rtti_create_tab_by_name( mo_prev->mv_tabname ).
         DATA(lv_more) = read( max_rows = mc_max_rows_export
                               data     = lr_rows ).
         ASSIGN lr_rows->* TO <tab>.
@@ -225,7 +225,7 @@ CLASS z2ui5_cl_tc_app_display IMPLEMENTATION.
   METHOD on_init.
 
     mo_prev = CAST #( client->get_app_prev( ) ).
-    mr_table = z2ui5_cl_tc_util_context=>rtti_create_tab_by_name( mo_prev->mv_tabname ).
+    mr_table = z2ui5_cl_uik_util_context=>rtti_create_tab_by_name( mo_prev->mv_tabname ).
     set_data( ).
 
     IF mo_layout IS NOT BOUND.

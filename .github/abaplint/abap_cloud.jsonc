@@ -1,8 +1,6 @@
 {
     "global": {
-      "files": "/../../src/**/*.*",
-      // the vendored ajson copy (src/ajs, .github/scripts/vendor-mirror.mjs) - never edited here
-      "noIssues": ["/../../src/ajs/"]
+      "files": "/../../src/**/*.*"
     },
     "dependencies": [
     {

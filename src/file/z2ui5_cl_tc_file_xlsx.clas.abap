@@ -1,7 +1,7 @@
 "! The XLSX format of the upload and the download app (05, 06): a sheet out
 "! of a table, laid out by the settings and the field catalog app 06 lets
 "! the user edit, and the first sheet of a file as a table. The files are
-"! written and read by z2ui5_cl_tc_util_xlsx - plain ABAP, no abap2xlsx - so the
+"! written and read by z2ui5_cl_uik_util_xlsx - plain ABAP, no abap2xlsx - so the
 "! apps run on ABAP Cloud and on 7.02 as they do on Standard ABAP.
 CLASS z2ui5_cl_tc_file_xlsx DEFINITION
   PUBLIC
@@ -69,7 +69,7 @@ CLASS z2ui5_cl_tc_file_xlsx DEFINITION
 
     "! The first sheet of a file as a table of strings whose components are
     "! named after the header row. Unbound for a sheet without a cell;
-    "! z2ui5_cx_tc_util_error for a file that is no .xlsx workbook
+    "! z2ui5_cx_uik_util_error for a file that is no .xlsx workbook
     CLASS-METHODS get_table_by_xlsx
       IMPORTING
         val           TYPE xstring
@@ -112,10 +112,10 @@ CLASS z2ui5_cl_tc_file_xlsx IMPLEMENTATION.
 
     DATA ls_field TYPE ty_s_xlsx.
 
-    DATA(lt_comp) = z2ui5_cl_tc_util_context=>rtti_get_t_attri_by_any( val ).
+    DATA(lt_comp) = z2ui5_cl_uik_util_context=>rtti_get_t_attri_by_any( val ).
     LOOP AT lt_comp REFERENCE INTO DATA(lr_comp).
       " a structure, a table or a reference in a row is no column
-      IF lr_comp->type->kind <> z2ui5_cl_tc_util_context=>cv_typedescr_kind_elem.
+      IF lr_comp->type->kind <> z2ui5_cl_uik_util_context=>cv_typedescr_kind_elem.
         CONTINUE.
       ENDIF.
 
@@ -125,7 +125,7 @@ CLASS z2ui5_cl_tc_file_xlsx IMPLEMENTATION.
       ls_field-visible = abap_true.
       IF lr_comp->type->is_ddic_type( ) = abap_true.
         TRY.
-            DATA(ls_text) = z2ui5_cl_tc_util_context=>rtti_get_data_element_texts(
+            DATA(ls_text) = z2ui5_cl_uik_util_context=>rtti_get_data_element_texts(
                                 lr_comp->type->get_relative_name( ) ).
             ls_field-header = ls_text-medium.
             IF ls_field-header IS INITIAL.
@@ -146,7 +146,7 @@ CLASS z2ui5_cl_tc_file_xlsx IMPLEMENTATION.
 
   METHOD get_xlsx_by_table.
 
-    DATA ls_layout TYPE z2ui5_cl_tc_util_xlsx=>ty_s_layout.
+    DATA ls_layout TYPE z2ui5_cl_uik_util_xlsx=>ty_s_layout.
 
     DATA(lt_fieldcatalog) = fieldcatalog.
     IF lt_fieldcatalog IS INITIAL.
@@ -173,7 +173,7 @@ CLASS z2ui5_cl_tc_file_xlsx IMPLEMENTATION.
     ENDLOOP.
     IF ls_layout-t_column IS INITIAL.
       " an empty column list would be every field to the XLSX class
-      RAISE EXCEPTION TYPE z2ui5_cx_tc_util_error
+      RAISE EXCEPTION TYPE z2ui5_cx_uik_util_error
         EXPORTING
           val = `XLSX_NO_COLUMN - the field catalog shows no column`.
     ENDIF.
@@ -188,7 +188,7 @@ CLASS z2ui5_cl_tc_file_xlsx IMPLEMENTATION.
     ls_layout-auto_filter = ls_settings-filter.
     ls_layout-freeze_header = ls_settings-freeze_header.
 
-    result = z2ui5_cl_tc_util_xlsx=>factory(
+    result = z2ui5_cl_uik_util_xlsx=>factory(
         )->add_sheet( val    = val
                       name   = title
                       layout = ls_layout
@@ -199,7 +199,7 @@ CLASS z2ui5_cl_tc_file_xlsx IMPLEMENTATION.
 
   METHOD get_table_by_xlsx.
 
-    result = z2ui5_cl_tc_util_xlsx=>factory_by_xlsx( val )->get_table_ref( ).
+    result = z2ui5_cl_uik_util_xlsx=>factory_by_xlsx( val )->get_table_ref( ).
 
   ENDMETHOD.
 
