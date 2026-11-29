@@ -158,6 +158,13 @@ CLASS z2ui5_cl_asc_app_select IMPLEMENTATION.
           client->nav_app_leave( ).
           RETURN.
         ENDIF.
+        " the hook decides who may see the rows (z2ui5_if_asc_auth)
+        IF z2ui5_cl_asc_auth=>check( action = z2ui5_if_asc_auth=>cs_action-table_display
+                                     object = mv_tabname_loaded ) = abap_false.
+          client->message_box_display( text = |You are not authorized to display table { mv_tabname_loaded }.|
+                                       type = `error` ).
+          RETURN.
+        ENDIF.
         mv_check_list_open = abap_true.
 
         CREATE OBJECT temp2 TYPE z2ui5_cl_asc_app_display.
