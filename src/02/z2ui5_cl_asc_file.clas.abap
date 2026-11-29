@@ -1,5 +1,5 @@
 "! Export and import of table rows as a file - JSON, CSV or XLSX. The table
-"! display (z2ui5_cl_tc_app_display) and the maintenance (z2ui5_cl_tc_app_maint)
+"! display (z2ui5_cl_asc_app_display) and the maintenance (z2ui5_cl_asc_app_maint)
 "! write a file with get_file( ) and hand it to the browser with download( );
 "! the maintenance reads one back with get_rows( ).
 "!
@@ -7,7 +7,7 @@
 "! every column after its component, XLSX writes the medium text of the data
 "! element as the header and get_rows( ) maps that text back to the
 "! component.
-CLASS z2ui5_cl_tc_file DEFINITION
+CLASS z2ui5_cl_asc_file DEFINITION
   PUBLIC FINAL
   CREATE PUBLIC.
 
@@ -46,7 +46,7 @@ CLASS z2ui5_cl_tc_file DEFINITION
     "! sequence.
     CLASS-METHODS get_fields_by_layout
       IMPORTING
-        layout        TYPE REF TO z2ui5_cl_uik_layo_manager
+        layout        TYPE REF TO z2ui5_cl_utk_layo_manager
       RETURNING
         VALUE(result) TYPE string_table.
 
@@ -59,7 +59,7 @@ CLASS z2ui5_cl_tc_file DEFINITION
 
     "! The rows of a file into result. A column goes to the component of its
     "! name (XLSX: or of its header text), every value converted to the type
-    "! of the component; a value that does not fit raises z2ui5_cx_uik_util_error
+    "! of the component; a value that does not fit raises z2ui5_cx_utk_util_error
     "! with its row and column.
     "! @parameter content | the bytes of the file
     "! @parameter format  | one of cs_format
@@ -109,14 +109,14 @@ CLASS z2ui5_cl_tc_file DEFINITION
 ENDCLASS.
 
 
-CLASS z2ui5_cl_tc_file IMPLEMENTATION.
+CLASS z2ui5_cl_asc_file IMPLEMENTATION.
 
   METHOD get_file.
 
     FIELD-SYMBOLS <rows> TYPE STANDARD TABLE.
 
     DATA lv_format TYPE string.
-        DATA lt_catalog TYPE z2ui5_cl_tc_file_xlsx=>ty_t_xlsx.
+        DATA lt_catalog TYPE z2ui5_cl_asc_file_xlsx=>ty_t_xlsx.
           DATA temp17 LIKE LINE OF lt_catalog.
           DATA lr_column LIKE REF TO temp17.
             DATA temp18 LIKE sy-subrc.
@@ -129,7 +129,7 @@ CLASS z2ui5_cl_tc_file IMPLEMENTATION.
 
       WHEN cs_format-xlsx.
 
-        lt_catalog = z2ui5_cl_tc_file_xlsx=>get_fieldcatalog( val ).
+        lt_catalog = z2ui5_cl_asc_file_xlsx=>get_fieldcatalog( val ).
         IF fields IS NOT INITIAL.
 
 
@@ -143,7 +143,7 @@ CLASS z2ui5_cl_tc_file IMPLEMENTATION.
             lr_column->visible = temp1.
           ENDLOOP.
         ENDIF.
-        result-content = z2ui5_cl_tc_file_xlsx=>get_xlsx_by_table( val          = val
+        result-content = z2ui5_cl_asc_file_xlsx=>get_xlsx_by_table( val          = val
                                                                   title        = name
                                                                   fieldcatalog = lt_catalog ).
         result-mimetype = `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`.
@@ -154,17 +154,17 @@ CLASS z2ui5_cl_tc_file IMPLEMENTATION.
                                         fields = fields ).
         ASSIGN lr_rows->* TO <rows>.
         IF lv_format = cs_format-csv.
-          result-content = z2ui5_cl_uik_util_context=>conv_get_xstring_by_string(
-                               z2ui5_cl_uik_util_context=>itab_get_csv_by_itab( <rows> ) ).
+          result-content = z2ui5_cl_utk_util_context=>conv_get_xstring_by_string(
+                               z2ui5_cl_utk_util_context=>itab_get_csv_by_itab( <rows> ) ).
           result-mimetype = `text/csv`.
         ELSE.
-          result-content = z2ui5_cl_uik_util_context=>conv_get_xstring_by_string(
-                               z2ui5_cl_uik_util_context=>json_stringify( <rows> ) ).
+          result-content = z2ui5_cl_utk_util_context=>conv_get_xstring_by_string(
+                               z2ui5_cl_utk_util_context=>json_stringify( <rows> ) ).
           result-mimetype = `application/json`.
         ENDIF.
 
       WHEN OTHERS.
-        RAISE EXCEPTION TYPE z2ui5_cx_uik_util_error
+        RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
           EXPORTING
             val = |No file format { format } - JSON, CSV or XLSX|.
 
@@ -212,12 +212,12 @@ CLASS z2ui5_cl_tc_file IMPLEMENTATION.
 
   METHOD get_rows.
     DATA lv_format TYPE string.
-        DATA lt_column TYPE z2ui5_cl_uik_util_xlsx=>ty_t_column.
-        DATA temp21 TYPE z2ui5_cl_tc_file_xlsx=>ty_t_xlsx.
+        DATA lt_column TYPE z2ui5_cl_utk_util_xlsx=>ty_t_column.
+        DATA temp21 TYPE z2ui5_cl_asc_file_xlsx=>ty_t_xlsx.
         DATA temp1 LIKE LINE OF temp21.
         DATA lr_field LIKE REF TO temp1.
-          DATA temp22 TYPE z2ui5_cl_uik_util_xlsx=>ty_s_column.
-        DATA temp2 TYPE REF TO z2ui5_cl_uik_util_xlsx.
+          DATA temp22 TYPE z2ui5_cl_utk_util_xlsx=>ty_s_column.
+        DATA temp2 TYPE REF TO z2ui5_cl_utk_util_xlsx.
 
     CLEAR result.
 
@@ -228,18 +228,18 @@ CLASS z2ui5_cl_tc_file IMPLEMENTATION.
     CASE lv_format.
 
       WHEN cs_format-json.
-        z2ui5_cl_uik_util_context=>json_parse( EXPORTING val  = z2ui5_cl_uik_util_context=>conv_get_string_by_xstring( content )
+        z2ui5_cl_utk_util_context=>json_parse( EXPORTING val  = z2ui5_cl_utk_util_context=>conv_get_string_by_xstring( content )
                                          CHANGING  data = result ).
 
       WHEN cs_format-csv.
-        get_rows_by_csv( EXPORTING val    = z2ui5_cl_uik_util_context=>conv_get_string_by_xstring( content )
+        get_rows_by_csv( EXPORTING val    = z2ui5_cl_utk_util_context=>conv_get_string_by_xstring( content )
                          CHANGING  result = result ).
 
       WHEN cs_format-xlsx.
         " the header texts get_file( ) writes, mapped back to the components
 
 
-        temp21 = z2ui5_cl_tc_file_xlsx=>get_fieldcatalog( result ).
+        temp21 = z2ui5_cl_asc_file_xlsx=>get_fieldcatalog( result ).
 
 
         LOOP AT temp21 REFERENCE INTO lr_field.
@@ -250,12 +250,12 @@ CLASS z2ui5_cl_tc_file IMPLEMENTATION.
           INSERT temp22 INTO TABLE lt_column.
         ENDLOOP.
 
-        temp2 = z2ui5_cl_uik_util_xlsx=>factory_by_xlsx( content ).
+        temp2 = z2ui5_cl_utk_util_xlsx=>factory_by_xlsx( content ).
         temp2->get_table( EXPORTING t_column = lt_column
                                                                  IMPORTING result   = result ).
 
       WHEN OTHERS.
-        RAISE EXCEPTION TYPE z2ui5_cx_uik_util_error
+        RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
           EXPORTING
             val = |No file format { format } - JSON, CSV or XLSX|.
 
@@ -276,14 +276,14 @@ CLASS z2ui5_cl_tc_file IMPLEMENTATION.
       DATA temp23 LIKE LINE OF lt_comp.
       DATA lr_comp LIKE REF TO temp23.
         FIELD-SYMBOLS <cell> TYPE any.
-    lr_csv = z2ui5_cl_uik_util_context=>itab_get_itab_by_csv( val ).
+    lr_csv = z2ui5_cl_utk_util_context=>itab_get_itab_by_csv( val ).
     IF lr_csv IS NOT BOUND.
       RETURN.
     ENDIF.
     ASSIGN lr_csv->* TO <csv>.
 
 
-    lt_comp = z2ui5_cl_uik_util_context=>rtti_get_t_attri_by_any( result ).
+    lt_comp = z2ui5_cl_utk_util_context=>rtti_get_t_attri_by_any( result ).
 
 
     LOOP AT <csv> ASSIGNING <csv_row>.
@@ -336,7 +336,7 @@ CLASS z2ui5_cl_tc_file IMPLEMENTATION.
         field = lv_value.
 
       CATCH cx_sy_conversion_error INTO lx_conversion.
-        RAISE EXCEPTION TYPE z2ui5_cx_uik_util_error
+        RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
           EXPORTING
             val      = |Row { row }, column { column }: "{ val }" does not fit the column|
             previous = lx_conversion.
@@ -360,7 +360,7 @@ CLASS z2ui5_cl_tc_file IMPLEMENTATION.
     DATA lo_table TYPE REF TO cl_abap_tabledescr.
     FIELD-SYMBOLS <line> TYPE ANY.
       FIELD-SYMBOLS <target> TYPE any.
-    lt_all = z2ui5_cl_uik_util_context=>rtti_get_t_attri_by_any( val ).
+    lt_all = z2ui5_cl_utk_util_context=>rtti_get_t_attri_by_any( val ).
 
 
     IF fields IS INITIAL.
@@ -395,7 +395,7 @@ CLASS z2ui5_cl_tc_file IMPLEMENTATION.
     ENDIF.
 
     IF lt_comp IS INITIAL.
-      RAISE EXCEPTION TYPE z2ui5_cx_uik_util_error
+      RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
         EXPORTING
           val = `The file would have no column`.
     ENDIF.
@@ -420,7 +420,7 @@ CLASS z2ui5_cl_tc_file IMPLEMENTATION.
     DATA temp2 LIKE LINE OF temp28.
     CLEAR temp28.
 
-    temp2 = |data:{ file-mimetype };base64,{ z2ui5_cl_uik_util_context=>conv_encode_x_base64( file-content ) }|.
+    temp2 = |data:{ file-mimetype };base64,{ z2ui5_cl_utk_util_context=>conv_encode_x_base64( file-content ) }|.
     INSERT temp2 INTO TABLE temp28.
     INSERT file-name INTO TABLE temp28.
     client->follow_up_action(

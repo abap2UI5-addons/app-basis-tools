@@ -1,20 +1,54 @@
-CLASS z2ui5_cl_tc_app_maint DEFINITION
+CLASS z2ui5_cl_asc_app_maint DEFINITION
   PUBLIC
   CREATE PUBLIC.
 
   PUBLIC SECTION.
     INTERFACES z2ui5_if_app.
-    INTERFACES z2ui5_if_tc_embed.
+    " the embedding: what a view cluster (z2ui5_cl_asc_app_cluster) sets and reads
+    " Rerendering needed
+    DATA mv_view_display      TYPE abap_bool.
+    " View from a view cluster: the element this app renders INTO - normally the
+    " sap.m.Page. It used to be the whole view, which the app then searched for a
+    " `Page`; the generic view builder cannot look an element up by name, so an
+    " embedder now passes the node directly.
+    DATA mo_parent_view       TYPE REF TO z2ui5_cl_ui5_view_builder.
+    " The App is in an unsaved state - Message pops up when leaving
+    DATA mv_change_active     TYPE abap_bool.
 
-    ALIASES mo_parent_view       FOR z2ui5_if_tc_embed~mo_parent_view.
-    ALIASES mv_view_display      FOR z2ui5_if_tc_embed~mv_view_display.
-    ALIASES mv_change_active     FOR z2ui5_if_tc_embed~mv_change_active.
-    ALIASES set_main_app_data    FOR z2ui5_if_tc_embed~set_app_data.
-    ALIASES ms_transport         FOR z2ui5_if_tc_embed~ms_transport.
-    ALIASES ms_config            FOR z2ui5_if_tc_embed~ms_config.
-    ALIASES release_lock         FOR z2ui5_if_tc_embed~release_lock.
+    DATA ms_transport         TYPE z2ui5_cl_utk_util_context=>ty_s_transport.
 
-    DATA mo_layout       TYPE REF TO z2ui5_cl_uik_layo_manager.
+    TYPES:
+      "! What a caller sets before the app runs - z2ui5_cl_asc_app_maint=>factory( ),
+      "! or ms_config directly on an instance it embeds
+      BEGIN OF ty_s_config,
+        "! show the entries only: no add, copy, delete, multi-edit, save or
+        "! transport, and the row popup opens with every input disabled.
+        "! Also the URL parameter (or launchpad startup parameter) readonly=X
+        read_only       TYPE abap_bool,
+        "! the fourth key (handle04) of the column layouts saved with
+        "! layout-management, next to the class name, the table and
+        "! SIMPLE_VIEW - e.g. an organisational unit, so that each one keeps
+        "! layouts of its own. Empty (the default): one set per table
+        layout_handle04 TYPE string,
+      END OF ty_s_config.
+
+    DATA ms_config            TYPE ty_s_config.
+
+    METHODS set_main_app_data
+      IMPORTING
+        data TYPE string.
+
+    "! Release the edit lock of the table and switch the session back to
+    "! stateless - for an embedder that drops this instance while it holds
+    "! the lock (a view cluster on a tab change). Nothing if none is held.
+    "! An embedder passes its client of this roundtrip: the instance holds the
+    "! client of the last roundtrip it ran in, and the switch to stateless
+    "! made there does not reach the current response.
+    METHODS release_lock
+      IMPORTING
+        client TYPE REF TO z2ui5_if_client OPTIONAL.
+
+    DATA mo_layout       TYPE REF TO z2ui5_cl_utk_layo_manager.
     DATA mv_search_value TYPE string.
     DATA mt_table        TYPE REF TO data.
     DATA mt_table_tmp    TYPE REF TO data.
@@ -37,25 +71,25 @@ CLASS z2ui5_cl_tc_app_maint DEFINITION
 
     "! The maintenance of one table, to start with nav_app_call( ) or as the
     "! app of a launchpad tile of your own - next to the start by URL
-    "! (?app_start=z2ui5_cl_tc_app_maint&amp;table=...).
+    "! (?app_start=z2ui5_cl_asc_app_maint&amp;table=...).
     "! @parameter i_table  | the database table - empty: the app opens the
-    "!                       selection (z2ui5_cl_tc_app_select) first
+    "!                       selection (z2ui5_cl_asc_app_select) first
     "! @parameter i_config | read-only mode and the layout key handle04 -
-    "!                       see z2ui5_if_tc_embed=>ty_s_config
+    "!                       see ty_s_config
     "! @parameter i_filter | only the rows of this filter are read and
     "!                       maintained - empty: every row of the table
     CLASS-METHODS factory
       IMPORTING
         i_table       TYPE clike
-        i_config      TYPE z2ui5_if_tc_embed=>ty_s_config OPTIONAL
-        i_filter      TYPE z2ui5_cl_uik_util_context=>ty_t_filter_multi OPTIONAL
+        i_config      TYPE ty_s_config OPTIONAL
+        i_filter      TYPE z2ui5_cl_utk_util_context=>ty_t_filter_multi OPTIONAL
       RETURNING
-        VALUE(result) TYPE REF TO z2ui5_cl_tc_app_maint.
+        VALUE(result) TYPE REF TO z2ui5_cl_asc_app_maint.
 
     "! A text of data element roll - or fallback where the data element is
     "! not on the system or has no text (an EWM or S/4HANA system may lack
     "! the data elements the texts are borrowed from). The app and its popup
-    "! (z2ui5_cl_tc_pop_edit) take their texts from here.
+    "! (z2ui5_cl_asc_pop_edit) take their texts from here.
     "! @parameter roll     | the data element
     "! @parameter type     | L, M, S or H - the long, medium, short or heading
     "!                       text; any other value: the short text
@@ -102,9 +136,9 @@ CLASS z2ui5_cl_tc_app_maint DEFINITION
     DATA mv_table          TYPE string.
     " the selection: only its rows are read, saved and deleted - the WHERE
     " clause is built from the filter in on_init( )
-    DATA mt_filter         TYPE z2ui5_cl_uik_util_context=>ty_t_filter_multi.
+    DATA mt_filter         TYPE z2ui5_cl_utk_util_context=>ty_t_filter_multi.
     DATA mv_where          TYPE string.
-    DATA mt_dfies          TYPE z2ui5_cl_uik_util_context=>ty_t_dfies.
+    DATA mt_dfies          TYPE z2ui5_cl_utk_util_context=>ty_t_dfies.
     DATA client            TYPE REF TO z2ui5_if_client.
     DATA check_initialized TYPE abap_bool.
     DATA mv_multi_edit     TYPE abap_bool.
@@ -215,7 +249,7 @@ CLASS z2ui5_cl_tc_app_maint DEFINITION
       RETURNING
         VALUE(result) TYPE REF TO data.
 
-    "! the selection (z2ui5_cl_tc_app_select, maintain mode) - the table and
+    "! the selection (z2ui5_cl_asc_app_select, maintain mode) - the table and
     "! its filter, the current ones preset
     METHODS selection_open.
 
@@ -366,7 +400,7 @@ CLASS z2ui5_cl_tc_app_maint DEFINITION
 ENDCLASS.
 
 
-CLASS z2ui5_cl_tc_app_maint IMPLEMENTATION.
+CLASS z2ui5_cl_asc_app_maint IMPLEMENTATION.
 
   METHOD get_txt.
 
@@ -386,11 +420,11 @@ CLASS z2ui5_cl_tc_app_maint IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD get_text_by_dtel.
-        DATA texts TYPE z2ui5_cl_uik_util_context=>ty_s_data_element_text.
+        DATA texts TYPE z2ui5_cl_utk_util_context=>ty_s_data_element_text.
 
     TRY.
 
-        texts = z2ui5_cl_uik_util_context=>rtti_get_data_element_texts( roll ).
+        texts = z2ui5_cl_utk_util_context=>rtti_get_data_element_texts( roll ).
 
         CASE type.
           WHEN 'L'.
@@ -418,7 +452,7 @@ CLASS z2ui5_cl_tc_app_maint IMPLEMENTATION.
   METHOD get_text_by_msg.
 
     TRY.
-        result = z2ui5_cl_uik_util_context=>msg_get_by_msg( id = id
+        result = z2ui5_cl_utk_util_context=>msg_get_by_msg( id = id
                                                       no = no
                                                       v1 = v1 )-text.
       CATCH cx_root.
@@ -449,17 +483,17 @@ DATA key_set     TYPE temp11.
     " the client setting first, as SM30 does: a client that allows no
     " changes to customizing takes none from here either
     DATA lv_client_option TYPE string.
-      DATA keys TYPE z2ui5_cl_tc_app_maint=>ty_t_keys.
+      DATA keys TYPE z2ui5_cl_asc_app_maint=>ty_t_keys.
       DATA key LIKE LINE OF keys.
       DATA comp TYPE abap_component_tab.
           DATA struct_desc TYPE REF TO cl_abap_structdescr.
           DATA table_desc TYPE REF TO cl_abap_tabledescr.
           DATA lx_type TYPE REF TO cx_root.
-      DATA keys_org TYPE z2ui5_cl_tc_app_maint=>ty_t_keys.
+      DATA keys_org TYPE z2ui5_cl_asc_app_maint=>ty_t_keys.
       FIELD-SYMBOLS <line_org> TYPE ANY.
         DATA index_org LIKE sy-tabix.
-        DATA temp1 TYPE z2ui5_cl_tc_app_maint=>ty_s_keys.
-        DATA temp2 TYPE z2ui5_cl_tc_app_maint=>ty_s_keys.
+        DATA temp1 TYPE z2ui5_cl_asc_app_maint=>ty_s_keys.
+        DATA temp2 TYPE z2ui5_cl_asc_app_maint=>ty_s_keys.
         DATA key_org LIKE temp1.
         DATA temp3 LIKE sy-subrc.
         DATA temp4 LIKE sy-subrc.
@@ -484,7 +518,7 @@ DATA key_set     TYPE temp11.
     " ABAP Cloud records nothing on a request (popups' bus_tr_add( ) has no
     " Cloud branch, and its request list stays empty) - no popup to ask for
     " one that would not be written
-    IF ms_transport IS INITIAL AND z2ui5_cl_uik_util_context=>check_abap_cloud( ) = abap_true.
+    IF ms_transport IS INITIAL AND z2ui5_cl_utk_util_context=>check_abap_cloud( ) = abap_true.
       ms_transport-locl = abap_true.
     ENDIF.
 
@@ -494,7 +528,7 @@ DATA key_set     TYPE temp11.
       CLEAR ms_transport.
       client->message_toast_display( |Client { sy-mandt } records customizing changes automatically (SCC4) - choose a transport request.| ).
       mv_ucomm_tmp = `BUTTON_SAVE`.
-      client->nav_app_call( app           = z2ui5_cl_uik_pop_show_tr=>factory( )
+      client->nav_app_call( app           = z2ui5_cl_utk_pop_show_tr=>factory( )
                             keep_messages = abap_true ).
       RETURN.
     ENDIF.
@@ -502,7 +536,7 @@ DATA key_set     TYPE temp11.
     IF ms_transport IS INITIAL.
 
       mv_ucomm_tmp = client->get( )-event.
-      client->nav_app_call( z2ui5_cl_uik_pop_show_tr=>factory( ) ).
+      client->nav_app_call( z2ui5_cl_utk_pop_show_tr=>factory( ) ).
 
     ELSE.
 
@@ -546,7 +580,7 @@ DATA key_set     TYPE temp11.
       ENDIF.
 
 
-      comp = z2ui5_cl_uik_util_context=>rtti_get_t_attri_by_table_name( mv_table ).
+      comp = z2ui5_cl_utk_util_context=>rtti_get_t_attri_by_table_name( mv_table ).
 
       TRY.
 
@@ -643,7 +677,7 @@ DATA key_set     TYPE temp11.
 
           IF <del_org> IS NOT INITIAL.
             " sy-subrc 4 only means a row was no longer in the database
-            DELETE (mv_table) FROM TABLE <del_org>.
+            DELETE (mv_table) FROM TABLE @<del_org>.
           ENDIF.
 
 
@@ -653,10 +687,10 @@ DATA key_set     TYPE temp11.
           temp6 = sy-subrc.
           sy-subrc = temp7.
           IF temp6 = 0.
-            MODIFY (mv_table) FROM TABLE <tab_org>.
+            MODIFY (mv_table) FROM TABLE @<tab_org>.
           ELSE.
-            DELETE (mv_table) FROM TABLE <tab_org>.
-            INSERT (mv_table) FROM TABLE <tab_org>.
+            DELETE (mv_table) FROM TABLE @<tab_org>.
+            INSERT (mv_table) FROM TABLE @<tab_org>.
           ENDIF.
           subrc = sy-subrc.
 
@@ -685,12 +719,12 @@ DATA key_set     TYPE temp11.
 
           " the rows of the table and the deletions, as before - without a
           " commit of their own, the COMMIT below takes them with the rows
-          z2ui5_cl_uik_pop_show_tr=>add_data_to_tranport( ir_data      = t_table
+          z2ui5_cl_utk_pop_show_tr=>add_data_to_tranport( ir_data      = t_table
                                                       iv_tabname   = mv_table
                                                       is_transport = ms_transport
                                                       iv_commit    = abap_false ).
 
-          z2ui5_cl_uik_pop_show_tr=>add_data_to_tranport( ir_data      = t_table_del
+          z2ui5_cl_utk_pop_show_tr=>add_data_to_tranport( ir_data      = t_table_del
                                                       iv_tabname   = mv_table
                                                       is_transport = ms_transport
                                                       iv_commit    = abap_false ).
@@ -711,7 +745,7 @@ DATA key_set     TYPE temp11.
 
       " a buffered table would show the old entries until the next buffer
       " synchronisation - here, in the app, after a refresh
-      z2ui5_cl_uik_util_context=>db_reset_table_buffer( mv_table ).
+      z2ui5_cl_utk_util_context=>db_reset_table_buffer( mv_table ).
 
       " what was saved is the database state the next save compares
       " against - the deletions are done, rows added since can be deleted
@@ -810,7 +844,7 @@ DATA key_set     TYPE temp11.
     FIELD-SYMBOLS <line> TYPE any.
     FIELD-SYMBOLS <id>   TYPE any.
       DATA index LIKE sy-tabix.
-      DATA temp9 TYPE z2ui5_cl_tc_app_maint=>ty_s_row_index.
+      DATA temp9 TYPE z2ui5_cl_asc_app_maint=>ty_s_row_index.
 
     LOOP AT table ASSIGNING <line>.
 
@@ -839,7 +873,7 @@ DATA key_set     TYPE temp11.
     FIELD-SYMBOLS <tab_tmp> TYPE STANDARD TABLE.
     FIELD-SYMBOLS <line>    TYPE any.
     FIELD-SYMBOLS <id>      TYPE any.
-    DATA ids TYPE z2ui5_cl_tc_app_maint=>ty_t_row_index.
+    DATA ids TYPE z2ui5_cl_asc_app_maint=>ty_t_row_index.
       DATA temp10 LIKE sy-subrc.
 
     ASSIGN mt_table->* TO <tab>.
@@ -881,7 +915,7 @@ DATA key_set     TYPE temp11.
     DATA lv_t000 TYPE string.
         DATA lv_where TYPE string.
 
-    IF z2ui5_cl_uik_util_context=>check_abap_cloud( ) = abap_true.
+    IF z2ui5_cl_utk_util_context=>check_abap_cloud( ) = abap_true.
       RETURN.
     ENDIF.
 
@@ -906,8 +940,8 @@ DATA key_set     TYPE temp11.
         " customizing only (delivery class C or G) - application data is
         " not what the client's change option is about
         SELECT SINGLE contflag
-          FROM (lv_dd02l) INTO lv_contflag
-          WHERE tabname  = mv_table
+          FROM (lv_dd02l) INTO @lv_contflag
+          WHERE tabname  = @mv_table
             AND as4local = 'A'
             AND as4vers  = '0000'
           .
@@ -921,7 +955,7 @@ DATA key_set     TYPE temp11.
 
         lv_where = |MANDT = '{ sy-mandt }'|.
         SELECT SINGLE cccoractiv
-          FROM (lv_t000) INTO lv_option
+          FROM (lv_t000) INTO @lv_option
           WHERE (lv_where)
           .
         IF sy-subrc = 0.
@@ -950,7 +984,7 @@ DATA key_set     TYPE temp11.
     IF ms_transport IS INITIAL.
 
       mv_ucomm_tmp = client->get( )-event.
-      client->nav_app_call( z2ui5_cl_uik_pop_show_tr=>factory( ) ).
+      client->nav_app_call( z2ui5_cl_utk_pop_show_tr=>factory( ) ).
 
     ELSE.
 
@@ -974,7 +1008,7 @@ DATA key_set     TYPE temp11.
       ASSIGN db->* TO <tab>.
 
 
-      comp = z2ui5_cl_uik_util_context=>rtti_get_t_attri_by_table_name( mv_table ).
+      comp = z2ui5_cl_utk_util_context=>rtti_get_t_attri_by_table_name( mv_table ).
 
       TRY.
 
@@ -998,7 +1032,7 @@ DATA key_set     TYPE temp11.
       TRY.
           " the entries of the table only - deletions reach the transport
           " with the save that executes them
-          z2ui5_cl_uik_pop_show_tr=>add_data_to_tranport( ir_data      = t_table
+          z2ui5_cl_utk_pop_show_tr=>add_data_to_tranport( ir_data      = t_table
                                                       iv_tabname   = mv_table
                                                       is_transport = ms_transport ).
 
@@ -1041,7 +1075,7 @@ DATA key_set     TYPE temp11.
     TRY.
 
 
-        comp = z2ui5_cl_uik_util_context=>rtti_get_t_attri_by_table_name( mv_table ).
+        comp = z2ui5_cl_utk_util_context=>rtti_get_t_attri_by_table_name( mv_table ).
 
 
         READ TABLE comp WITH KEY name = mc_row_id TRANSPORTING NO FIELDS.
@@ -1123,7 +1157,7 @@ DATA key_set     TYPE temp11.
         " ORDER BY, where 7.02 takes no addition
         SELECT *
           FROM (mv_table) BYPASSING BUFFER
-          INTO CORRESPONDING FIELDS OF TABLE <table>
+          INTO CORRESPONDING FIELDS OF TABLE @<table>
           WHERE (mv_where)
           ORDER BY PRIMARY KEY.
 
@@ -1230,7 +1264,7 @@ DATA key_set     TYPE temp11.
         " ORDER BY, where 7.02 takes no addition
         SELECT *
           FROM (mv_table) BYPASSING BUFFER
-          INTO CORRESPONDING FIELDS OF TABLE <db>
+          INTO CORRESPONDING FIELDS OF TABLE @<db>
           WHERE (where_clause)
           ORDER BY PRIMARY KEY.
       CATCH cx_root.
@@ -1280,15 +1314,15 @@ DATA state_snapshot TYPE temp13.
 
     " the rows of the selection - the snapshot holds those only
     DATA db TYPE REF TO data.
-    DATA keys TYPE z2ui5_cl_tc_app_maint=>ty_t_keys.
+    DATA keys TYPE z2ui5_cl_asc_app_maint=>ty_t_keys.
     FIELD-SYMBOLS <line> TYPE ANY.
-      DATA temp21 TYPE z2ui5_cl_tc_app_maint=>ty_s_keys.
-      DATA temp22 TYPE z2ui5_cl_tc_app_maint=>ty_s_keys.
+      DATA temp21 TYPE z2ui5_cl_asc_app_maint=>ty_s_keys.
+      DATA temp22 TYPE z2ui5_cl_asc_app_maint=>ty_s_keys.
       DATA key LIKE temp21.
       DATA temp23 LIKE LINE OF state_db.
     FIELD-SYMBOLS <line_org> TYPE ANY.
-      DATA temp24 TYPE z2ui5_cl_tc_app_maint=>ty_s_keys.
-      DATA temp25 TYPE z2ui5_cl_tc_app_maint=>ty_s_keys.
+      DATA temp24 TYPE z2ui5_cl_asc_app_maint=>ty_s_keys.
+      DATA temp25 TYPE z2ui5_cl_asc_app_maint=>ty_s_keys.
       FIELD-SYMBOLS <hash> TYPE any.
         DATA temp26 LIKE LINE OF state_snapshot.
     DATA temp3 TYPE xsdboolean.
@@ -1361,7 +1395,7 @@ DATA state_snapshot TYPE temp13.
         DATA temp28 TYPE string.
 
     result = abap_true.
-    IF z2ui5_cl_uik_util_context=>check_abap_cloud( ) = abap_true.
+    IF z2ui5_cl_utk_util_context=>check_abap_cloud( ) = abap_true.
       RETURN.
     ENDIF.
 
@@ -1444,7 +1478,7 @@ DATA state_snapshot TYPE temp13.
     DATA lr_varkey  TYPE REF TO data.
     FIELD-SYMBOLS <varkey> TYPE any.
 
-    IF z2ui5_cl_uik_util_context=>check_abap_cloud( ) = abap_true.
+    IF z2ui5_cl_utk_util_context=>check_abap_cloud( ) = abap_true.
       RETURN.
     ENDIF.
 
@@ -1512,7 +1546,7 @@ DATA state_snapshot TYPE temp13.
     result = abap_true.
     IF mv_lock_active = abap_true
         OR ms_config-read_only = abap_true
-        OR z2ui5_cl_uik_util_context=>check_abap_cloud( ) = abap_true.
+        OR z2ui5_cl_utk_util_context=>check_abap_cloud( ) = abap_true.
       RETURN.
     ENDIF.
 
@@ -1537,7 +1571,7 @@ DATA state_snapshot TYPE temp13.
 
   ENDMETHOD.
 
-  METHOD z2ui5_if_tc_embed~release_lock.
+  METHOD release_lock.
 
     IF client IS BOUND.
       me->client = client.
@@ -1561,7 +1595,7 @@ DATA state_snapshot TYPE temp13.
     DATA temp32 LIKE LINE OF mt_dfies.
     DATA dfies LIKE REF TO temp32.
 
-    mt_dfies = z2ui5_cl_uik_util_context=>rtti_get_t_dfies_by_table_name( mv_table ).
+    mt_dfies = z2ui5_cl_utk_util_context=>rtti_get_t_dfies_by_table_name( mv_table ).
 
     " every check of the app and of the popup finds the client column by its
     " data type CLNT - ABAP Cloud answers the fields without one
@@ -1605,7 +1639,7 @@ DATA state_snapshot TYPE temp13.
     " the client is the first key field - on ABAP Cloud a column CLIENT (or
     " MANDT) of the built-in type CLNT, which RTTI shows as a CHAR 3
     " ASSIGN, not REF #( ... OPTIONAL ): the 702 downport drops the OPTIONAL
-    FIELD-SYMBOLS <dfies> TYPE z2ui5_cl_uik_util_context=>ty_s_dfies.
+    FIELD-SYMBOLS <dfies> TYPE z2ui5_cl_utk_util_context=>ty_s_dfies.
     READ TABLE mt_dfies WITH KEY keyflag = abap_true ASSIGNING <dfies>.
     IF <dfies> IS NOT ASSIGNED OR <dfies>-datatype IS NOT INITIAL.
       RETURN.
@@ -1652,7 +1686,7 @@ DATA state_snapshot TYPE temp13.
   METHOD on_init.
     get_table_name( ).
 
-    mv_where = z2ui5_cl_tc_app_select=>get_where( tabname = mv_table
+    mv_where = z2ui5_cl_asc_app_select=>get_where( tabname = mv_table
                                                 filter  = mt_filter ).
 
     " before get_data - the key fields of the snapshot come from mt_dfies
@@ -1692,7 +1726,7 @@ DATA state_snapshot TYPE temp13.
 
       tab = temp33.
       IF tab IS INITIAL.
-        tab = z2ui5_cl_uik_util_context=>url_param_get( val = 'table'
+        tab = z2ui5_cl_utk_util_context=>url_param_get( val = 'table'
                                                 url = client->get( )-s_config-search ).
       ENDIF.
 
@@ -1726,7 +1760,7 @@ DATA state_snapshot TYPE temp13.
     " Copy acted on the stored SELKZ values. Such a table is refused
     TRY.
 
-        lt_comp = z2ui5_cl_uik_util_context=>rtti_get_t_attri_by_table_name( mv_table ).
+        lt_comp = z2ui5_cl_utk_util_context=>rtti_get_t_attri_by_table_name( mv_table ).
       CATCH cx_root ##NO_HANDLER.
     ENDTRY.
 
@@ -1998,9 +2032,9 @@ DATA state_snapshot TYPE temp13.
                               )->ele( `Menu` ).
 
     CLEAR temp15.
-    INSERT z2ui5_cl_tc_file=>cs_format-xlsx INTO TABLE temp15.
-    INSERT z2ui5_cl_tc_file=>cs_format-csv INTO TABLE temp15.
-    INSERT z2ui5_cl_tc_file=>cs_format-json INTO TABLE temp15.
+    INSERT z2ui5_cl_asc_file=>cs_format-xlsx INTO TABLE temp15.
+    INSERT z2ui5_cl_asc_file=>cs_format-csv INTO TABLE temp15.
+    INSERT z2ui5_cl_asc_file=>cs_format-json INTO TABLE temp15.
 
     temp43 = temp15.
 
@@ -2069,7 +2103,7 @@ DATA state_snapshot TYPE temp13.
         )->ele( `Menu` ).
 
     " ABAP Cloud records nothing on a transport request - no menu for it
-    IF z2ui5_cl_uik_util_context=>check_abap_cloud( ) = abap_false.
+    IF z2ui5_cl_utk_util_context=>check_abap_cloud( ) = abap_false.
       menu->tag( `MenuItem`
           )->a( n = `icon`  v = 'sap-icon://shipping-status'
           )->a( n = `text`  v = get_txt( roll = 'ALLES_FUB' fallback = `Transport All Entries` )
@@ -2136,7 +2170,7 @@ DATA state_snapshot TYPE temp13.
       read_only = abap_true.
     ENDIF.
 
-    client->nav_app_call( z2ui5_cl_tc_pop_edit=>factory( io_table     = mt_table
+    client->nav_app_call( z2ui5_cl_asc_pop_edit=>factory( io_table     = mt_table
                                                     iv_row_id    = ls_arg
                                                     it_dfies     = mt_dfies
                                                     is_layout    = mo_layout
@@ -2285,7 +2319,7 @@ DATA state_snapshot TYPE temp13.
 
   METHOD on_event_main.
         DATA temp4 TYPE xsdboolean.
-        FIELD-SYMBOLS <selkz_column> TYPE z2ui5_cl_uik_layo_manager=>ty_s_positions.
+        FIELD-SYMBOLS <selkz_column> TYPE z2ui5_cl_utk_layo_manager=>ty_s_positions.
           DATA temp5 TYPE xsdboolean.
           FIELD-SYMBOLS <tab_edit> TYPE data.
           FIELD-SYMBOLS <tab_edit_tmp> TYPE data.
@@ -2334,7 +2368,7 @@ DATA state_snapshot TYPE temp13.
           RETURN.
         ENDIF.
 
-        client->nav_app_call( z2ui5_cl_tc_pop_edit=>factory( io_table     = mt_table
+        client->nav_app_call( z2ui5_cl_asc_pop_edit=>factory( io_table     = mt_table
                                                         iv_row_id    = ``
                                                         it_dfies     = mt_dfies
                                                         is_layout    = mo_layout
@@ -2417,7 +2451,7 @@ DATA state_snapshot TYPE temp13.
         IF check_change_allowed( ) = abap_false OR mv_multi_edit = abap_true OR edit_lock( ) = abap_false.
           RETURN.
         ENDIF.
-        client->nav_app_call( z2ui5_cl_uik_pop_file_ul=>factory( i_title = `Import - JSON, CSV or XLSX` ) ).
+        client->nav_app_call( z2ui5_cl_utk_pop_file_ul=>factory( i_title = `Import - JSON, CSV or XLSX` ) ).
 
       WHEN 'INPUT'.
 
@@ -2440,7 +2474,7 @@ DATA state_snapshot TYPE temp13.
     ELSE.
       temp49 = mv_table_input.
     ENDIF.
-    client->nav_app_call( z2ui5_cl_tc_app_select=>factory( i_mode   = z2ui5_cl_tc_app_select=>cs_mode-maintain
+    client->nav_app_call( z2ui5_cl_asc_app_select=>factory( i_mode   = z2ui5_cl_asc_app_select=>cs_mode-maintain
                                                          i_table  = temp49
                                                          i_filter = mt_filter ) ).
 
@@ -2448,8 +2482,8 @@ DATA state_snapshot TYPE temp13.
 
   METHOD on_after_selection.
 
-    DATA lo_selection TYPE REF TO z2ui5_cl_tc_app_select.
-    DATA ls_selection TYPE z2ui5_cl_tc_app_select=>ty_s_result.
+    DATA lo_selection TYPE REF TO z2ui5_cl_asc_app_select.
+    DATA ls_selection TYPE z2ui5_cl_asc_app_select=>ty_s_result.
 
     IF client->get( )-check_on_navigated = abap_false.
       RETURN.
@@ -2504,13 +2538,13 @@ DATA keys_new TYPE temp14.
 DATA keys_org TYPE temp15.
 
     FIELD-SYMBOLS <db> TYPE STANDARD TABLE.
-    DATA temp50 TYPE z2ui5_cl_tc_app_maint=>ty_t_keys.
+    DATA temp50 TYPE z2ui5_cl_asc_app_maint=>ty_t_keys.
     DATA key_org LIKE LINE OF temp50.
-    DATA temp51 TYPE z2ui5_cl_tc_app_maint=>ty_t_keys.
+    DATA temp51 TYPE z2ui5_cl_asc_app_maint=>ty_t_keys.
     DATA key LIKE LINE OF temp51.
       DATA temp52 LIKE sy-subrc.
     DATA db TYPE REF TO data.
-    DATA temp53 TYPE z2ui5_cl_tc_app_maint=>ty_t_keys.
+    DATA temp53 TYPE z2ui5_cl_asc_app_maint=>ty_t_keys.
     DATA key_db LIKE LINE OF temp53.
       DATA temp54 LIKE sy-subrc.
 
@@ -2579,7 +2613,7 @@ DATA keys_org TYPE temp15.
 
     " the columns of the layout, never the technical ROW_ID and SELKZ
 
-    fields = z2ui5_cl_tc_file=>get_fields_by_layout( mo_layout ).
+    fields = z2ui5_cl_asc_file=>get_fields_by_layout( mo_layout ).
     DELETE fields WHERE table_line = mc_row_id OR table_line = `SELKZ`.
     IF fields IS INITIAL.
 
@@ -2591,8 +2625,8 @@ DATA keys_org TYPE temp15.
     ENDIF.
 
     TRY.
-        z2ui5_cl_tc_file=>download( client = client
-                                    file   = z2ui5_cl_tc_file=>get_file( val    = <tab>
+        z2ui5_cl_asc_file=>download( client = client
+                                    file   = z2ui5_cl_asc_file=>get_file( val    = <tab>
                                                                          format = client->get_event_arg( )
                                                                          name   = mv_table
                                                                          fields = fields ) ).
@@ -2606,10 +2640,10 @@ DATA keys_org TYPE temp15.
 
   METHOD on_after_import.
 
-    DATA lo_upload TYPE REF TO z2ui5_cl_uik_pop_file_ul.
+    DATA lo_upload TYPE REF TO z2ui5_cl_utk_pop_file_ul.
 
     FIELD-SYMBOLS <rows> TYPE STANDARD TABLE.
-    DATA ls_file TYPE z2ui5_cl_uik_pop_file_ul=>ty_s_result.
+    DATA ls_file TYPE z2ui5_cl_utk_pop_file_ul=>ty_s_result.
     DATA lv_format TYPE string.
         DATA rows TYPE REF TO data.
         DATA lx_error TYPE REF TO cx_root.
@@ -2639,7 +2673,7 @@ DATA keys_org TYPE temp15.
     " lv_, not a plain format: the 702 downport writes `format = ...`, which
     " reads as the FORMAT statement
 
-    lv_format = z2ui5_cl_tc_file=>get_format_by_name( ls_file-name ).
+    lv_format = z2ui5_cl_asc_file=>get_format_by_name( ls_file-name ).
     IF lv_format IS INITIAL.
       client->message_box_display( text = |{ ls_file-name } is no .json, .csv or .xlsx file - nothing was imported.|
                                    type = `error` ).
@@ -2650,9 +2684,9 @@ DATA keys_org TYPE temp15.
 
     TRY.
 
-        rows = z2ui5_cl_uik_util_context=>rtti_create_tab_by_name( mv_table ).
+        rows = z2ui5_cl_utk_util_context=>rtti_create_tab_by_name( mv_table ).
         ASSIGN rows->* TO <rows>.
-        z2ui5_cl_tc_file=>get_rows( EXPORTING content = ls_file-content
+        z2ui5_cl_asc_file=>get_rows( EXPORTING content = ls_file-content
                                               format  = lv_format
                                     CHANGING  result  = <rows> ).
 
@@ -2696,13 +2730,13 @@ DATA key_index TYPE temp16.
     FIELD-SYMBOLS <hit>  TYPE ty_s_key_index.
     FIELD-SYMBOLS <line> TYPE any.
     FIELD-SYMBOLS <id>   TYPE any.
-    DATA temp56 TYPE z2ui5_cl_tc_app_maint=>ty_t_keys.
+    DATA temp56 TYPE z2ui5_cl_asc_app_maint=>ty_t_keys.
     DATA key_tmp LIKE LINE OF temp56.
       DATA temp57 TYPE ty_s_key_index.
-    DATA keys TYPE z2ui5_cl_tc_app_maint=>ty_t_keys.
+    DATA keys TYPE z2ui5_cl_asc_app_maint=>ty_t_keys.
     FIELD-SYMBOLS <row> TYPE ANY.
-      DATA temp58 TYPE z2ui5_cl_tc_app_maint=>ty_s_keys.
-      DATA temp59 TYPE z2ui5_cl_tc_app_maint=>ty_s_keys.
+      DATA temp58 TYPE z2ui5_cl_asc_app_maint=>ty_s_keys.
+      DATA temp59 TYPE z2ui5_cl_asc_app_maint=>ty_s_keys.
       DATA key LIKE temp58.
       DATA temp60 TYPE ty_s_key_index.
 
@@ -2756,7 +2790,7 @@ DATA key_index TYPE temp16.
       UNASSIGN <id>.
       ASSIGN COMPONENT mc_row_id OF STRUCTURE <line> TO <id>.
       IF <id> IS ASSIGNED.
-        <id> = z2ui5_cl_uik_util_context=>uuid_get_c32( ).
+        <id> = z2ui5_cl_utk_util_context=>uuid_get_c32( ).
       ENDIF.
 
       CLEAR temp60.
@@ -2791,7 +2825,7 @@ DATA key_index TYPE temp16.
     startup_params = client->get( )-t_comp_params.
 
     CLEAR temp61.
-    INSERT z2ui5_cl_uik_util_context=>url_param_get( val = 'readonly'
+    INSERT z2ui5_cl_utk_util_context=>url_param_get( val = 'readonly'
 url = client->get( )-s_config-search ) INTO TABLE temp61.
 
     CLEAR temp19.
@@ -2825,17 +2859,17 @@ url = client->get( )-s_config-search ) INTO TABLE temp61.
 
   ENDMETHOD.
 
-  METHOD z2ui5_if_tc_embed~set_app_data.
+  METHOD set_main_app_data.
     mv_table = data.
   ENDMETHOD.
 
   METHOD on_event_layout.
-    z2ui5_cl_uik_layo_pop=>on_event_layout( client = client
+    z2ui5_cl_utk_layo_pop=>on_event_layout( client = client
                                         layout = mo_layout ).
   ENDMETHOD.
 
   METHOD on_after_layout.
-        DATA temp63 TYPE REF TO z2ui5_cl_uik_layo_pop.
+        DATA temp63 TYPE REF TO z2ui5_cl_utk_layo_pop.
         DATA app LIKE temp63.
 
     " Kommen wir aus einer anderen APP
@@ -2864,17 +2898,17 @@ url = client->get( )-s_config-search ) INTO TABLE temp61.
   METHOD get_layout.
 
     DATA class TYPE abap_abstypename.
-      DATA control LIKE z2ui5_cl_uik_layo_manager=>m_table.
+      DATA control LIKE z2ui5_cl_utk_layo_manager=>m_table.
     class = cl_abap_classdescr=>get_class_name( me ).
     class = shift_left( val = class sub = `\CLASS=` ).
 
     IF mv_multi_edit = abap_false.
 
-      control = z2ui5_cl_uik_layo_manager=>m_table.
+      control = z2ui5_cl_utk_layo_manager=>m_table.
     ELSE.
-      control = z2ui5_cl_uik_layo_manager=>ui_table.
+      control = z2ui5_cl_utk_layo_manager=>ui_table.
     ENDIF.
-    mo_layout = z2ui5_cl_uik_layo_manager=>factory( control  = control
+    mo_layout = z2ui5_cl_utk_layo_manager=>factory( control  = control
                                                 data     = mt_table
                                                 handle01 = class
                                                 handle02 = mv_table
@@ -2884,7 +2918,7 @@ url = client->get( )-s_config-search ) INTO TABLE temp61.
   ENDMETHOD.
 
   METHOD on_after_transport.
-        DATA temp64 TYPE REF TO z2ui5_cl_uik_pop_show_tr.
+        DATA temp64 TYPE REF TO z2ui5_cl_utk_pop_show_tr.
         DATA app LIKE temp64.
     " Kommen wir aus einer anderen APP
     IF client->get( )-check_on_navigated = abap_false.
@@ -2938,7 +2972,7 @@ url = client->get( )-s_config-search ) INTO TABLE temp61.
       WHEN 'TRANSPORT_CHANGE'.
 
         mv_ucomm_tmp = client->get( )-event.
-        client->nav_app_call( z2ui5_cl_uik_pop_show_tr=>factory( ) ).
+        client->nav_app_call( z2ui5_cl_utk_pop_show_tr=>factory( ) ).
 
     ENDCASE.
 
@@ -2948,7 +2982,7 @@ url = client->get( )-s_config-search ) INTO TABLE temp61.
 
     " Set Selkz active!
     " ASSIGN, not REF #( ... OPTIONAL ): the 702 downport drops the OPTIONAL
-    FIELD-SYMBOLS <selkz_column> TYPE z2ui5_cl_uik_layo_manager=>ty_s_positions.
+    FIELD-SYMBOLS <selkz_column> TYPE z2ui5_cl_utk_layo_manager=>ty_s_positions.
     FIELD-SYMBOLS <tab> TYPE data.
     DATA table TYPE REF TO z2ui5_cl_ui5_view_builder.
     DATA toolbar TYPE REF TO z2ui5_cl_ui5_view_builder.
@@ -2981,7 +3015,7 @@ url = client->get( )-s_config-search ) INTO TABLE temp61.
                         )->ele( `OverflowToolbar`
                         )->tag( `ToolbarSpacer` ).
 
-    z2ui5_cl_uik_layo_pop=>render_layout_function( xml    = toolbar
+    z2ui5_cl_utk_layo_pop=>render_layout_function( xml    = toolbar
                                                client = client
                                                layout = mo_layout ).
 
@@ -3171,15 +3205,15 @@ url = client->get( )-s_config-search ) INTO TABLE temp61.
     FIELD-SYMBOLS <line_tmp>    TYPE any.
     FIELD-SYMBOLS <row>         TYPE any.
     FIELD-SYMBOLS <index_tmp>   TYPE ty_s_row_index.
-        DATA temp67 TYPE REF TO z2ui5_cl_tc_pop_edit.
+        DATA temp67 TYPE REF TO z2ui5_cl_asc_pop_edit.
         DATA app LIKE temp67.
-          DATA ids_shown TYPE z2ui5_cl_tc_app_maint=>ty_t_row_index.
-          DATA ids_changed TYPE z2ui5_cl_tc_app_maint=>ty_t_row_index.
+          DATA ids_shown TYPE z2ui5_cl_asc_app_maint=>ty_t_row_index.
+          DATA ids_changed TYPE z2ui5_cl_asc_app_maint=>ty_t_row_index.
             DATA temp68 LIKE sy-subrc.
             DATA temp21 LIKE sy-subrc.
             DATA temp22 LIKE sy-subrc.
             DATA temp69 LIKE sy-subrc.
-          DATA ids_tmp TYPE z2ui5_cl_tc_app_maint=>ty_t_row_index.
+          DATA ids_tmp TYPE z2ui5_cl_asc_app_maint=>ty_t_row_index.
 
     " Kommen wir aus einer anderen APP
     IF client->get( )-check_on_navigated = abap_false.

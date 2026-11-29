@@ -1,9 +1,9 @@
 "! The XLSX format of the upload and the download app (05, 06): a sheet out
 "! of a table, laid out by the settings and the field catalog app 06 lets
 "! the user edit, and the first sheet of a file as a table. The files are
-"! written and read by z2ui5_cl_uik_util_xlsx - plain ABAP, no abap2xlsx - so the
+"! written and read by z2ui5_cl_utk_util_xlsx - plain ABAP, no abap2xlsx - so the
 "! apps run on ABAP Cloud and on 7.02 as they do on Standard ABAP.
-CLASS z2ui5_cl_tc_file_xlsx DEFINITION
+CLASS z2ui5_cl_asc_file_xlsx DEFINITION
   PUBLIC
   FINAL
   CREATE PUBLIC .
@@ -69,7 +69,7 @@ CLASS z2ui5_cl_tc_file_xlsx DEFINITION
 
     "! The first sheet of a file as a table of strings whose components are
     "! named after the header row. Unbound for a sheet without a cell;
-    "! z2ui5_cx_uik_util_error for a file that is no .xlsx workbook
+    "! z2ui5_cx_utk_util_error for a file that is no .xlsx workbook
     CLASS-METHODS get_table_by_xlsx
       IMPORTING
         val           TYPE xstring
@@ -95,7 +95,7 @@ ENDCLASS.
 
 
 
-CLASS z2ui5_cl_tc_file_xlsx IMPLEMENTATION.
+CLASS z2ui5_cl_asc_file_xlsx IMPLEMENTATION.
 
 
   METHOD get_settings_default.
@@ -115,13 +115,13 @@ CLASS z2ui5_cl_tc_file_xlsx IMPLEMENTATION.
     DATA lt_comp TYPE abap_component_tab.
     DATA temp15 LIKE LINE OF lt_comp.
     DATA lr_comp LIKE REF TO temp15.
-            DATA ls_text TYPE z2ui5_cl_uik_util_context=>ty_s_data_element_text.
-    lt_comp = z2ui5_cl_uik_util_context=>rtti_get_t_attri_by_any( val ).
+            DATA ls_text TYPE z2ui5_cl_utk_util_context=>ty_s_data_element_text.
+    lt_comp = z2ui5_cl_utk_util_context=>rtti_get_t_attri_by_any( val ).
 
 
     LOOP AT lt_comp REFERENCE INTO lr_comp.
       " a structure, a table or a reference in a row is no column
-      IF lr_comp->type->kind <> z2ui5_cl_uik_util_context=>cv_typedescr_kind_elem.
+      IF lr_comp->type->kind <> z2ui5_cl_utk_util_context=>cv_typedescr_kind_elem.
         CONTINUE.
       ENDIF.
 
@@ -132,7 +132,7 @@ CLASS z2ui5_cl_tc_file_xlsx IMPLEMENTATION.
       IF lr_comp->type->is_ddic_type( ) = abap_true.
         TRY.
 
-            ls_text = z2ui5_cl_uik_util_context=>rtti_get_data_element_texts(
+            ls_text = z2ui5_cl_utk_util_context=>rtti_get_data_element_texts(
                                 lr_comp->type->get_relative_name( ) ).
             ls_field-header = ls_text-medium.
             IF ls_field-header IS INITIAL.
@@ -153,13 +153,13 @@ CLASS z2ui5_cl_tc_file_xlsx IMPLEMENTATION.
 
   METHOD get_xlsx_by_table.
 
-    DATA ls_layout TYPE z2ui5_cl_uik_util_xlsx=>ty_s_layout.
+    DATA ls_layout TYPE z2ui5_cl_utk_util_xlsx=>ty_s_layout.
 
     DATA lt_fieldcatalog LIKE fieldcatalog.
     DATA ls_settings LIKE settings.
     DATA temp16 LIKE LINE OF lt_fieldcatalog.
     DATA lr_field LIKE REF TO temp16.
-      DATA temp17 TYPE z2ui5_cl_uik_util_xlsx=>ty_s_column.
+      DATA temp17 TYPE z2ui5_cl_utk_util_xlsx=>ty_s_column.
     DATA temp1 TYPE xsdboolean.
     DATA temp2 TYPE xsdboolean.
     lt_fieldcatalog = fieldcatalog.
@@ -193,7 +193,7 @@ CLASS z2ui5_cl_tc_file_xlsx IMPLEMENTATION.
     ENDLOOP.
     IF ls_layout-t_column IS INITIAL.
       " an empty column list would be every field to the XLSX class
-      RAISE EXCEPTION TYPE z2ui5_cx_uik_util_error
+      RAISE EXCEPTION TYPE z2ui5_cx_utk_util_error
         EXPORTING
           val = `XLSX_NO_COLUMN - the field catalog shows no column`.
     ENDIF.
@@ -212,7 +212,7 @@ CLASS z2ui5_cl_tc_file_xlsx IMPLEMENTATION.
     ls_layout-auto_filter = ls_settings-filter.
     ls_layout-freeze_header = ls_settings-freeze_header.
 
-    result = z2ui5_cl_uik_util_xlsx=>factory(
+    result = z2ui5_cl_utk_util_xlsx=>factory(
         )->add_sheet( val    = val
                       name   = title
                       layout = ls_layout
@@ -223,7 +223,7 @@ CLASS z2ui5_cl_tc_file_xlsx IMPLEMENTATION.
 
   METHOD get_table_by_xlsx.
 
-    result = z2ui5_cl_uik_util_xlsx=>factory_by_xlsx( val )->get_table_ref( ).
+    result = z2ui5_cl_utk_util_xlsx=>factory_by_xlsx( val )->get_table_ref( ).
 
   ENDMETHOD.
 

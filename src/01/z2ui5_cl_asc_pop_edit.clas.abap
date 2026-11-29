@@ -1,4 +1,4 @@
-CLASS z2ui5_cl_tc_pop_edit DEFINITION
+CLASS z2ui5_cl_asc_pop_edit DEFINITION
   PUBLIC
   CREATE PUBLIC.
 
@@ -8,7 +8,7 @@ CLASS z2ui5_cl_tc_pop_edit DEFINITION
     DATA ms_fixval   TYPE REF TO data.
     DATA ms_data_row TYPE REF TO data.
     " Importing
-    DATA mo_layout   TYPE REF TO z2ui5_cl_uik_layo_manager.
+    DATA mo_layout   TYPE REF TO z2ui5_cl_utk_layo_manager.
     " the caller's table with the change of this popup - read it back once
     " the popup returned; after a cancel it is the table as it came in
     DATA mt_data     TYPE REF TO data.
@@ -17,7 +17,7 @@ CLASS z2ui5_cl_tc_pop_edit DEFINITION
     "! Read the table back from mt_data once the popup returned (the caller's
     "! on navigated); after a cancel it is io_table as it came in.
     "! @parameter io_table     | the rows - a standard table with a component
-    "!                           ROW_ID (z2ui5_cl_tc_app_maint=>mc_row_id)
+    "!                           ROW_ID (z2ui5_cl_asc_app_maint=>mc_row_id)
     "! @parameter iv_row_id    | ROW_ID of the row to edit; empty: add a row
     "! @parameter it_dfies     | the fields shown, in this order - leave out
     "!                           what is not to be shown
@@ -31,14 +31,14 @@ CLASS z2ui5_cl_tc_pop_edit DEFINITION
       IMPORTING
         io_table      TYPE REF TO data
         iv_row_id     TYPE string
-        it_dfies      TYPE z2ui5_cl_uik_util_context=>ty_t_dfies
-        is_layout     TYPE REF TO z2ui5_cl_uik_layo_manager OPTIONAL
+        it_dfies      TYPE z2ui5_cl_utk_util_context=>ty_t_dfies
+        is_layout     TYPE REF TO z2ui5_cl_utk_layo_manager OPTIONAL
         iv_edit_mode  TYPE abap_bool
         iv_copy_mode  TYPE abap_bool OPTIONAL
         iv_tabname    TYPE string
         iv_read_only  TYPE abap_bool DEFAULT abap_false
       RETURNING
-        VALUE(result) TYPE REF TO z2ui5_cl_tc_pop_edit.
+        VALUE(result) TYPE REF TO z2ui5_cl_asc_pop_edit.
 
   PROTECTED SECTION.
     DATA client       TYPE REF TO z2ui5_if_client.
@@ -57,7 +57,7 @@ CLASS z2ui5_cl_tc_pop_edit DEFINITION
     DATA mv_f4_fname  TYPE string.
     DATA mv_shlpfield TYPE string.
 
-    DATA mt_dfies     TYPE z2ui5_cl_uik_util_context=>ty_t_dfies.
+    DATA mt_dfies     TYPE z2ui5_cl_utk_util_context=>ty_t_dfies.
     " Importing
     DATA mv_tabname   TYPE string.
 
@@ -66,7 +66,7 @@ CLASS z2ui5_cl_tc_pop_edit DEFINITION
     METHODS on_event.
 
     "! A text of data element roll - or fallback, see
-    "! z2ui5_cl_tc_app_maint=>get_text_by_dtel
+    "! z2ui5_cl_asc_app_maint=>get_text_by_dtel
     METHODS get_txt
       IMPORTING
         roll          TYPE clike
@@ -76,7 +76,7 @@ CLASS z2ui5_cl_tc_pop_edit DEFINITION
         VALUE(result) TYPE string.
 
     "! The text of message no of class id - or fallback, see
-    "! z2ui5_cl_tc_app_maint=>get_text_by_msg
+    "! z2ui5_cl_asc_app_maint=>get_text_by_msg
     METHODS get_msg
       IMPORTING
         !id           TYPE clike
@@ -92,7 +92,7 @@ CLASS z2ui5_cl_tc_pop_edit DEFINITION
     "! field name - a popup opened by another app may come without a layout
     METHODS get_label
       IMPORTING
-        dfies         TYPE z2ui5_cl_uik_util_context=>ty_s_dfies
+        dfies         TYPE z2ui5_cl_utk_util_context=>ty_s_dfies
       RETURNING
         VALUE(result) TYPE string.
 
@@ -142,7 +142,7 @@ CLASS z2ui5_cl_tc_pop_edit DEFINITION
 ENDCLASS.
 
 
-CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
+CLASS z2ui5_cl_asc_pop_edit IMPLEMENTATION.
 
   METHOD z2ui5_if_app~main.
 
@@ -194,7 +194,7 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
 
 
       UNASSIGN <row_id>.
-      ASSIGN COMPONENT z2ui5_cl_tc_app_maint=>mc_row_id OF STRUCTURE <line> TO <row_id>.
+      ASSIGN COMPONENT z2ui5_cl_asc_app_maint=>mc_row_id OF STRUCTURE <line> TO <row_id>.
       IF <row_id> IS ASSIGNED AND <row_id> = mv_row_id.
         found = abap_true.
         EXIT.
@@ -477,8 +477,8 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
 
     DATA temp11 TYPE string.
     DATA rollname LIKE temp11.
-      DATA temp12 TYPE z2ui5_cl_uik_layo_manager=>ty_s_positions.
-      DATA temp13 TYPE z2ui5_cl_uik_layo_manager=>ty_s_positions.
+      DATA temp12 TYPE z2ui5_cl_utk_layo_manager=>ty_s_positions.
+      DATA temp13 TYPE z2ui5_cl_utk_layo_manager=>ty_s_positions.
       DATA layout LIKE temp12.
     temp11 = dfies-rollname.
 
@@ -500,7 +500,7 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
 
     IF rollname IS NOT INITIAL.
       TRY.
-          result = z2ui5_cl_uik_util_context=>rtti_get_data_element_texts( rollname )-long.
+          result = z2ui5_cl_utk_util_context=>rtti_get_data_element_texts( rollname )-long.
         CATCH cx_root.
           CLEAR result.
       ENDTRY.
@@ -586,7 +586,7 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
 
   METHOD get_txt.
 
-    result = z2ui5_cl_tc_app_maint=>get_text_by_dtel( roll     = roll
+    result = z2ui5_cl_asc_app_maint=>get_text_by_dtel( roll     = roll
                                                 type     = type
                                                 fallback = fallback ).
 
@@ -594,7 +594,7 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
 
   METHOD get_msg.
 
-    result = z2ui5_cl_tc_app_maint=>get_text_by_msg( id       = id
+    result = z2ui5_cl_asc_app_maint=>get_text_by_msg( id       = id
                                                no       = no
                                                fallback = fallback ).
 
@@ -603,7 +603,7 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
   METHOD get_fixval.
 
     DATA comp        TYPE cl_abap_structdescr=>component_table.
-    DATA lt_fixval   TYPE z2ui5_cl_uik_util_context=>ty_t_fix_val.
+    DATA lt_fixval   TYPE z2ui5_cl_utk_util_context=>ty_t_fix_val.
     DATA structdescr TYPE REF TO cl_abap_structdescr.
 
     FIELD-SYMBOLS <s_fixval> TYPE any.
@@ -643,7 +643,7 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
         CONTINUE.
       ENDIF.
 
-      <fixval> = z2ui5_cl_uik_util_context=>rtti_get_t_ddic_fixed_values( dfies->rollname ).
+      <fixval> = z2ui5_cl_utk_util_context=>rtti_get_t_ddic_fixed_values( dfies->rollname ).
 
     ENDLOOP.
 
@@ -701,7 +701,7 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
 
 
       UNASSIGN <row>.
-      ASSIGN COMPONENT z2ui5_cl_tc_app_maint=>mc_row_id OF STRUCTURE <line> TO <row>.
+      ASSIGN COMPONENT z2ui5_cl_asc_app_maint=>mc_row_id OF STRUCTURE <line> TO <row>.
       IF <row> IS NOT ASSIGNED.
         CONTINUE.
       ENDIF.
@@ -801,9 +801,9 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
         " the entered value goes there first, as in the branch below
         <value_tab> = <value_struc>.
         TRY.
-            z2ui5_cl_uik_util_context=>conv_exit( EXPORTING convexit = dfies-convexit
+            z2ui5_cl_utk_util_context=>conv_exit( EXPORTING convexit = dfies-convexit
                                           CHANGING  value    = <value_tab> ).
-          CATCH z2ui5_cx_uik_util_error ##NO_HANDLER.
+          CATCH z2ui5_cx_utk_util_error ##NO_HANDLER.
             " the exit refused the value or does not exist - the value
             " stays as it was entered
         ENDTRY.
@@ -844,7 +844,7 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
 
 
       UNASSIGN <row_id>.
-      ASSIGN COMPONENT z2ui5_cl_tc_app_maint=>mc_row_id OF STRUCTURE <line> TO <row_id>.
+      ASSIGN COMPONENT z2ui5_cl_asc_app_maint=>mc_row_id OF STRUCTURE <line> TO <row_id>.
       IF <row_id> IS ASSIGNED AND <row_id> = active_row.
         data_to_table( CHANGING row = <line> ).
       ENDIF.
@@ -914,7 +914,7 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
 
 
     temp21 = <value_struc>.
-    client->nav_app_call( z2ui5_cl_uik_pop_val_help=>factory( i_table = mv_tabname
+    client->nav_app_call( z2ui5_cl_utk_pop_val_help=>factory( i_table = mv_tabname
                                                             i_fname = mv_f4_fname
                                                             i_value = temp21 ) ).
 
@@ -975,7 +975,7 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
 
 
     temp26 = <value_struc>.
-    client->nav_app_call( z2ui5_cl_uik_pop_shlp=>factory( i_table = mv_tabname
+    client->nav_app_call( z2ui5_cl_utk_pop_shlp=>factory( i_table = mv_tabname
                                                              i_fname = mv_shlpfield
                                                              i_value = temp26
                                                              i_data  = ms_data_row )   ).
@@ -1010,7 +1010,7 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
 
     TRY.
 
-        comp = z2ui5_cl_uik_util_context=>rtti_get_t_attri_by_any( io_table ).
+        comp = z2ui5_cl_utk_util_context=>rtti_get_t_attri_by_any( io_table ).
       CATCH cx_root ##NO_HANDLER.
     ENDTRY.
 
@@ -1048,11 +1048,11 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
       IF <line> IS ASSIGNED.
 
 
-        ASSIGN COMPONENT z2ui5_cl_tc_app_maint=>mc_row_id OF STRUCTURE <line> TO <value>.
+        ASSIGN COMPONENT z2ui5_cl_asc_app_maint=>mc_row_id OF STRUCTURE <line> TO <value>.
         IF <value> IS ASSIGNED.
 
           " a UUID, as copy_table_line does: lines( ) repeats an id once a row
-          " was deleted, and z2ui5_cl_tc_app_maint->on_after_popup then took the new
+          " was deleted, and z2ui5_cl_asc_app_maint->on_after_popup then took the new
           " row for one it already had and Save dropped it
           TRY.
               <value> = cl_system_uuid=>create_uuid_c32_static( ).
@@ -1069,10 +1069,10 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
 
   METHOD on_after_f4.
     FIELD-SYMBOLS <row> TYPE any.
-        DATA temp27 TYPE REF TO z2ui5_cl_uik_pop_val_help.
+        DATA temp27 TYPE REF TO z2ui5_cl_utk_pop_val_help.
         DATA app LIKE temp27.
-          DATA temp28 TYPE z2ui5_cl_uik_util_context=>ty_s_dfies.
-          DATA temp29 TYPE z2ui5_cl_uik_util_context=>ty_s_dfies.
+          DATA temp28 TYPE z2ui5_cl_utk_util_context=>ty_s_dfies.
+          DATA temp29 TYPE z2ui5_cl_utk_util_context=>ty_s_dfies.
           DATA dfies LIKE temp28.
           FIELD-SYMBOLS <value_struc> TYPE any.
 
@@ -1118,10 +1118,10 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
 
   METHOD on_after_shlp.
     FIELD-SYMBOLS <row> TYPE any.
-        DATA temp30 TYPE REF TO z2ui5_cl_uik_pop_shlp.
+        DATA temp30 TYPE REF TO z2ui5_cl_utk_pop_shlp.
         DATA app LIKE temp30.
-          DATA temp31 TYPE z2ui5_cl_uik_util_context=>ty_s_dfies.
-          DATA temp32 TYPE z2ui5_cl_uik_util_context=>ty_s_dfies.
+          DATA temp31 TYPE z2ui5_cl_utk_util_context=>ty_s_dfies.
+          DATA temp32 TYPE z2ui5_cl_utk_util_context=>ty_s_dfies.
           DATA dfies LIKE temp31.
           FIELD-SYMBOLS <value_struc> TYPE any.
 
@@ -1185,7 +1185,7 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
     ENDIF.
 
 
-    ASSIGN COMPONENT z2ui5_cl_tc_app_maint=>mc_row_id OF STRUCTURE <line> TO <value>.
+    ASSIGN COMPONENT z2ui5_cl_asc_app_maint=>mc_row_id OF STRUCTURE <line> TO <value>.
     IF <value> IS ASSIGNED.
 
 

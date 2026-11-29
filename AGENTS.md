@@ -17,8 +17,8 @@ and CI gates every change. It is installed with abapGit and depends on the
 
 | Path | Contents |
 | --- | --- |
-| `src/app/` | The apps (`z2ui5_cl_tc_app_*`): the start page (`_start`), the selection (`_select`, also the entry of the maintenance in its maintain mode, and `get_where( )`, the WHERE clause of a filter on the fields of a table only), the result list of the display (`_display`), the maintenance (`_maint`) and the view cluster (`_cluster`); the row popup `z2ui5_cl_tc_pop_edit` and the embedding interface `z2ui5_if_tc_embed` |
-| `src/file/` | Export and import: `z2ui5_cl_tc_file` (a table as an XLSX, CSV or JSON file and back) and `z2ui5_cl_tc_file_xlsx`, the wrapper of the XLSX class |
+| `src/01/` | The apps (`z2ui5_cl_asc_app_*`): the start page (`_start`), the selection (`_select`, also the entry of the maintenance in its maintain mode, and `get_where( )`, the WHERE clause of a filter on the fields of a table only), the result list of the display (`_display`), the maintenance (`_maint`) and the view cluster (`_cluster`); the row popup `z2ui5_cl_asc_pop_edit` |
+| `src/02/` | Export and import: `z2ui5_cl_asc_file` (a table as an XLSX, CSV or JSON file and back) and `z2ui5_cl_asc_file_xlsx`, the wrapper of the XLSX class |
 
 The maintenance with a selection (`mt_filter`, `mv_where`) reads, saves and
 deletes the rows of that selection only: `get_data( )` and the optimistic
@@ -27,53 +27,53 @@ refuses a row added whose key is in the database outside the selection, and
 after a save the rows are read again. Keep every new read of the table on
 `mv_where`, or a save compares the selection with the whole table.
 
-## standard is 7.02 code, `cloud` is built from it
+## main is 7.50 code, `702` is built from it
 
-`standard` is written in the syntax of NetWeaver 7.02 - generated with abaplint
-(2026-11-29: the former `standard` downported once) - so one branch serves
-every release from 7.02 on. `abaplint.jsonc` lints it as v702: code in newer
-syntax fails there; `npm run downport` turns it into 7.02 (`abaplint --fix
-abaplint.jsonc`). Write 7.02 or downport before committing. The generated
-branch `702` is no more.
+`main` is written in v750 syntax with ABAP SQL in strict mode (the `@` of the
+host variables, `UP TO n ROWS` behind `INTO`), so the same code serves ABAP
+Cloud, S/4HANA and NetWeaver 7.50 on. `abaplint.jsonc` lints it as v750; its
+`downport` rule keeps it downportable to 7.02, and
+`.github/abaplint/abap_cloud.jsonc` checks it against the released APIs of
+ABAP Cloud (`npm run check:cloud`).
 
-ABAP Cloud takes ABAP SQL in strict mode only. `.github/scripts/build-cloud.mjs`
-(the same file as in ui-kit) writes the branch `cloud` from `standard`: the
-`@` of the host variables (the quick fix of `sql_escape_host_variables`,
-`.github/abaplint/cloud_fix.jsonc`) and `UP TO n ROWS` behind `INTO` -
-nothing else differs - and lints the result with
-`.github/abaplint/abap_cloud.jsonc`. A SELECT form the script does not know
-fails `npm run check:cloud`: teach the script, do not edit `cloud`.
-`ci-cloud` publishes it on every push to `standard`, one commit on top of its
-source with a `Source-Commit` trailer. Never commit to `cloud` by hand.
+The branch `702` (NetWeaver 7.02 - 7.40) is generated: `npm run check:702`
+(`.github/scripts/check-702.sh`) downports a scratch copy of `src/` in
+`build/702` and checks it with `.github/abaplint/abap_702.jsonc`. ui-toolkit's
+`main` is v750 code as well, so the script also clones the ui-toolkit commit
+`.github/deps.json` pins into `build/702/ui-toolkit`, downports it with
+ui-toolkit's own `abap_702.jsonc` and the config reads it as a local
+dependency (no `url`). `ci-702` publishes the copy on every push to `main`
+(`npm run auto_downport`). Never commit to `702` by hand. 2026-11-29: the
+former 7.02 `standard` became `main` with its SQL rewritten once, the branch
+`cloud` is gone.
 
 The abap2UI5-linter rules `boolc-instead-of-xsdbool` and `lifecycle-is-initial`
-are off (`abap2ui5lint.jsonc`): 7.02 has no `xsdbool( )` and no predicative
-method call, so `boolc( )` and `IF client->check_on_init( ) IS NOT INITIAL` are
-what the downport writes.
+are off (`abap2ui5lint.jsonc`): the code still carries `boolc( )` and
+`IF client->check_on_init( ) IS NOT INITIAL` from its 7.02 days.
 
 Names the 702 downport trips over - learned here: a variable named `format`
 or `export` (the downport writes `format = ...`, read as the FORMAT
 statement), a parameter named `table` or `where`, and `BYPASSING BUFFER`
 behind `ORDER BY` (keep it right after `FROM`).
 
-`z2ui5_if_tc_embed~mo_parent_view` is the embedding contract: a view cluster hands
+`mo_parent_view` of `z2ui5_cl_asc_app_maint` is the embedding contract: a view cluster hands
 over **the element this app renders into**, normally the `sap.m.Page`. It used
 to be the whole view, which the app then searched for a `Page` by name; the
 generic view builder has no such lookup.
 
-## Utilities: from ui-kit
+## Utilities: from ui-toolkit
 
 This repository vendors no utilities of its own. It calls the abap-util
-classes ui-kit carries for the addons built on it: `z2ui5_cl_uik_util_context`
+classes ui-toolkit carries for the addons built on it: `z2ui5_cl_utk_util_context`
 (DDIC/RTTI reads, conversion exits, messages, URL parameters, CSV, JSON),
-`z2ui5_cl_uik_util_xlsx` (the .xlsx writer and reader behind
-`z2ui5_cl_tc_file_xlsx`) and `z2ui5_cx_uik_util_error`; JSON goes through
-ui-kit's ajson copy.
+`z2ui5_cl_utk_util_xlsx` (the .xlsx writer and reader behind
+`z2ui5_cl_asc_file_xlsx`) and `z2ui5_cx_utk_util_error`; JSON goes through
+ui-toolkit's ajson copy.
 
 1. **Nothing of abap2UI5-ext.** `z2ui5_cl_util*` and `z2ui5_cx_util_error`
    left the core with its `src/99/01` for abap2UI5-ext.
-2. **A utility this repository needs and ui-kit has not** is added to ui-kit's
-   copy (from the abap-util master, with its helpers), not here - ui-kit's
+2. **A utility this repository needs and ui-toolkit has not** is added to ui-toolkit's
+   copy (from the abap-util master, with its helpers), not here - ui-toolkit's
    AGENTS.md, "Utility Access".
 
 ## Dependencies
@@ -81,39 +81,35 @@ ui-kit's ajson copy.
 - [abap2UI5](https://github.com/abap2UI5/abap2UI5) — the framework, **pinned
   to a release tag** (the `"branch"` key of the core dependency, abap2UI5
   CONVENTIONS §9): users install a release next to this addon, so the checks
-  run against that release and not against the framework's `main`. The two
-  abaplint configs carry the pin (the downported `<tag>-702` form in
-  `abaplint.jsonc`, `.github/abaplint/abap_cloud.jsonc`; the namespace rename
+  run against that release and not against the framework's `main`. The three
+  abaplint configs carry the pin (`abaplint.jsonc`,
+  `.github/abaplint/abap_cloud.jsonc` and the downported `<tag>-702` form in
+  `.github/abaplint/abap_702.jsonc`; the namespace rename
   clones the core at the pin of `abaplint.jsonc`); read and move it only with
   `scripts/core-pin.mjs` (`get` fails when they disagree). `bump-deps.yaml`
   moves it monthly to the newest release, in its one pull request
   (`bump-core.yaml` does it alone, by hand), and the scheduled run of `ci`
   lints once against the core's `main` as the canary (`core-pin.mjs set
   main`, never committed)
-- [ui-kit](https://github.com/abap2UI5-addons/ui-kit) — the select-options
-  (`z2ui5_cl_uik_var_filter`), the layouts (`z2ui5_cl_uik_layo_*`) and the
+- [ui-toolkit](https://github.com/abap2UI5-addons/ui-toolkit) — the select-options
+  (`z2ui5_cl_utk_var_filter`), the layouts (`z2ui5_cl_utk_layo_*`) and the
   popups (value help, search help, transport request, file upload)
 
-ui-kit is pinned: `.github/deps.json` names its commit, and CI (the shared CI
-template of abap2UI5-addons, reusable workflows in
+ui-toolkit is pinned: `.github/deps.json` names its commit on its `main`,
+and CI (the shared CI template of abap2UI5-addons, reusable workflows in
 [rap-ext](https://github.com/abap2UI5-addons/rap-ext/blob/main/.github/ci/README.md))
 resolves it there - in every abaplint config, in the rename and in
 `npm run unit`. `bump-deps` moves the pin monthly, in its one pull request;
-the weekly run of `ci` checks its `standard` tip, so an upstream rename is still
-noticed while no pull request is open. A local `npm run check` clones its
-`standard`; `RENAME_DEPS_FROM=<dir>` takes a local checkout for the rename.
-ui-kit's `standard` is 7.02 code, so `abaplint.jsonc` reads it as well; the
-ABAP Cloud config reads its branch `cloud` (folder `/ui-kit-cloud`), which
-ui-kit builds from `standard`.
+the weekly run of `ci` checks its tip, so an upstream rename is still noticed
+while no pull request is open. `RENAME_DEPS_FROM=<dir>` takes a local checkout
+for the rename. `abaplint.jsonc` and `abap_cloud.jsonc` read ui-toolkit as
+written; `abap_702.jsonc` the copy `check-702.sh` downports (above).
 
-CI: `ci` (abaplint 7.02, the abap2UI5-linter, the rename check, the unit
-tests and `npm run check:cloud` - one job each; `check:cloud` is the ABAP
-Cloud gate of a pull request: `.github/scripts/build-cloud.mjs --check` builds
-the branch `cloud` from a scratch copy of `src/` in `build/cloud` and lints
-it with `.github/abaplint/abap_cloud.jsonc`, `src/` itself is never
-rewritten), `ci-cloud` (writes and lints the branch `cloud`, above),
-`build-rename`, `deploy-pages`, `bump-deps` - each a call of the template -
-and `bump-core` (the core release pin, above).
+CI: `ci` (abaplint v750 and ABAP Cloud, the abap2UI5-linter, the rename
+check, the unit tests and `npm run check:702` - one job each), `ci-702`
+(writes and lints the branch `702`, above), `build-rename`, `deploy-pages`,
+`bump-deps` - each a call of the template - and `bump-core` (the core release
+pin, above).
 
 ## Build and verify
 
@@ -150,8 +146,8 @@ and the view gate can read nothing built with it.
 
 ## Conventions
 
-- ABAP object names are `z2ui5_<type>_tc_*`: an app has `_app_` in its name
-  (`z2ui5_cl_tc_app_maint`), a popup `_pop_` (`z2ui5_cl_tc_pop_edit`), a
+- ABAP object names are `z2ui5_<type>_asc_*`: an app has `_app_` in its name
+  (`z2ui5_cl_asc_app_maint`), a popup `_pop_` (`z2ui5_cl_asc_pop_edit`), a
   vendored copy `_util_` like its original (`zabaputil_cl_util_*`), ajson
   `_ajs`. 25 characters at most (the namespace rename adds up to five).
   No check enforces the prefix: `allowed_object_naming` in `abaplint.jsonc` only

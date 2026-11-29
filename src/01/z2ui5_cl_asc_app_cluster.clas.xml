@@ -3,9 +3,9 @@
  <asx:abap xmlns:asx="http://www.sap.com/abapxml" version="1.0">
   <asx:values>
    <VSEOCLASS>
-    <CLSNAME>Z2UI5_CL_TC_APP_START</CLSNAME>
+    <CLSNAME>Z2UI5_CL_ASC_APP_CLUSTER</CLSNAME>
     <LANGU>E</LANGU>
-    <DESCRIPT>Table maintenance - start page</DESCRIPT>
+    <DESCRIPT>Table maintenance - view cluster</DESCRIPT>
     <STATE>1</STATE>
     <CLSCCINCL>X</CLSCCINCL>
     <FIXPT>X</FIXPT>
