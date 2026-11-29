@@ -21,9 +21,10 @@ cp "$root/.github/abaplint/abap_702.jsonc" "$build/abaplint.jsonc"
 # ui-toolkit's main is v750 code; its 7.02 form, the branch 702, is built for
 # main only. The gate downports the commit .github/deps.json pins itself, with
 # ui-toolkit's own 7.02 config, and abap_702.jsonc reads that copy as a local
-# dependency (folder /ui-toolkit, no url)
+# dependency (folder /ui-toolkit-702, no url - a folder of its own: the CI
+# pins the ui-toolkit of the other configs into .github/abaplint/ui-toolkit)
 sha="$(node -e 'const d=require(process.argv[1]);process.stdout.write(d["abap2UI5-addons/ui-toolkit"].sha)' "$root/.github/deps.json")"
-utk="$build/ui-toolkit"
+utk="$build/ui-toolkit-702"
 git clone --quiet --filter=blob:none --no-checkout https://github.com/abap2UI5-addons/ui-toolkit "$utk"
 git -C "$utk" checkout --quiet "$sha"
 (
