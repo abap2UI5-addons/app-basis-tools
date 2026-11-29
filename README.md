@@ -1,4 +1,4 @@
-# app-table-cockpit
+# app-system-cockpit
 
 [![abap2UI5-addons](https://img.shields.io/badge/abap2UI5--addons-app-1873b4)](https://github.com/abap2UI5-addons)
 [![ABAP](https://img.shields.io/badge/ABAP-Cloud%20%7C%20Standard%20%E2%89%A5%207.02-blue)](#installation)
@@ -18,9 +18,9 @@ recorded on a transport request. Both export the rows as XLSX, CSV or JSON;
 the maintenance imports such a file back. For developers and admins who work
 with customizing and Z tables, on ABAP Cloud as well as on Standard ABAP.
 
-> app-table-cockpit is the successor of
-> [table-maintenance](https://github.com/abap2UI5-addons/table-maintenance),
-> [se16n](https://github.com/abap2UI5-addons/se16n) and
+> app-system-cockpit is the successor of
+> [table-maintenance](https://github.com/abap2UI5-addons/legacy-table-maintenance),
+> [se16n](https://github.com/abap2UI5-addons/legacy-se16n) and
 > [table-content-loader](https://github.com/abap2UI5-addons/table-content-loader).
 > Those stay as they are; every object here has a name of its own
 > (`z2ui5_*_asc_*`), so it installs next to them - see
@@ -159,13 +159,13 @@ wins over the URL parameter.
 
 ### Switching from table-maintenance, se16n or table-content-loader
 
-The old apps stay unchanged and can stay installed. app-table-cockpit has
+The old apps stay unchanged and can stay installed. app-system-cockpit has
 names of its own and builds on ui-toolkit instead of layout-management and
 popups, so install ui-toolkit first. Saved layouts and selection variants of
 the old apps are not taken over - users save them again. Then replace the
 names - in launchpad tiles and `?app_start=` links too:
 
-| Before | app-table-cockpit |
+| Before | app-system-cockpit |
 |---|---|
 | `z2ui5_cl_tm_001` (table-maintenance) | `z2ui5_cl_asc_app_maint` |
 | `z2ui5_cl_tm_002` (table-maintenance) | `z2ui5_cl_asc_app_cluster` |
@@ -180,27 +180,10 @@ names - in launchpad tiles and `?app_start=` links too:
 
 What changes beyond the names:
 
-- **The layouts of the maintenance** are saved under the class name
-  (`handle01`). Copied over, they still carry `Z2UI5_CL_TM_001`; move them to
-  the new name once, e.g. with ui-toolkit's layout manager:
-
-  ```abap
-  DATA handle01 TYPE z2ui5_cl_utk_layo_manager=>ty_r_handle.
-  handle01 = VALUE #( ( sign = `I` option = `EQ` low = `Z2UI5_CL_TM_001` ) ).
-  DATA(heads) = z2ui5_cl_utk_layo_manager=>select_layouts_by_range( handle01   = handle01
-                                                                    all_users  = abap_true
-                                                                    check_auth = abap_false ).
-  z2ui5_cl_utk_layo_manager=>copy_layouts( t_copy     = VALUE #( FOR h IN heads
-                                                                 ( guid     = h-guid
-                                                                   handle01 = `Z2UI5_CL_ASC_APP_MAINT`
-                                                                   handle02 = h-handle02
-                                                                   handle03 = h-handle03
-                                                                   handle04 = h-handle04 ) )
-                                           check_auth = abap_false ).
-  ```
-
-  The layouts and selection variants of the display keep their handle
-  (`ZSE16`) and need nothing.
+- **Saved layouts and selection variants are not taken over.** They lived
+  in the tables of layout-management and range-filter, and
+  app-system-cockpit keeps its own in ui-toolkit's tables (`z2ui5_utk1` -
+  `z2ui5_utk3`): users save them again in the new apps.
 - **The loader's apps are gone.** Their work is the export of the display
   and the maintenance and the import of the maintenance; the import writes
   through the normal save, with the transport request and the checks of the
@@ -351,7 +334,7 @@ writer `z2ui5_cl_utk_util_xlsx` (from ui-toolkit) and its wrapper
 
 ## Commits
 
-The abap2UI5 addons (ui-toolkit, app-table-cockpit and the others) share one
+The abap2UI5 addons (ui-toolkit, app-system-cockpit and the others) share one
 commit model:
 
 - **The addon commits only in its own apps.** A popup or app of the addon

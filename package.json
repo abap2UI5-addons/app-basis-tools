@@ -1,5 +1,5 @@
 {
-  "name": "abap2ui5-app-table-cockpit",
+  "name": "abap2ui5-app-system-cockpit",
   "private": true,
   "version": "1.0.0",
   "description": "Display, maintain, export and import the content of database tables in the browser.",
