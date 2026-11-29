@@ -95,8 +95,7 @@ ui-toolkit's ajson copy.
   (`z2ui5_cl_utk_var_filter`), the layouts (`z2ui5_cl_utk_layo_*`) and the
   popups (value help, search help, transport request, file upload)
 
-ui-toolkit is pinned: `.github/deps.json` names its commit (for now on its
-work branch `claude/awesome-hamilton-ckf1u9`, until it is merged to `main`),
+ui-toolkit is pinned: `.github/deps.json` names its commit on its `main`,
 and CI (the shared CI template of abap2UI5-addons, reusable workflows in
 [rap-ext](https://github.com/abap2UI5-addons/rap-ext/blob/main/.github/ci/README.md))
 resolves it there - in every abaplint config, in the rename and in

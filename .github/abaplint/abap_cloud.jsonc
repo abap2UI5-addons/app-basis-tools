@@ -18,9 +18,9 @@
     },
     {
       // ui-toolkit: the popups, the layouts and the select-options - its main
-      // serves ABAP Cloud (the work branch until it is merged)
+      // serves ABAP Cloud
       "url": "https://github.com/abap2UI5-addons/ui-toolkit",
-      "branch": "claude/awesome-hamilton-ckf1u9",
+      "branch": "main",
       "folder": "/ui-toolkit",
       "files": "/src/**/*.*"
     }

@@ -21,10 +21,10 @@
       "files": "/src/**/*.*"
     },
     {
-      // ui-toolkit: the popups, the layouts and the select-options - the work
-      // branch until it is merged to main, pinned in .github/deps.json
+      // ui-toolkit: the popups, the layouts and the select-options - its
+      // main, pinned in .github/deps.json
       "url": "https://github.com/abap2UI5-addons/ui-toolkit",
-      "branch": "claude/awesome-hamilton-ckf1u9",
+      "branch": "main",
       "folder": "/ui-toolkit",
       "files": "/src/**/*.*"
     }
