@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Single source of truth for agents working on **app-table-cockpit**.
+Single source of truth for agents working on **app-system-cockpit**.
 
 Display, maintain, export and import the content of database tables in the
 browser. The successor of table-maintenance, se16n and table-content-loader

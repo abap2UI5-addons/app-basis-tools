@@ -10,7 +10,9 @@ CLASS z2ui5_cl_asc_app_maint DEFINITION
     " View from a view cluster: the element this app renders INTO - normally the
     " sap.m.Page. It used to be the whole view, which the app then searched for a
     " `Page`; the generic view builder cannot look an element up by name, so an
-    " embedder now passes the node directly.
+    " embedder now passes the node directly. The embedder sets it on every
+    " roundtrip before the view is built, so it need not survive the draft.
+    " abap2ui5lint-disable-next-line nonserializable-attribute -- set by the embedder each roundtrip
     DATA mo_parent_view       TYPE REF TO z2ui5_cl_ui5_view_builder.
     " The App is in an unsaved state - Message pops up when leaving
     DATA mv_change_active     TYPE abap_bool.
@@ -32,11 +34,13 @@ CLASS z2ui5_cl_asc_app_maint DEFINITION
         layout_handle04 TYPE string,
       END OF ty_s_config.
 
+    " abap2ui5lint-disable-next-line unbound-public-attribute -- set by factory( ) or an embedder
     DATA ms_config            TYPE ty_s_config.
 
+    "! The table to show - for an embedder (a view cluster) that switches it
     METHODS set_main_app_data
       IMPORTING
-        data TYPE string.
+        tabname TYPE string.
 
     "! Release the edit lock of the table and switch the session back to
     "! stateless - for an embedder that drops this instance while it holds
@@ -2860,7 +2864,7 @@ url = client->get( )-s_config-search ) INTO TABLE temp61.
   ENDMETHOD.
 
   METHOD set_main_app_data.
-    mv_table = data.
+    mv_table = tabname.
   ENDMETHOD.
 
   METHOD on_event_layout.
