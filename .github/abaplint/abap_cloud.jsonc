@@ -15,10 +15,10 @@
       "files": "/src/0[0-2]/**/*.*"
     },
       {
-        // ui-kit: the popups, the layouts and the select-options
+        // ui-kit: the popups, the layouts and the select-options - its branch cloud, built from main for ABAP Cloud
         "url": "https://github.com/abap2UI5-addons/ui-kit",
-        "branch": "main",
-        "folder": "/ui-kit",
+        "branch": "cloud",
+        "folder": "/ui-kit-cloud",
         "files": "/src/**/*.*"
       }
     ],

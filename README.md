@@ -62,12 +62,12 @@ Good for:
   On-Premise with ABAP for Cloud) or Standard ABAP on SAP NetWeaver AS ABAP
   7.50 or higher
 - NetWeaver 7.02 - 7.40: the branch `702`, downported automatically from
-  `main` on every push - pull abap2UI5 and ui-kit from their `702` branches
-  as well
+  `main` on every push - pull abap2UI5 from its `702` branch as well
 - [abap2UI5](https://github.com/abap2UI5/abap2UI5)
 - [abap2UI5-addons/ui-kit](https://github.com/abap2UI5-addons/ui-kit) - the
   select-options, the column layouts, the value and search helps and the
-  transport request popup
+  transport request popup. Its `main` is 7.02 code and serves every
+  release; on ABAP Cloud pull its branch `cloud`
 
 **Steps** - with [abapGit](https://abapgit.org), in this order:
 

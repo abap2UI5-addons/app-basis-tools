@@ -79,6 +79,9 @@ resolves it there - in every abaplint config, in the rename and in
 the weekly run of `ci` checks its `main` tip, so an upstream rename is still
 noticed while no pull request is open. A local `npm run check` clones its
 `main`; `RENAME_DEPS_FROM=<dir>` takes a local checkout for the rename.
+ui-kit's `main` is 7.02 code, so the 702 config reads it as well; the ABAP
+Cloud config reads its branch `cloud` (folder `/ui-kit-cloud`), which ui-kit
+builds from `main`.
 
 CI: `ci` (abaplint Standard and Cloud, the abap2UI5-linter, the rename check
 and `npm run check:702` - one job each; `check:702` is the 7.02 gate of a
