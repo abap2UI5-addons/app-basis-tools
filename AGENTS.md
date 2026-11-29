@@ -42,7 +42,9 @@ The branch `702` (NetWeaver 7.02 - 7.40) is generated: `npm run check:702`
 `main` is v750 code as well, so the script also clones the ui-toolkit commit
 `.github/deps.json` pins into `build/702/ui-toolkit`, downports it with
 ui-toolkit's own `abap_702.jsonc` and the config reads it as a local
-dependency (no `url`). `ci-702` publishes the copy on every push to `main`
+dependency (no `url`). The published branch `702` has no such copy: `npm run auto_downport`
+  rewrites its `abaplint.jsonc` with `.github/scripts/config-702.mjs` to read
+  ui-toolkit's own branch `702`. `ci-702` publishes the copy on every push to `main`
 (`npm run auto_downport`). Never commit to `702` by hand. 2026-11-29: the
 former 7.02 `standard` became `main` with its SQL rewritten once, the branch
 `cloud` is gone.
