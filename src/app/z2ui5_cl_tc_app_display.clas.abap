@@ -41,13 +41,15 @@ ENDCLASS.
 CLASS z2ui5_cl_tc_app_display IMPLEMENTATION.
 
   METHOD set_data.
+        DATA lx_error TYPE REF TO cx_root.
 
     TRY.
         IF read( max_rows = mc_max_rows
                  data     = mr_table ) = abap_true.
           client->message_toast_display( |Only the first { mc_max_rows } rows are shown| ).
         ENDIF.
-      CATCH cx_root INTO DATA(lx_error).
+
+      CATCH cx_root INTO lx_error.
         client->message_toast_display( |Could not read the table: { lx_error->get_text( ) }| ).
     ENDTRY.
 
@@ -57,27 +59,30 @@ CLASS z2ui5_cl_tc_app_display IMPLEMENTATION.
 
     FIELD-SYMBOLS <tab> TYPE STANDARD TABLE.
 
-    DATA(lv_where) = z2ui5_cl_tc_app_select=>get_where( tabname = mo_prev->mv_tabname
+    DATA lv_where TYPE string.
+    DATA lv_read TYPE i.
+    lv_where = z2ui5_cl_tc_app_select=>get_where( tabname = mo_prev->mv_tabname
                                                       filter  = mo_prev->mo_multiselect->ms_result-t_filter ).
     ASSIGN data->* TO <tab>.
     CLEAR <tab>.
 
     " one row more than is kept: only then are there more rows than that
-    DATA(lv_read) = max_rows + 1.
+
+    lv_read = max_rows + 1.
     TRY.
-        SELECT * FROM (mo_prev->mv_tabname)
+        SELECT * FROM (mo_prev->mv_tabname) UP TO lv_read ROWS INTO CORRESPONDING FIELDS OF TABLE <tab>
           WHERE (lv_where)
           ORDER BY PRIMARY KEY
-          INTO CORRESPONDING FIELDS OF TABLE @<tab>
-          UP TO @lv_read ROWS ##SUBRC_OK.
+
+           ##SUBRC_OK.
 
       CATCH cx_sy_dynamic_osql_error.
         " a view without key fields has no primary key to sort by - the
         " rows are read unsorted then
-        SELECT * FROM (mo_prev->mv_tabname)
+        SELECT * FROM (mo_prev->mv_tabname) UP TO lv_read ROWS INTO CORRESPONDING FIELDS OF TABLE <tab>
           WHERE (lv_where)
-          INTO CORRESPONDING FIELDS OF TABLE @<tab>
-          UP TO @lv_read ROWS ##SUBRC_OK.               "#EC CI_NOORDER
+
+           ##SUBRC_OK.               "#EC CI_NOORDER
     ENDTRY.
 
     IF lines( <tab> ) > max_rows.
@@ -90,10 +95,15 @@ CLASS z2ui5_cl_tc_app_display IMPLEMENTATION.
   METHOD on_event_export.
 
     FIELD-SYMBOLS <tab> TYPE STANDARD TABLE.
+        DATA lr_rows TYPE REF TO data.
+        DATA lv_more TYPE abap_bool.
+        DATA lx_error TYPE REF TO cx_root.
 
     TRY.
-        DATA(lr_rows) = z2ui5_cl_uik_util_context=>rtti_create_tab_by_name( mo_prev->mv_tabname ).
-        DATA(lv_more) = read( max_rows = mc_max_rows_export
+
+        lr_rows = z2ui5_cl_uik_util_context=>rtti_create_tab_by_name( mo_prev->mv_tabname ).
+
+        lv_more = read( max_rows = mc_max_rows_export
                               data     = lr_rows ).
         ASSIGN lr_rows->* TO <tab>.
         z2ui5_cl_tc_file=>download( client = client
@@ -105,7 +115,8 @@ CLASS z2ui5_cl_tc_app_display IMPLEMENTATION.
         IF lv_more = abap_true.
           client->message_toast_display( |Only the first { mc_max_rows_export } rows are exported| ).
         ENDIF.
-      CATCH cx_root INTO DATA(lx_error).
+
+      CATCH cx_root INTO lx_error.
         client->message_box_display( text = lx_error->get_text( )
                                      type = `error` ).
     ENDTRY.
@@ -130,7 +141,15 @@ CLASS z2ui5_cl_tc_app_display IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory(
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA toolbar TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA menu TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA temp3 TYPE string_table.
+    DATA temp1 LIKE temp3.
+    DATA lv_format LIKE LINE OF temp1.
+      DATA temp2 TYPE string_table.
+    view = z2ui5_cl_ui5_view_builder=>factory(
                      )->ele( n = `View` ns = `mvc`
                      )->a( n = `xmlns` v = `sap.m`
                      )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc`
@@ -143,7 +162,8 @@ CLASS z2ui5_cl_tc_app_display IMPLEMENTATION.
                      )->a( n = `displayBlock` v = `true`
                      )->a( n = `height` v = `100%` ).
 
-    DATA(page) = view->ele( `Shell`
+
+    page = view->ele( `Shell`
                      )->ele( `Page`
                      )->a( n = `id` v = `page_main`
                      )->a( n = `title` t = |Display Table - { mo_prev->mv_tabname }|
@@ -156,7 +176,8 @@ CLASS z2ui5_cl_tc_app_display IMPLEMENTATION.
                                                 i_client = client
                                                 i_layout = mo_layout ).
 
-    DATA(toolbar) = page->ele( `footer`
+
+    toolbar = page->ele( `footer`
                         )->ele( `OverflowToolbar` ).
     toolbar->tag( `Button`
         )->a( n = `text` v = `Back`
@@ -167,18 +188,28 @@ CLASS z2ui5_cl_tc_app_display IMPLEMENTATION.
         )->a( n = `press` v = client->_event( `REFRESH` ) ).
 
     " the rows of the selection as a file - the columns of the layout
-    DATA(menu) = toolbar->ele( `MenuButton`
+
+    menu = toolbar->ele( `MenuButton`
                         )->a( n = `text` v = `Export`
                         )->a( n = `icon` v = `sap-icon://download`
                         )->ele( `menu`
                         )->ele( `Menu` ).
-    LOOP AT VALUE string_table( ( z2ui5_cl_tc_file=>cs_format-xlsx )
-                                ( z2ui5_cl_tc_file=>cs_format-csv )
-                                ( z2ui5_cl_tc_file=>cs_format-json ) ) INTO DATA(lv_format).
+
+    CLEAR temp3.
+    INSERT z2ui5_cl_tc_file=>cs_format-xlsx INTO TABLE temp3.
+    INSERT z2ui5_cl_tc_file=>cs_format-csv INTO TABLE temp3.
+    INSERT z2ui5_cl_tc_file=>cs_format-json INTO TABLE temp3.
+
+    temp1 = temp3.
+
+    LOOP AT temp1 INTO lv_format.
+
+      CLEAR temp2.
+      INSERT lv_format INTO TABLE temp2.
       menu->tag( `MenuItem`
           )->a( n = `text` t = lv_format
           )->a( n = `press` v = client->_event( val   = `EXPORT`
-                                                t_arg = VALUE #( ( lv_format ) ) ) ).
+                                                t_arg = temp2 ) ).
     ENDLOOP.
 
     client->view_display( view->stringify( ) ).
@@ -186,19 +217,21 @@ CLASS z2ui5_cl_tc_app_display IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD z2ui5_if_app~main.
+        DATA x TYPE REF TO cx_root.
     TRY.
 
         me->client = client.
 
-        IF client->check_on_init( ).
+        IF client->check_on_init( ) IS NOT INITIAL.
           on_init( ).
-        ELSEIF client->check_on_navigated( ).
+        ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
           on_navigated( ).
         ELSEIF client->get( )-event IS NOT INITIAL.
           on_event( ).
         ENDIF.
 
-      CATCH cx_root INTO DATA(x).
+
+      CATCH cx_root INTO x.
         client->message_box_display( x ).
     ENDTRY.
   ENDMETHOD.
@@ -224,7 +257,9 @@ CLASS z2ui5_cl_tc_app_display IMPLEMENTATION.
 
   METHOD on_init.
 
-    mo_prev = CAST #( client->get_app_prev( ) ).
+    DATA temp4 TYPE REF TO z2ui5_cl_tc_app_select.
+    temp4 ?= client->get_app_prev( ).
+    mo_prev = temp4.
     mr_table = z2ui5_cl_uik_util_context=>rtti_create_tab_by_name( mo_prev->mv_tabname ).
     set_data( ).
 

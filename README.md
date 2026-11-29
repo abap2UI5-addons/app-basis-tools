@@ -1,13 +1,13 @@
 # app-table-cockpit
 
 [![abap2UI5-addons](https://img.shields.io/badge/abap2UI5--addons-app-1873b4)](https://github.com/abap2UI5-addons)
-[![ABAP](https://img.shields.io/badge/ABAP-Cloud%20%7C%20Standard%20%E2%89%A5%207.50%20%7C%207.02-blue)](#installation)
+[![ABAP](https://img.shields.io/badge/ABAP-Cloud%20%7C%20Standard%20%E2%89%A5%207.02-blue)](#installation)
 [![abap2UI5](https://img.shields.io/badge/requires-abap2UI5-blue)](https://github.com/abap2UI5/abap2UI5)
 [![ui-kit](https://img.shields.io/badge/requires-ui--kit-blue)](https://github.com/abap2UI5-addons/ui-kit)
 [![License](https://img.shields.io/github/license/abap2UI5-addons/app-table-cockpit)](LICENSE)
 <br>
-[![CI](https://img.shields.io/github/actions/workflow/status/abap2UI5-addons/app-table-cockpit/ci.yaml?branch=main&label=CI)](https://github.com/abap2UI5-addons/app-table-cockpit/actions/workflows/ci.yaml)
-[![ABAP 7.02](https://img.shields.io/github/actions/workflow/status/abap2UI5-addons/app-table-cockpit/ci-702.yaml?branch=main&label=ABAP%207.02)](https://github.com/abap2UI5-addons/app-table-cockpit/actions/workflows/ci-702.yaml)
+[![CI](https://img.shields.io/github/actions/workflow/status/abap2UI5-addons/app-table-cockpit/ci.yaml?branch=standard&label=CI)](https://github.com/abap2UI5-addons/app-table-cockpit/actions/workflows/ci.yaml)
+[![ABAP Cloud](https://img.shields.io/github/actions/workflow/status/abap2UI5-addons/app-table-cockpit/ci-cloud.yaml?branch=standard&label=ABAP%20Cloud)](https://github.com/abap2UI5-addons/app-table-cockpit/actions/workflows/ci-cloud.yaml)
 
 **Display and maintain the content of database tables in your browser - no
 Eclipse or SAP GUI installation needed.** Choose a table and select its rows
@@ -58,22 +58,23 @@ Good for:
 
 **Requirements**
 
+- Standard ABAP on SAP NetWeaver AS ABAP 7.02 or higher: the branch
+  `standard`, written in 7.02 syntax - on 7.02 - 7.40 pull abap2UI5 from its
+  `702` branch
 - ABAP Cloud (S/4 Public Cloud, BTP ABAP Environment, S/4 Private Cloud or
-  On-Premise with ABAP for Cloud) or Standard ABAP on SAP NetWeaver AS ABAP
-  7.50 or higher
-- NetWeaver 7.02 - 7.40: the branch `702`, downported automatically from
-  `main` on every push - pull abap2UI5 from its `702` branch as well
+  On-Premise with ABAP for Cloud): the branch `cloud`, built automatically
+  from `standard` on every push (ABAP SQL in strict mode)
 - [abap2UI5](https://github.com/abap2UI5/abap2UI5)
 - [abap2UI5-addons/ui-kit](https://github.com/abap2UI5-addons/ui-kit) - the
   select-options, the column layouts, the value and search helps and the
-  transport request popup. Its `main` is 7.02 code and serves every
+  transport request popup. Its `standard` is 7.02 code and serves every
   release; on ABAP Cloud pull its branch `cloud`
 
 **Steps** - with [abapGit](https://abapgit.org), in this order:
 
 1. [abap2UI5](https://github.com/abap2UI5/abap2UI5)
 2. [abap2UI5-addons/ui-kit](https://github.com/abap2UI5-addons/ui-kit)
-3. this repository - branch `main`, or `702` on NetWeaver 7.02 - 7.40
+3. this repository - branch `standard`, or `cloud` on ABAP Cloud
 
 **Start** - the start page has a tile for each app:
 
@@ -406,11 +407,11 @@ adds the check that fits their system.
 ```bash
 npm ci
 npm run check           # all gates below, as in CI
-npm run lint            # abaplint, Standard ABAP (v750)
-npm run check:cloud     # abaplint, ABAP Cloud
+npm run lint            # abaplint, Standard ABAP (v702)
+npm run check:cloud     # build the branch cloud in build/cloud, abaplint as ABAP Cloud
 npm run check:abap2ui5  # abap2UI5-linter over apps and views
 npm run rename          # namespace rename check
-npm run downport        # downport the source to 7.02 syntax
+npm run downport        # downport new code in src/ to 7.02 syntax
 npm run site            # the GitHub Pages site (VitePress) into build/site
 npm run site:dev        # the same with the VitePress dev server
 ```

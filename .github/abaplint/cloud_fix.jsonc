@@ -1,0 +1,15 @@
+{
+  // .github/scripts/build-cloud.mjs: the quick fix that writes the @ of the
+  // host variables into the SELECTs of main (7.02 code) for the branch cloud
+  "global": {
+    "files": "/../../src/**/*.*"
+  },
+  "dependencies": [],
+  "syntax": {
+    "version": "v758",
+    "errorNamespace": "."
+  },
+  "rules": {
+    "sql_escape_host_variables": true
+  }
+}

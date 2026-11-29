@@ -24,7 +24,7 @@ CLASS z2ui5_cl_tc_app_start IMPLEMENTATION.
 
     me->client = client.
 
-    IF client->check_on_navigated( ).
+    IF client->check_on_navigated( ) IS NOT INITIAL.
       view_display( ).
       RETURN.
     ENDIF.
@@ -48,14 +48,18 @@ CLASS z2ui5_cl_tc_app_start IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory(
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA tiles TYPE REF TO z2ui5_cl_ui5_view_builder.
+    view = z2ui5_cl_ui5_view_builder=>factory(
                      )->ele( n = `View` ns = `mvc`
                      )->a( n = `xmlns` v = `sap.m`
                      )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc`
                      )->a( n = `displayBlock` v = `true`
                      )->a( n = `height` v = `100%` ).
 
-    DATA(page) = view->ele( `Shell`
+
+    page = view->ele( `Shell`
                      )->ele( `Page`
                      )->a( n = `title` v = `Table Maintenance`
                      )->a( n = `navButtonPress` v = client->_event( `BACK` )
@@ -67,7 +71,8 @@ CLASS z2ui5_cl_tc_app_start IMPLEMENTATION.
         )->a( n = `target` v = `_blank`
         )->a( n = `href` v = `https://github.com/abap2UI5-addons/table-maintenance` ).
 
-    DATA(tiles) = page->ele( `HBox`
+
+    tiles = page->ele( `HBox`
                       )->a( n = `wrap` v = `Wrap` ).
 
     tiles->ele( `GenericTile`

@@ -83,7 +83,7 @@ CLASS z2ui5_cl_tc_app_select IMPLEMENTATION.
 
   METHOD factory.
 
-    result = NEW #( ).
+    CREATE OBJECT result.
     result->mv_mode = to_upper( i_mode ).
     result->mv_tabname = to_upper( i_table ).
     result->mt_filter_init = i_filter.
@@ -93,15 +93,26 @@ CLASS z2ui5_cl_tc_app_select IMPLEMENTATION.
   METHOD get_where.
 
     DATA lt_filter TYPE z2ui5_cl_uik_util_context=>ty_t_filter_multi.
+        DATA lt_comp TYPE abap_component_tab.
+    DATA ls_filter LIKE LINE OF filter.
+      DATA temp1 TYPE string.
+      DATA temp2 LIKE sy-subrc.
 
     TRY.
-        DATA(lt_comp) = z2ui5_cl_uik_util_context=>rtti_get_t_attri_by_table_name( tabname ).
+
+        lt_comp = z2ui5_cl_uik_util_context=>rtti_get_t_attri_by_table_name( tabname ).
       CATCH cx_root.
         RETURN.
     ENDTRY.
 
-    LOOP AT filter INTO DATA(ls_filter) WHERE t_range IS NOT INITIAL.
-      IF line_exists( lt_comp[ name = to_upper( ls_filter-name ) ] ).
+
+    LOOP AT filter INTO ls_filter WHERE t_range IS NOT INITIAL.
+
+      temp1 = to_upper( ls_filter-name ).
+
+      READ TABLE lt_comp WITH KEY name = temp1 TRANSPORTING NO FIELDS.
+      temp2 = sy-subrc.
+      IF temp2 = 0.
         INSERT ls_filter INTO TABLE lt_filter.
       ENDIF.
     ENDLOOP.
@@ -115,6 +126,7 @@ CLASS z2ui5_cl_tc_app_select IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD on_event.
+        DATA temp2 TYPE REF TO z2ui5_cl_tc_app_display.
 
     CASE client->get( )-event.
 
@@ -139,14 +151,17 @@ CLASS z2ui5_cl_tc_app_select IMPLEMENTATION.
           RETURN.
         ENDIF.
         IF mv_mode = cs_mode-maintain.
-          ms_result = VALUE #( check_confirmed = abap_true
-                               table           = mv_tabname_loaded
-                               t_filter        = mo_multiselect->ms_result-t_filter ).
+          CLEAR ms_result.
+          ms_result-check_confirmed = abap_true.
+          ms_result-table = mv_tabname_loaded.
+          ms_result-t_filter = mo_multiselect->ms_result-t_filter.
           client->nav_app_leave( ).
           RETURN.
         ENDIF.
         mv_check_list_open = abap_true.
-        client->nav_app_call( NEW z2ui5_cl_tc_app_display( ) ).
+
+        CREATE OBJECT temp2 TYPE z2ui5_cl_tc_app_display.
+        client->nav_app_call( temp2 ).
 
       WHEN `BACK`.
         client->nav_app_leave( ).
@@ -157,21 +172,32 @@ CLASS z2ui5_cl_tc_app_select IMPLEMENTATION.
 
   METHOD view_display.
 
-    DATA(view) = z2ui5_cl_ui5_view_builder=>factory(
+    DATA view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA temp3 TYPE string.
+    DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA vbox TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA temp4 TYPE string.
+    view = z2ui5_cl_ui5_view_builder=>factory(
                      )->ele( n = `View` ns = `mvc`
                      )->a( n = `xmlns` v = `sap.m`
                      )->a( n = `xmlns:mvc` v = `sap.ui.core.mvc`
                      )->a( n = `displayBlock` v = `true`
                      )->a( n = `height` v = `100%` ).
-    DATA(page) = view->ele( `Shell`
+
+    IF mv_mode = cs_mode-maintain.
+      temp3 = `Maintain Table - Selection`.
+    ELSE.
+      temp3 = `Display Table - Selection`.
+    ENDIF.
+
+    page = view->ele( `Shell`
                      )->ele( `Page`
-                     )->a( n = `title` v = COND #( WHEN mv_mode = cs_mode-maintain
-                                                   THEN `Maintain Table - Selection`
-                                                   ELSE `Display Table - Selection` )
+                     )->a( n = `title` t = temp3
                      )->a( n = `navButtonPress` v = client->_event( `BACK` )
                      )->a( n = `showNavButton` b = client->check_app_prev_stack( )
                      )->a( n = `floatingFooter` b = abap_true ).
-    DATA(vbox) = page->ele( `VBox` ).
+
+    vbox = page->ele( `VBox` ).
 
     vbox->ele( `HBox`
         )->tag( `Input`
@@ -195,13 +221,17 @@ CLASS z2ui5_cl_tc_app_select IMPLEMENTATION.
     IF mo_multiselect IS BOUND.
       mo_multiselect->set_output( client = client view = vbox ).
     ENDIF.
+
+    IF mv_mode = cs_mode-maintain.
+      temp4 = `Maintain`.
+    ELSE.
+      temp4 = `Go`.
+    ENDIF.
     page->ele( `footer`
         )->ele( `OverflowToolbar`
         )->tag( `ToolbarSpacer`
         )->tag( `Button`
-        )->a( n = `text` v = COND #( WHEN mv_mode = cs_mode-maintain
-                                     THEN `Maintain`
-                                     ELSE `Go` )
+        )->a( n = `text` t = temp4
         )->a( n = `type` v = `Emphasized`
         )->a( n = `press` v = client->_event( `GO` ) ).
 
@@ -210,29 +240,34 @@ CLASS z2ui5_cl_tc_app_select IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD z2ui5_if_app~main.
+        DATA x TYPE REF TO cx_root.
     TRY.
         me->client = client.
 
-        IF client->check_on_init( ).
+        IF client->check_on_init( ) IS NOT INITIAL.
           IF mv_mode IS INITIAL.
             mv_mode = cs_mode-display.
           ENDIF.
           on_init( ).
-        ELSEIF mo_multiselect IS BOUND AND mo_multiselect->main( client ).
+        ELSEIF mo_multiselect IS BOUND AND mo_multiselect->main( client ) IS NOT INITIAL.
           " the multi-select popup handled the roundtrip itself
           RETURN.
-        ELSEIF client->check_on_navigated( ).
+        ELSEIF client->check_on_navigated( ) IS NOT INITIAL.
           on_navigated( ).
         ELSE.
           on_event( ).
         ENDIF.
 
-      CATCH cx_root INTO DATA(x).
+
+      CATCH cx_root INTO x.
         client->message_box_display( x ).
     ENDTRY.
   ENDMETHOD.
 
   METHOD on_init.
+        DATA temp5 TYPE z2ui5_cl_uik_var_db=>ty_s_db.
+        DATA ls_filter LIKE LINE OF mt_filter_init.
+          FIELD-SYMBOLS <filter> LIKE LINE OF mo_multiselect->ms_result-t_filter.
 
     " a layout belongs to the table it was chosen for (handle02) - loading
     " another table must not carry it over, or GO applies it to the wrong table
@@ -249,14 +284,19 @@ CLASS z2ui5_cl_tc_app_select IMPLEMENTATION.
       mr_table = z2ui5_cl_uik_util_context=>rtti_create_tab_by_name( mv_tabname ).
       IF mr_table IS BOUND.
         " the selection variants are shared by display and maintenance
+
+        CLEAR temp5.
+        temp5-handle01 = `ZSE16`.
+        temp5-handle02 = mv_tabname.
         mo_multiselect = z2ui5_cl_uik_var_filter=>factory_by_name(
                              val       = mv_tabname
-                             s_variant = VALUE #( handle01 = `ZSE16` handle02 = mv_tabname ) ).
+                             s_variant = temp5 ).
         " the filter the caller brought along - once, for its table
-        LOOP AT mt_filter_init INTO DATA(ls_filter) WHERE t_range IS NOT INITIAL.
-          FIELD-SYMBOLS <filter> LIKE LINE OF mo_multiselect->ms_result-t_filter.
+
+        LOOP AT mt_filter_init INTO ls_filter WHERE t_range IS NOT INITIAL.
+
           UNASSIGN <filter>.
-          ASSIGN mo_multiselect->ms_result-t_filter[ name = ls_filter-name ] TO <filter>.
+          READ TABLE mo_multiselect->ms_result-t_filter WITH KEY name = ls_filter-name ASSIGNING <filter>.
           IF <filter> IS ASSIGNED.
             <filter>-t_range = ls_filter-t_range.
             <filter>-t_token = z2ui5_cl_uik_util_context=>filter_get_token_t_by_range_t( ls_filter-t_range ).
@@ -279,6 +319,8 @@ CLASS z2ui5_cl_tc_app_select IMPLEMENTATION.
     " only the cast, so an error in the branch that does run still reaches the
     " message box in main.
     DATA lo_layo_pop TYPE REF TO z2ui5_cl_uik_layo_pop_sel.
+      DATA lo_layout TYPE z2ui5_cl_uik_layo_pop_sel=>ty_s_result.
+        FIELD-SYMBOLS <layout> TYPE z2ui5_t_uk1.
     TRY.
         lo_layo_pop ?= client->get_app_prev( ).
       CATCH cx_sy_move_cast_error.
@@ -286,10 +328,11 @@ CLASS z2ui5_cl_tc_app_select IMPLEMENTATION.
     ENDTRY.
 
     IF lo_layo_pop IS BOUND.
-      DATA(lo_layout) = lo_layo_pop->result( ).
+
+      lo_layout = lo_layo_pop->result( ).
 
       IF lo_layout-check_confirmed = abap_true.
-        FIELD-SYMBOLS <layout> TYPE z2ui5_t_uk1.
+
         ASSIGN lo_layout-row->* TO <layout>.
         ms_layout = <layout>.
         view_display( ).

@@ -115,17 +115,32 @@ CLASS z2ui5_cl_tc_file IMPLEMENTATION.
 
     FIELD-SYMBOLS <rows> TYPE STANDARD TABLE.
 
-    DATA(lv_format) = to_upper( format ).
+    DATA lv_format TYPE string.
+        DATA lt_catalog TYPE z2ui5_cl_tc_file_xlsx=>ty_t_xlsx.
+          DATA temp17 LIKE LINE OF lt_catalog.
+          DATA lr_column LIKE REF TO temp17.
+            DATA temp18 LIKE sy-subrc.
+            DATA temp1 TYPE xsdboolean.
+        DATA lr_rows TYPE REF TO data.
+    lv_format = to_upper( format ).
     result-name = |{ name }.{ to_lower( lv_format ) }|.
 
     CASE lv_format.
 
       WHEN cs_format-xlsx.
-        DATA(lt_catalog) = z2ui5_cl_tc_file_xlsx=>get_fieldcatalog( val ).
+
+        lt_catalog = z2ui5_cl_tc_file_xlsx=>get_fieldcatalog( val ).
         IF fields IS NOT INITIAL.
-          LOOP AT lt_catalog REFERENCE INTO DATA(lr_column).
-            lr_column->position = line_index( fields[ table_line = lr_column->name ] ).
-            lr_column->visible = xsdbool( lr_column->position > 0 ).
+
+
+          LOOP AT lt_catalog REFERENCE INTO lr_column.
+
+            READ TABLE fields WITH KEY table_line = lr_column->name TRANSPORTING NO FIELDS.
+            temp18 = sy-tabix.
+            lr_column->position = temp18.
+
+            temp1 = boolc( lr_column->position > 0 ).
+            lr_column->visible = temp1.
           ENDLOOP.
         ENDIF.
         result-content = z2ui5_cl_tc_file_xlsx=>get_xlsx_by_table( val          = val
@@ -134,7 +149,8 @@ CLASS z2ui5_cl_tc_file IMPLEMENTATION.
         result-mimetype = `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`.
 
       WHEN cs_format-csv OR cs_format-json.
-        DATA(lr_rows) = get_projection( val    = val
+
+        lr_rows = get_projection( val    = val
                                         fields = fields ).
         ASSIGN lr_rows->* TO <rows>.
         IF lv_format = cs_format-csv.
@@ -157,23 +173,33 @@ CLASS z2ui5_cl_tc_file IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD get_fields_by_layout.
+    DATA lt_layout LIKE layout->ms_layout-t_layout.
+    DATA temp19 LIKE LINE OF lt_layout.
+    DATA lr_layout LIKE REF TO temp19.
+      DATA temp20 LIKE LINE OF result.
 
     IF layout IS NOT BOUND.
       RETURN.
     ENDIF.
 
-    DATA(lt_layout) = layout->ms_layout-t_layout.
+
+    lt_layout = layout->ms_layout-t_layout.
     " STABLE: a layout without sequences keeps the order of its rows
     SORT lt_layout STABLE BY sequence.
-    LOOP AT lt_layout REFERENCE INTO DATA(lr_layout) WHERE visible = abap_true.
-      INSERT CONV string( lr_layout->fname ) INTO TABLE result.
+
+
+    LOOP AT lt_layout REFERENCE INTO lr_layout WHERE visible = abap_true.
+
+      temp20 = lr_layout->fname.
+      INSERT temp20 INTO TABLE result.
     ENDLOOP.
 
   ENDMETHOD.
 
   METHOD get_format_by_name.
 
-    DATA(lv_name) = to_upper( val ).
+    DATA lv_name TYPE string.
+    lv_name = to_upper( val ).
     IF lv_name CP `*.JSON`.
       result = cs_format-json.
     ELSEIF lv_name CP `*.CSV`.
@@ -185,12 +211,20 @@ CLASS z2ui5_cl_tc_file IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD get_rows.
+    DATA lv_format TYPE string.
+        DATA lt_column TYPE z2ui5_cl_uik_util_xlsx=>ty_t_column.
+        DATA temp21 TYPE z2ui5_cl_tc_file_xlsx=>ty_t_xlsx.
+        DATA temp1 LIKE LINE OF temp21.
+        DATA lr_field LIKE REF TO temp1.
+          DATA temp22 TYPE z2ui5_cl_uik_util_xlsx=>ty_s_column.
+        DATA temp2 TYPE REF TO z2ui5_cl_uik_util_xlsx.
 
     CLEAR result.
 
     " a variable, not to_upper( ) itself: 7.02 takes no built-in function
     " as the operand of CASE
-    DATA(lv_format) = to_upper( format ).
+
+    lv_format = to_upper( format ).
     CASE lv_format.
 
       WHEN cs_format-json.
@@ -203,12 +237,21 @@ CLASS z2ui5_cl_tc_file IMPLEMENTATION.
 
       WHEN cs_format-xlsx.
         " the header texts get_file( ) writes, mapped back to the components
-        DATA lt_column TYPE z2ui5_cl_uik_util_xlsx=>ty_t_column.
-        LOOP AT z2ui5_cl_tc_file_xlsx=>get_fieldcatalog( result ) REFERENCE INTO DATA(lr_field).
-          INSERT VALUE #( name   = lr_field->name
-                          header = lr_field->header ) INTO TABLE lt_column.
+
+
+        temp21 = z2ui5_cl_tc_file_xlsx=>get_fieldcatalog( result ).
+
+
+        LOOP AT temp21 REFERENCE INTO lr_field.
+
+          CLEAR temp22.
+          temp22-name = lr_field->name.
+          temp22-header = lr_field->header.
+          INSERT temp22 INTO TABLE lt_column.
         ENDLOOP.
-        z2ui5_cl_uik_util_xlsx=>factory_by_xlsx( content )->get_table( EXPORTING t_column = lt_column
+
+        temp2 = z2ui5_cl_uik_util_xlsx=>factory_by_xlsx( content ).
+        temp2->get_table( EXPORTING t_column = lt_column
                                                                  IMPORTING result   = result ).
 
       WHEN OTHERS.
@@ -225,19 +268,34 @@ CLASS z2ui5_cl_tc_file IMPLEMENTATION.
     FIELD-SYMBOLS <csv>    TYPE STANDARD TABLE.
     FIELD-SYMBOLS <target> TYPE any.
 
-    DATA(lr_csv) = z2ui5_cl_uik_util_context=>itab_get_itab_by_csv( val ).
+    DATA lr_csv TYPE REF TO data.
+    DATA lt_comp TYPE abap_component_tab.
+    FIELD-SYMBOLS <csv_row> TYPE ANY.
+      DATA lv_row LIKE sy-tabix.
+      FIELD-SYMBOLS <row> TYPE any.
+      DATA temp23 LIKE LINE OF lt_comp.
+      DATA lr_comp LIKE REF TO temp23.
+        FIELD-SYMBOLS <cell> TYPE any.
+    lr_csv = z2ui5_cl_uik_util_context=>itab_get_itab_by_csv( val ).
     IF lr_csv IS NOT BOUND.
       RETURN.
     ENDIF.
     ASSIGN lr_csv->* TO <csv>.
 
-    DATA(lt_comp) = z2ui5_cl_uik_util_context=>rtti_get_t_attri_by_any( result ).
 
-    LOOP AT <csv> ASSIGNING FIELD-SYMBOL(<csv_row>).
-      DATA(lv_row) = sy-tabix.
-      INSERT INITIAL LINE INTO TABLE result ASSIGNING FIELD-SYMBOL(<row>).
-      LOOP AT lt_comp REFERENCE INTO DATA(lr_comp).
-        ASSIGN COMPONENT lr_comp->name OF STRUCTURE <csv_row> TO FIELD-SYMBOL(<cell>).
+    lt_comp = z2ui5_cl_uik_util_context=>rtti_get_t_attri_by_any( result ).
+
+
+    LOOP AT <csv> ASSIGNING <csv_row>.
+
+      lv_row = sy-tabix.
+
+      INSERT INITIAL LINE INTO TABLE result ASSIGNING <row>.
+
+
+      LOOP AT lt_comp REFERENCE INTO lr_comp.
+
+        ASSIGN COMPONENT lr_comp->name OF STRUCTURE <csv_row> TO <cell>.
         IF sy-subrc <> 0.
           CONTINUE.
         ENDIF.
@@ -257,8 +315,12 @@ CLASS z2ui5_cl_tc_file IMPLEMENTATION.
 
   METHOD set_value.
 
-    DATA(lv_value) = val.
-    DATA(lv_kind) = cl_abap_typedescr=>describe_by_data( field )->type_kind.
+    DATA lv_value LIKE val.
+    DATA lv_kind TYPE abap_typekind.
+        DATA lx_conversion TYPE REF TO cx_sy_conversion_error.
+    lv_value = val.
+
+    lv_kind = cl_abap_typedescr=>describe_by_data( field )->type_kind.
 
     IF lv_kind = cl_abap_typedescr=>typekind_date AND strlen( lv_value ) = 10.
       IF lv_value+4(1) = `-`.
@@ -272,7 +334,8 @@ CLASS z2ui5_cl_tc_file IMPLEMENTATION.
 
     TRY.
         field = lv_value.
-      CATCH cx_sy_conversion_error INTO DATA(lx_conversion).
+
+      CATCH cx_sy_conversion_error INTO lx_conversion.
         RAISE EXCEPTION TYPE z2ui5_cx_uik_util_error
           EXPORTING
             val      = |Row { row }, column { column }: "{ val }" does not fit the column|
@@ -285,21 +348,48 @@ CLASS z2ui5_cl_tc_file IMPLEMENTATION.
 
     FIELD-SYMBOLS <result> TYPE STANDARD TABLE.
 
-    DATA(lt_all) = z2ui5_cl_uik_util_context=>rtti_get_t_attri_by_any( val ).
+    DATA lt_all TYPE abap_component_tab.
     DATA lt_comp TYPE cl_abap_structdescr=>component_table.
+      DATA temp24 LIKE LINE OF lt_all.
+      DATA lr_all LIKE REF TO temp24.
+      DATA lv_field LIKE LINE OF fields.
+        DATA lv_name TYPE string.
+        DATA temp25 LIKE sy-subrc.
+          FIELD-SYMBOLS <temp26> LIKE LINE OF lt_all.
+          DATA temp27 LIKE sy-tabix.
+    DATA lo_table TYPE REF TO cl_abap_tabledescr.
+    FIELD-SYMBOLS <line> TYPE ANY.
+      FIELD-SYMBOLS <target> TYPE any.
+    lt_all = z2ui5_cl_uik_util_context=>rtti_get_t_attri_by_any( val ).
+
 
     IF fields IS INITIAL.
       " every elementary component - no table or reference in a cell
-      LOOP AT lt_all REFERENCE INTO DATA(lr_all).
+
+
+      LOOP AT lt_all REFERENCE INTO lr_all.
         IF lr_all->type->kind = cl_abap_typedescr=>kind_elem.
           INSERT lr_all->* INTO TABLE lt_comp.
         ENDIF.
       ENDLOOP.
     ELSE.
-      LOOP AT fields INTO DATA(lv_field).
-        DATA(lv_name) = to_upper( lv_field ).
-        IF line_exists( lt_all[ name = lv_name ] ).
-          INSERT lt_all[ name = lv_name ] INTO TABLE lt_comp.
+
+      LOOP AT fields INTO lv_field.
+
+        lv_name = to_upper( lv_field ).
+
+        READ TABLE lt_all WITH KEY name = lv_name TRANSPORTING NO FIELDS.
+        temp25 = sy-subrc.
+        IF temp25 = 0.
+
+
+          temp27 = sy-tabix.
+          READ TABLE lt_all WITH KEY name = lv_name ASSIGNING <temp26>.
+          sy-tabix = temp27.
+          IF sy-subrc <> 0.
+            ASSERT 1 = 0.
+          ENDIF.
+          INSERT <temp26> INTO TABLE lt_comp.
         ENDIF.
       ENDLOOP.
     ENDIF.
@@ -310,12 +400,15 @@ CLASS z2ui5_cl_tc_file IMPLEMENTATION.
           val = `The file would have no column`.
     ENDIF.
 
-    DATA(lo_table) = cl_abap_tabledescr=>create( cl_abap_structdescr=>create( lt_comp ) ).
+
+    lo_table = cl_abap_tabledescr=>create( cl_abap_structdescr=>create( lt_comp ) ).
     CREATE DATA result TYPE HANDLE lo_table.
     ASSIGN result->* TO <result>.
 
-    LOOP AT val ASSIGNING FIELD-SYMBOL(<line>).
-      INSERT INITIAL LINE INTO TABLE <result> ASSIGNING FIELD-SYMBOL(<target>).
+
+    LOOP AT val ASSIGNING <line>.
+
+      INSERT INITIAL LINE INTO TABLE <result> ASSIGNING <target>.
       MOVE-CORRESPONDING <line> TO <target>.
     ENDLOOP.
 
@@ -323,10 +416,16 @@ CLASS z2ui5_cl_tc_file IMPLEMENTATION.
 
   METHOD download.
 
+    DATA temp28 TYPE string_table.
+    DATA temp2 LIKE LINE OF temp28.
+    CLEAR temp28.
+
+    temp2 = |data:{ file-mimetype };base64,{ z2ui5_cl_uik_util_context=>conv_encode_x_base64( file-content ) }|.
+    INSERT temp2 INTO TABLE temp28.
+    INSERT file-name INTO TABLE temp28.
     client->follow_up_action(
         val   = z2ui5_if_client=>cs_event-download_b64_file
-        t_arg = VALUE #( ( |data:{ file-mimetype };base64,{ z2ui5_cl_uik_util_context=>conv_encode_x_base64( file-content ) }| )
-                         ( file-name ) ) ).
+        t_arg = temp28 ).
 
   ENDMETHOD.
 

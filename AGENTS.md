@@ -27,6 +27,30 @@ refuses a row added whose key is in the database outside the selection, and
 after a save the rows are read again. Keep every new read of the table on
 `mv_where`, or a save compares the selection with the whole table.
 
+## standard is 7.02 code, `cloud` is built from it
+
+`standard` is written in the syntax of NetWeaver 7.02 - generated with abaplint
+(2026-11-29: the former `standard` downported once) - so one branch serves
+every release from 7.02 on. `abaplint.jsonc` lints it as v702: code in newer
+syntax fails there; `npm run downport` turns it into 7.02 (`abaplint --fix
+abaplint.jsonc`). Write 7.02 or downport before committing. The generated
+branch `702` is no more.
+
+ABAP Cloud takes ABAP SQL in strict mode only. `.github/scripts/build-cloud.mjs`
+(the same file as in ui-kit) writes the branch `cloud` from `standard`: the
+`@` of the host variables (the quick fix of `sql_escape_host_variables`,
+`.github/abaplint/cloud_fix.jsonc`) and `UP TO n ROWS` behind `INTO` -
+nothing else differs - and lints the result with
+`.github/abaplint/abap_cloud.jsonc`. A SELECT form the script does not know
+fails `npm run check:cloud`: teach the script, do not edit `cloud`.
+`ci-cloud` publishes it on every push to `standard`, one commit on top of its
+source with a `Source-Commit` trailer. Never commit to `cloud` by hand.
+
+The abap2UI5-linter rules `boolc-instead-of-xsdbool` and `lifecycle-is-initial`
+are off (`abap2ui5lint.jsonc`): 7.02 has no `xsdbool( )` and no predicative
+method call, so `boolc( )` and `IF client->check_on_init( ) IS NOT INITIAL` are
+what the downport writes.
+
 Names the 702 downport trips over - learned here: a variable named `format`
 or `export` (the downport writes `format = ...`, read as the FORMAT
 statement), a parameter named `table` or `where`, and `BYPASSING BUFFER`
@@ -57,11 +81,10 @@ ui-kit's ajson copy.
 - [abap2UI5](https://github.com/abap2UI5/abap2UI5) — the framework, **pinned
   to a release tag** (the `"branch"` key of the core dependency, abap2UI5
   CONVENTIONS §9): users install a release next to this addon, so the checks
-  run against that release and not against the framework's `main`. The three
-  abaplint configs carry the pin (`abaplint.jsonc`,
-  `.github/abaplint/abap_cloud.jsonc` and the downported `<tag>-702` form in
-  `.github/abaplint/abap_702.jsonc`; the namespace rename clones the core at
-  the pin of `abaplint.jsonc`); read and move it only with
+  run against that release and not against the framework's `main`. The two
+  abaplint configs carry the pin (the downported `<tag>-702` form in
+  `abaplint.jsonc`, `.github/abaplint/abap_cloud.jsonc`; the namespace rename
+  clones the core at the pin of `abaplint.jsonc`); read and move it only with
   `scripts/core-pin.mjs` (`get` fails when they disagree). `bump-deps.yaml`
   moves it monthly to the newest release, in its one pull request
   (`bump-core.yaml` does it alone, by hand), and the scheduled run of `ci`
@@ -76,18 +99,19 @@ template of abap2UI5-addons, reusable workflows in
 [rap-ext](https://github.com/abap2UI5-addons/rap-ext/blob/main/.github/ci/README.md))
 resolves it there - in every abaplint config, in the rename and in
 `npm run unit`. `bump-deps` moves the pin monthly, in its one pull request;
-the weekly run of `ci` checks its `main` tip, so an upstream rename is still
+the weekly run of `ci` checks its `standard` tip, so an upstream rename is still
 noticed while no pull request is open. A local `npm run check` clones its
-`main`; `RENAME_DEPS_FROM=<dir>` takes a local checkout for the rename.
-ui-kit's `main` is 7.02 code, so the 702 config reads it as well; the ABAP
-Cloud config reads its branch `cloud` (folder `/ui-kit-cloud`), which ui-kit
-builds from `main`.
+`standard`; `RENAME_DEPS_FROM=<dir>` takes a local checkout for the rename.
+ui-kit's `standard` is 7.02 code, so `abaplint.jsonc` reads it as well; the
+ABAP Cloud config reads its branch `cloud` (folder `/ui-kit-cloud`), which
+ui-kit builds from `standard`.
 
-CI: `ci` (abaplint Standard and Cloud, the abap2UI5-linter, the rename check
-and `npm run check:702` - one job each; `check:702` is the 7.02 gate of a
-pull request: `.github/scripts/check-702.sh` downports a scratch copy of
-`src/` in `build/702` and lints it with `.github/abaplint/abap_702.jsonc`,
-`src/` itself is never rewritten), `ci-702` (writes and lints the downported branch `702`),
+CI: `ci` (abaplint 7.02, the abap2UI5-linter, the rename check, the unit
+tests and `npm run check:cloud` - one job each; `check:cloud` is the ABAP
+Cloud gate of a pull request: `.github/scripts/build-cloud.mjs --check` builds
+the branch `cloud` from a scratch copy of `src/` in `build/cloud` and lints
+it with `.github/abaplint/abap_cloud.jsonc`, `src/` itself is never
+rewritten), `ci-cloud` (writes and lints the branch `cloud`, above),
 `build-rename`, `deploy-pages`, `bump-deps` - each a call of the template -
 and `bump-core` (the core release pin, above).
 

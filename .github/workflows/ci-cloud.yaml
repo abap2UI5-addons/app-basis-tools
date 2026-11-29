@@ -1,0 +1,44 @@
+name: ci-cloud
+
+# The branch cloud - app-table-cockpit for ABAP Cloud. standard is 7.02 code;
+# on every push to standard `npm run auto_cloud` (.github/scripts/build-cloud.mjs)
+# rewrites its ABAP SQL to what ABAP Cloud takes (the @ of the host variables,
+# UP TO n ROWS behind INTO) and lints the result with
+# .github/abaplint/abap_cloud.jsonc, then the tree is force-pushed to `cloud`:
+# one commit on top of the standard commit it was built from. The same as
+# ui-kit's ci-cloud. Never commit to `cloud` by hand.
+
+on:
+  push:
+    branches: [standard]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-cloud-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    if: github.repository == 'abap2UI5-addons/app-table-cockpit'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version: '22'
+        cache: 'npm'
+    - run: npm ci
+    - run: npm run auto_cloud
+    - name: Commit and force-push the branch cloud
+      run: |
+        git config user.name 'github-actions[bot]'
+        git config user.email 'github-actions[bot]@users.noreply.github.com'
+        git add src
+        git diff --staged --quiet || git commit -m "ABAP Cloud changes" -m "Source-Commit: ${GITHUB_SHA}"
+        git push --force origin HEAD:cloud

@@ -20,7 +20,7 @@
  * (.github/scripts/unit.mjs, its `ref:` next to the core URL), so they move
  * with the configs; its canary run (DEPS_TIP=1) takes `main` by itself.
  *
- * The 7.02 configs carry the downported tag of the same release (`1.146.0`
+ * abaplint.jsonc (standard is 7.02 code) carries the downported tag of the same release (`1.146.0`
  * there is `1.146.0-702`, `main` there is `702`), so one repository stays on
  * one framework version. `set main` is what a weekly canary run does in its
  * own checkout - it is never committed. bump-core moves the pin to `latest`
@@ -36,9 +36,8 @@ const CORE = 'https://github.com/abap2UI5/abap2UI5';
 // its own: .github/scripts/rename.mjs clones the core at the pin of
 // abaplint.jsonc
 const FILES = [
-  { file: 'abaplint.jsonc', downport: false },
+  { file: 'abaplint.jsonc', downport: true },
   { file: '.github/abaplint/abap_cloud.jsonc', downport: false },
-  { file: '.github/abaplint/abap_702.jsonc', downport: true },
   { file: '.github/scripts/unit.mjs', downport: false, anchor: `url: "${CORE}"`, pin: /(ref:\s*")([^"]+)(")/ },
 ];
 // the one line the pin lives on - kept on its own line next to the core URL

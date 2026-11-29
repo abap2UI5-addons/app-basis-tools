@@ -41,6 +41,11 @@
 
 
   "rules": {
+    // standard is 7.02 code generated with abaplint: 7.02 has neither xsdbool( )
+    // nor a predicative method call, so the downport writes boolc( ) and
+    // IF client->check_on_init( ) IS NOT INITIAL - by design here
+    "boolc-instead-of-xsdbool": false,
+    "lifecycle-is-initial": false,
     // z2ui5_cl_tc_app_maint builds its view through helper methods and, when embedded
     // in a view cluster, into a node the caller passes in - so there is no root
     // for the reconstruction to start from and nothing to render. The property
