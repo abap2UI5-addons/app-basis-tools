@@ -71,15 +71,15 @@ CLASS ltcl_unit_test IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD fieldcatalog_of_a_table.
-    DATA lt_fcat TYPE z2ui5_cl_tc_file_xlsx=>ty_t_xlsx.
-    DATA temp3 TYPE z2ui5_cl_tc_file_xlsx=>ty_s_xlsx.
+    DATA lt_fcat TYPE z2ui5_cl_asc_file_xlsx=>ty_t_xlsx.
+    DATA temp3 TYPE z2ui5_cl_asc_file_xlsx=>ty_s_xlsx.
     FIELD-SYMBOLS <temp1> LIKE LINE OF lt_fcat.
     DATA temp2 LIKE sy-tabix.
     FIELD-SYMBOLS <temp4> LIKE LINE OF lt_fcat.
     DATA temp5 LIKE sy-tabix.
     FIELD-SYMBOLS <temp6> LIKE LINE OF lt_fcat.
     DATA temp7 LIKE sy-tabix.
-    lt_fcat = z2ui5_cl_tc_file_xlsx=>get_fieldcatalog( rows( ) ).
+    lt_fcat = z2ui5_cl_asc_file_xlsx=>get_fieldcatalog( rows( ) ).
 
     " every elementary field in its order, visible, under its name - the
     " table in the row is no column
@@ -135,7 +135,7 @@ CLASS ltcl_unit_test IMPLEMENTATION.
     DATA temp4 TYPE xsdboolean.
     DATA temp5 TYPE xsdboolean.
     DATA temp6 TYPE xsdboolean.
-    lv_file = z2ui5_cl_tc_file_xlsx=>get_xlsx_by_table( val   = rows( )
+    lv_file = z2ui5_cl_asc_file_xlsx=>get_xlsx_by_table( val   = rows( )
                                                                title = `Flights` ).
 
 
@@ -162,14 +162,14 @@ CLASS ltcl_unit_test IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD settings_lay_out_the_sheet.
-    DATA temp8 TYPE z2ui5_cl_tc_file_xlsx=>ty_s_xlsx_settings.
+    DATA temp8 TYPE z2ui5_cl_asc_file_xlsx=>ty_s_xlsx_settings.
     DATA lv_file TYPE xstring.
     DATA lv_table TYPE string.
     DATA temp7 TYPE xsdboolean.
     DATA temp10 TYPE xsdboolean.
     DATA temp11 TYPE xsdboolean.
     DATA temp12 TYPE xsdboolean.
-    DATA temp9 TYPE z2ui5_cl_tc_file_xlsx=>ty_s_xlsx_settings.
+    DATA temp9 TYPE z2ui5_cl_asc_file_xlsx=>ty_s_xlsx_settings.
     DATA temp13 TYPE xsdboolean.
     CLEAR temp8.
     temp8-table_style = `TableStyleLight9`.
@@ -177,7 +177,7 @@ CLASS ltcl_unit_test IMPLEMENTATION.
     temp8-start_cell = `B2`.
     temp8-column_stripes = abap_true.
 
-    lv_file = z2ui5_cl_tc_file_xlsx=>get_xlsx_by_table(
+    lv_file = z2ui5_cl_asc_file_xlsx=>get_xlsx_by_table(
         val      = rows( )
         settings = temp8 ).
 
@@ -203,7 +203,7 @@ CLASS ltcl_unit_test IMPLEMENTATION.
 
     CLEAR temp9.
     temp9-filter = abap_true.
-    lv_file = z2ui5_cl_tc_file_xlsx=>get_xlsx_by_table( val      = rows( )
+    lv_file = z2ui5_cl_asc_file_xlsx=>get_xlsx_by_table( val      = rows( )
                                                         settings = temp9 ).
     cl_abap_unit_assert=>assert_initial( part( file = lv_file
                                                name = `xl/tables/table1.xml` ) ).
@@ -215,7 +215,7 @@ CLASS ltcl_unit_test IMPLEMENTATION.
   METHOD catalog_picks_the_columns.
     " the visible columns in the order of their positions, under their
     " headers, with a formula column and a totals row
-    DATA temp10 TYPE z2ui5_cl_tc_file_xlsx=>ty_t_xlsx.
+    DATA temp10 TYPE z2ui5_cl_asc_file_xlsx=>ty_t_xlsx.
     DATA temp11 LIKE LINE OF temp10.
     DATA lv_file TYPE xstring.
     DATA lv_sheet TYPE string.
@@ -263,7 +263,7 @@ CLASS ltcl_unit_test IMPLEMENTATION.
     temp11-total = `sum`.
     INSERT temp11 INTO TABLE temp10.
 
-    lv_file = z2ui5_cl_tc_file_xlsx=>get_xlsx_by_table(
+    lv_file = z2ui5_cl_asc_file_xlsx=>get_xlsx_by_table(
         val          = rows( )
         fieldcatalog = temp10 ).
 
@@ -301,7 +301,7 @@ CLASS ltcl_unit_test IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD no_visible_column.
-        DATA temp12 TYPE z2ui5_cl_tc_file_xlsx=>ty_t_xlsx.
+        DATA temp12 TYPE z2ui5_cl_asc_file_xlsx=>ty_t_xlsx.
         DATA temp13 LIKE LINE OF temp12.
         DATA x TYPE REF TO z2ui5_cx_uik_util_error.
         DATA temp23 TYPE xsdboolean.
@@ -312,7 +312,7 @@ CLASS ltcl_unit_test IMPLEMENTATION.
         temp13-name = `CARRID`.
         temp13-position = 1.
         INSERT temp13 INTO TABLE temp12.
-        z2ui5_cl_tc_file_xlsx=>get_xlsx_by_table( val          = rows( )
+        z2ui5_cl_asc_file_xlsx=>get_xlsx_by_table( val          = rows( )
                                                   fieldcatalog = temp12 ).
         cl_abap_unit_assert=>fail( `a catalog that shows no column has to raise` ).
 
@@ -333,7 +333,7 @@ CLASS ltcl_unit_test IMPLEMENTATION.
     FIELD-SYMBOLS <connid> TYPE any.
     FIELD-SYMBOLS <fldate> TYPE any.
     FIELD-SYMBOLS <price> TYPE any.
-    lr_tab = z2ui5_cl_tc_file_xlsx=>get_table_by_xlsx( z2ui5_cl_tc_file_xlsx=>get_xlsx_by_table( rows( ) ) ).
+    lr_tab = z2ui5_cl_asc_file_xlsx=>get_table_by_xlsx( z2ui5_cl_asc_file_xlsx=>get_xlsx_by_table( rows( ) ) ).
     ASSIGN lr_tab->* TO <tab>.
     cl_abap_unit_assert=>assert_equals( exp = 2
                                         act = lines( <tab> ) ).
@@ -364,7 +364,7 @@ CLASS ltcl_unit_test IMPLEMENTATION.
     TRY.
 
         temp14 = `48656C6C6F`.
-        z2ui5_cl_tc_file_xlsx=>get_table_by_xlsx( temp14 ).
+        z2ui5_cl_asc_file_xlsx=>get_table_by_xlsx( temp14 ).
         cl_abap_unit_assert=>fail( `a file that is no workbook has to raise` ).
 
       CATCH z2ui5_cx_uik_util_error INTO x.

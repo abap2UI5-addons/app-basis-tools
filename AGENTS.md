@@ -17,8 +17,8 @@ and CI gates every change. It is installed with abapGit and depends on the
 
 | Path | Contents |
 | --- | --- |
-| `src/app/` | The apps (`z2ui5_cl_tc_app_*`): the start page (`_start`), the selection (`_select`, also the entry of the maintenance in its maintain mode, and `get_where( )`, the WHERE clause of a filter on the fields of a table only), the result list of the display (`_display`), the maintenance (`_maint`) and the view cluster (`_cluster`); the row popup `z2ui5_cl_tc_pop_edit` and the embedding interface `z2ui5_if_tc_embed` |
-| `src/file/` | Export and import: `z2ui5_cl_tc_file` (a table as an XLSX, CSV or JSON file and back) and `z2ui5_cl_tc_file_xlsx`, the wrapper of the XLSX class |
+| `src/01/` | The apps (`z2ui5_cl_asc_app_*`): the start page (`_start`), the selection (`_select`, also the entry of the maintenance in its maintain mode, and `get_where( )`, the WHERE clause of a filter on the fields of a table only), the result list of the display (`_display`), the maintenance (`_maint`) and the view cluster (`_cluster`); the row popup `z2ui5_cl_asc_pop_edit` and the embedding interface `z2ui5_if_asc_embed` |
+| `src/02/` | Export and import: `z2ui5_cl_asc_file` (a table as an XLSX, CSV or JSON file and back) and `z2ui5_cl_asc_file_xlsx`, the wrapper of the XLSX class |
 
 The maintenance with a selection (`mt_filter`, `mv_where`) reads, saves and
 deletes the rows of that selection only: `get_data( )` and the optimistic
@@ -56,7 +56,7 @@ or `export` (the downport writes `format = ...`, read as the FORMAT
 statement), a parameter named `table` or `where`, and `BYPASSING BUFFER`
 behind `ORDER BY` (keep it right after `FROM`).
 
-`z2ui5_if_tc_embed~mo_parent_view` is the embedding contract: a view cluster hands
+`z2ui5_if_asc_embed~mo_parent_view` is the embedding contract: a view cluster hands
 over **the element this app renders into**, normally the `sap.m.Page`. It used
 to be the whole view, which the app then searched for a `Page` by name; the
 generic view builder has no such lookup.
@@ -67,7 +67,7 @@ This repository vendors no utilities of its own. It calls the abap-util
 classes ui-kit carries for the addons built on it: `z2ui5_cl_uik_util_context`
 (DDIC/RTTI reads, conversion exits, messages, URL parameters, CSV, JSON),
 `z2ui5_cl_uik_util_xlsx` (the .xlsx writer and reader behind
-`z2ui5_cl_tc_file_xlsx`) and `z2ui5_cx_uik_util_error`; JSON goes through
+`z2ui5_cl_asc_file_xlsx`) and `z2ui5_cx_uik_util_error`; JSON goes through
 ui-kit's ajson copy.
 
 1. **Nothing of abap2UI5-ext.** `z2ui5_cl_util*` and `z2ui5_cx_util_error`
@@ -150,8 +150,8 @@ and the view gate can read nothing built with it.
 
 ## Conventions
 
-- ABAP object names are `z2ui5_<type>_tc_*`: an app has `_app_` in its name
-  (`z2ui5_cl_tc_app_maint`), a popup `_pop_` (`z2ui5_cl_tc_pop_edit`), a
+- ABAP object names are `z2ui5_<type>_asc_*`: an app has `_app_` in its name
+  (`z2ui5_cl_asc_app_maint`), a popup `_pop_` (`z2ui5_cl_asc_pop_edit`), a
   vendored copy `_util_` like its original (`zabaputil_cl_util_*`), ajson
   `_ajs`. 25 characters at most (the namespace rename adds up to five).
   No check enforces the prefix: `allowed_object_naming` in `abaplint.jsonc` only

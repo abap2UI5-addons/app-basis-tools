@@ -1,5 +1,5 @@
 "! Export and import of table rows as a file - JSON, CSV or XLSX. The table
-"! display (z2ui5_cl_tc_app_display) and the maintenance (z2ui5_cl_tc_app_maint)
+"! display (z2ui5_cl_asc_app_display) and the maintenance (z2ui5_cl_asc_app_maint)
 "! write a file with get_file( ) and hand it to the browser with download( );
 "! the maintenance reads one back with get_rows( ).
 "!
@@ -7,7 +7,7 @@
 "! every column after its component, XLSX writes the medium text of the data
 "! element as the header and get_rows( ) maps that text back to the
 "! component.
-CLASS z2ui5_cl_tc_file DEFINITION
+CLASS z2ui5_cl_asc_file DEFINITION
   PUBLIC FINAL
   CREATE PUBLIC.
 
@@ -109,14 +109,14 @@ CLASS z2ui5_cl_tc_file DEFINITION
 ENDCLASS.
 
 
-CLASS z2ui5_cl_tc_file IMPLEMENTATION.
+CLASS z2ui5_cl_asc_file IMPLEMENTATION.
 
   METHOD get_file.
 
     FIELD-SYMBOLS <rows> TYPE STANDARD TABLE.
 
     DATA lv_format TYPE string.
-        DATA lt_catalog TYPE z2ui5_cl_tc_file_xlsx=>ty_t_xlsx.
+        DATA lt_catalog TYPE z2ui5_cl_asc_file_xlsx=>ty_t_xlsx.
           DATA temp17 LIKE LINE OF lt_catalog.
           DATA lr_column LIKE REF TO temp17.
             DATA temp18 LIKE sy-subrc.
@@ -129,7 +129,7 @@ CLASS z2ui5_cl_tc_file IMPLEMENTATION.
 
       WHEN cs_format-xlsx.
 
-        lt_catalog = z2ui5_cl_tc_file_xlsx=>get_fieldcatalog( val ).
+        lt_catalog = z2ui5_cl_asc_file_xlsx=>get_fieldcatalog( val ).
         IF fields IS NOT INITIAL.
 
 
@@ -143,7 +143,7 @@ CLASS z2ui5_cl_tc_file IMPLEMENTATION.
             lr_column->visible = temp1.
           ENDLOOP.
         ENDIF.
-        result-content = z2ui5_cl_tc_file_xlsx=>get_xlsx_by_table( val          = val
+        result-content = z2ui5_cl_asc_file_xlsx=>get_xlsx_by_table( val          = val
                                                                   title        = name
                                                                   fieldcatalog = lt_catalog ).
         result-mimetype = `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`.
@@ -213,7 +213,7 @@ CLASS z2ui5_cl_tc_file IMPLEMENTATION.
   METHOD get_rows.
     DATA lv_format TYPE string.
         DATA lt_column TYPE z2ui5_cl_uik_util_xlsx=>ty_t_column.
-        DATA temp21 TYPE z2ui5_cl_tc_file_xlsx=>ty_t_xlsx.
+        DATA temp21 TYPE z2ui5_cl_asc_file_xlsx=>ty_t_xlsx.
         DATA temp1 LIKE LINE OF temp21.
         DATA lr_field LIKE REF TO temp1.
           DATA temp22 TYPE z2ui5_cl_uik_util_xlsx=>ty_s_column.
@@ -239,7 +239,7 @@ CLASS z2ui5_cl_tc_file IMPLEMENTATION.
         " the header texts get_file( ) writes, mapped back to the components
 
 
-        temp21 = z2ui5_cl_tc_file_xlsx=>get_fieldcatalog( result ).
+        temp21 = z2ui5_cl_asc_file_xlsx=>get_fieldcatalog( result ).
 
 
         LOOP AT temp21 REFERENCE INTO lr_field.

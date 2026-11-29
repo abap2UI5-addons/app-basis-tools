@@ -1,4 +1,4 @@
-INTERFACE z2ui5_if_tc_embed
+INTERFACE z2ui5_if_asc_embed
   PUBLIC.
 
   " Rerendering needed
@@ -14,7 +14,7 @@ INTERFACE z2ui5_if_tc_embed
   DATA ms_transport         TYPE z2ui5_cl_uik_util_context=>ty_s_transport.
 
   TYPES:
-    "! What a caller sets before the app runs - z2ui5_cl_tc_app_maint=>factory( ),
+    "! What a caller sets before the app runs - z2ui5_cl_asc_app_maint=>factory( ),
     "! or ms_config directly on an instance it embeds
     BEGIN OF ty_s_config,
       "! show the entries only: no add, copy, delete, multi-edit, save or

@@ -46,11 +46,11 @@
     // IF client->check_on_init( ) IS NOT INITIAL - by design here
     "boolc-instead-of-xsdbool": false,
     "lifecycle-is-initial": false,
-    // z2ui5_cl_tc_app_maint builds its view through helper methods and, when embedded
+    // z2ui5_cl_asc_app_maint builds its view through helper methods and, when embedded
     // in a view cluster, into a node the caller passes in - so there is no root
     // for the reconstruction to start from and nothing to render. The property
     // gate still reads everything it builds.
-    "render-error": { "exclude": ["z2ui5_cl_tc_app_maint\\."] }
+    "render-error": { "exclude": ["z2ui5_cl_asc_app_maint\\."] }
   },
   "failOn": "warning"
 }

@@ -1,7 +1,7 @@
 "! The start page: one tile per app of this repository - display a table
-"! (z2ui5_cl_tc_app_select) and maintain one (z2ui5_cl_tc_app_maint). Both start
+"! (z2ui5_cl_asc_app_select) and maintain one (z2ui5_cl_asc_app_maint). Both start
 "! with the selection of the table and its rows.
-CLASS z2ui5_cl_tc_app_start DEFINITION
+CLASS z2ui5_cl_asc_app_start DEFINITION
   PUBLIC
   FINAL
   CREATE PUBLIC.
@@ -18,7 +18,7 @@ CLASS z2ui5_cl_tc_app_start DEFINITION
 ENDCLASS.
 
 
-CLASS z2ui5_cl_tc_app_start IMPLEMENTATION.
+CLASS z2ui5_cl_asc_app_start IMPLEMENTATION.
 
   METHOD z2ui5_if_app~main.
 
@@ -37,10 +37,10 @@ CLASS z2ui5_cl_tc_app_start IMPLEMENTATION.
         client->nav_app_leave( ).
 
       WHEN `DISPLAY`.
-        client->nav_app_call( z2ui5_cl_tc_app_select=>factory( ) ).
+        client->nav_app_call( z2ui5_cl_asc_app_select=>factory( ) ).
 
       WHEN `MAINTAIN`.
-        client->nav_app_call( z2ui5_cl_tc_app_maint=>factory( `` ) ).
+        client->nav_app_call( z2ui5_cl_asc_app_maint=>factory( `` ) ).
 
     ENDCASE.
 

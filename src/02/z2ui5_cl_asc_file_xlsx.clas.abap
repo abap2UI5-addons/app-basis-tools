@@ -3,7 +3,7 @@
 "! the user edit, and the first sheet of a file as a table. The files are
 "! written and read by z2ui5_cl_uik_util_xlsx - plain ABAP, no abap2xlsx - so the
 "! apps run on ABAP Cloud and on 7.02 as they do on Standard ABAP.
-CLASS z2ui5_cl_tc_file_xlsx DEFINITION
+CLASS z2ui5_cl_asc_file_xlsx DEFINITION
   PUBLIC
   FINAL
   CREATE PUBLIC .
@@ -95,7 +95,7 @@ ENDCLASS.
 
 
 
-CLASS z2ui5_cl_tc_file_xlsx IMPLEMENTATION.
+CLASS z2ui5_cl_asc_file_xlsx IMPLEMENTATION.
 
 
   METHOD get_settings_default.

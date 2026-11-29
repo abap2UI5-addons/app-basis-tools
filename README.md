@@ -4,10 +4,10 @@
 [![ABAP](https://img.shields.io/badge/ABAP-Cloud%20%7C%20Standard%20%E2%89%A5%207.02-blue)](#installation)
 [![abap2UI5](https://img.shields.io/badge/requires-abap2UI5-blue)](https://github.com/abap2UI5/abap2UI5)
 [![ui-kit](https://img.shields.io/badge/requires-ui--kit-blue)](https://github.com/abap2UI5-addons/ui-kit)
-[![License](https://img.shields.io/github/license/abap2UI5-addons/app-table-cockpit)](LICENSE)
+[![License](https://img.shields.io/github/license/abap2UI5-addons/app-system-cockpit)](LICENSE)
 <br>
-[![CI](https://img.shields.io/github/actions/workflow/status/abap2UI5-addons/app-table-cockpit/ci.yaml?branch=standard&label=CI)](https://github.com/abap2UI5-addons/app-table-cockpit/actions/workflows/ci.yaml)
-[![ABAP Cloud](https://img.shields.io/github/actions/workflow/status/abap2UI5-addons/app-table-cockpit/ci-cloud.yaml?branch=standard&label=ABAP%20Cloud)](https://github.com/abap2UI5-addons/app-table-cockpit/actions/workflows/ci-cloud.yaml)
+[![CI](https://img.shields.io/github/actions/workflow/status/abap2UI5-addons/app-system-cockpit/ci.yaml?branch=standard&label=CI)](https://github.com/abap2UI5-addons/app-system-cockpit/actions/workflows/ci.yaml)
+[![ABAP Cloud](https://img.shields.io/github/actions/workflow/status/abap2UI5-addons/app-system-cockpit/ci-cloud.yaml?branch=standard&label=ABAP%20Cloud)](https://github.com/abap2UI5-addons/app-system-cockpit/actions/workflows/ci-cloud.yaml)
 
 **Display and maintain the content of database tables in your browser - no
 Eclipse or SAP GUI installation needed.** Choose a table and select its rows
@@ -23,10 +23,10 @@ with customizing and Z tables, on ABAP Cloud as well as on Standard ABAP.
 > [se16n](https://github.com/abap2UI5-addons/se16n) and
 > [table-content-loader](https://github.com/abap2UI5-addons/table-content-loader).
 > Those stay as they are; every object here has a name of its own
-> (`z2ui5_*_tc_*`), so it installs next to them - see
+> (`z2ui5_*_asc_*`), so it installs next to them - see
 > [Switching](#switching-from-table-maintenance-se16n-or-table-content-loader).
 
-> Part of [abap2UI5-addons](https://github.com/abap2UI5-addons) - addons and apps for [abap2UI5](https://github.com/abap2UI5/abap2UI5), installed with [abapGit](https://abapgit.org). Documentation: [abap2ui5-addons.github.io/app-table-cockpit](https://abap2ui5-addons.github.io/app-table-cockpit/).
+> Part of [abap2UI5-addons](https://github.com/abap2UI5-addons) - addons and apps for [abap2UI5](https://github.com/abap2UI5/abap2UI5), installed with [abapGit](https://abapgit.org). Documentation: [abap2ui5-addons.github.io/app-system-cockpit](https://abap2ui5-addons.github.io/app-system-cockpit/).
 
 <img width="700" alt="Table maintenance with the entries of a database table" src="https://github.com/user-attachments/assets/51a1d7e5-ca7e-4359-9e12-39b00b3c11bf">
 
@@ -41,14 +41,14 @@ Good for:
 
 - **Customizing and Z tables** that need a quick maintenance screen.
 - **ABAP Cloud systems** without SM30.
-- **Several tables on one page** - the view cluster `z2ui5_cl_tc_app_cluster` shows a
+- **Several tables on one page** - the view cluster `z2ui5_cl_asc_app_cluster` shows a
   tab per table and the maintenance of the selected one below it, with one
   transport request for all of them.
 - **Embedding** - an app of your own can render the maintenance into its page
-  through the interface `z2ui5_if_tc_embed`, the way `z2ui5_cl_tc_app_cluster` does.
+  through the interface `z2ui5_if_asc_embed`, the way `z2ui5_cl_asc_app_cluster` does.
 
-- **Only looking** - the display (`z2ui5_cl_tc_app_select`, then
-  `z2ui5_cl_tc_app_display`) shows the rows of a selection, formerly the
+- **Only looking** - the display (`z2ui5_cl_asc_app_select`, then
+  `z2ui5_cl_asc_app_display`) shows the rows of a selection, formerly the
   addon se16n.
 - **Moving content** - export the rows as XLSX, CSV or JSON, edit the file,
   import it into the maintenance and save it with a transport request,
@@ -79,22 +79,22 @@ Good for:
 **Start** - the start page has a tile for each app:
 
 ```
-?app_start=z2ui5_cl_tc_app_start
+?app_start=z2ui5_cl_asc_app_start
 ```
 
 | App | Start | What it does |
 |---|---|---|
-| Display Table | `?app_start=z2ui5_cl_tc_app_select` | the selection, then the rows (at most 100 shown, 10,000 exported) with a layout of your own |
-| Maintain Table | `?app_start=z2ui5_cl_tc_app_maint` | the selection, then the maintenance of its rows |
+| Display Table | `?app_start=z2ui5_cl_asc_app_select` | the selection, then the rows (at most 100 shown, 10,000 exported) with a layout of your own |
+| Maintain Table | `?app_start=z2ui5_cl_asc_app_maint` | the selection, then the maintenance of its rows |
 
 The maintenance opens a table directly with the URL parameter `table`:
 
 ```
-?app_start=z2ui5_cl_tc_app_maint&table=<TABLE_NAME>
+?app_start=z2ui5_cl_asc_app_maint&table=<TABLE_NAME>
 ```
 
 Without the parameter (and without a launchpad startup parameter `table`) the
-app opens the selection first (`z2ui5_cl_tc_app_select` in maintain mode): the
+app opens the selection first (`z2ui5_cl_asc_app_select` in maintain mode): the
 table name, select-options for every field and the selection variants the
 display uses too. **Maintain** opens the rows of that selection;
 **Selection** at the bottom of the maintenance goes back to it. Add `&readonly=X` (URL
@@ -110,12 +110,12 @@ here: the app uses both names for its technical columns (the row id and the
 multi-edit selection), and refuses such a table with a message.
 
 From an app of your own, start it with the factory - the table, and
-optionally a configuration (`z2ui5_if_tc_embed=>ty_s_config`) and a filter
+optionally a configuration (`z2ui5_if_asc_embed=>ty_s_config`) and a filter
 (`z2ui5_cl_uik_util_context=>ty_t_filter_multi`, the result of the select-options
 of ui-kit):
 
 ```abap
-client->nav_app_call( z2ui5_cl_tc_app_maint=>factory(
+client->nav_app_call( z2ui5_cl_asc_app_maint=>factory(
     i_table  = `ZMY_TABLE`
     i_config = VALUE #( read_only       = abap_false
                         layout_handle04 = lv_org_unit )
@@ -131,24 +131,24 @@ client->nav_app_call( z2ui5_cl_tc_app_maint=>factory(
   parameter `readonly` can only switch it on, never off.
 - `layout_handle04` - the fourth key of the saved column layouts. The layouts
   of ui-kit are stored under `handle01` = the class name
-  (`Z2UI5_CL_TC_APP_MAINT`, or its renamed name), `handle02` = the table,
+  (`Z2UI5_CL_ASC_APP_MAINT`, or its renamed name), `handle02` = the table,
   `handle03` = `SIMPLE_VIEW` and `handle04` = this value - e.g. an
   organisational unit, so that each one keeps layouts of its own. Empty (the
   default): one set of layouts per table, as before.
 
-The row popup `z2ui5_cl_tc_pop_edit` can be called on its own as well, with a
+The row popup `z2ui5_cl_asc_pop_edit` can be called on its own as well, with a
 table that has a component `ROW_ID` and the DFIES of the fields to show -
-`z2ui5_cl_tc_pop_edit=>factory( io_table = REF #( lt_rows ) iv_row_id = ...
+`z2ui5_cl_asc_pop_edit=>factory( io_table = REF #( lt_rows ) iv_row_id = ...
 it_dfies = ... iv_edit_mode = abap_true iv_tabname = ... )`, optionally
 `is_layout`, `iv_copy_mode`, `iv_read_only`; read the result back from its
 `mt_data` once the popup returned.
 
-For **several tables on one page**, start the view cluster `z2ui5_cl_tc_app_cluster`
+For **several tables on one page**, start the view cluster `z2ui5_cl_asc_app_cluster`
 with a comma-separated list of tables and an optional page title - as URL
 parameters or launchpad startup parameters of the same names:
 
 ```
-?app_start=z2ui5_cl_tc_app_cluster&tables=<TABLE_1>,<TABLE_2>&title=<TITLE>
+?app_start=z2ui5_cl_asc_app_cluster&tables=<TABLE_1>,<TABLE_2>&title=<TITLE>
 ```
 
 The cluster opens only the tables of that list - a tab key the browser sends
@@ -165,16 +165,16 @@ replace the names - in launchpad tiles and `?app_start=` links too:
 
 | Before | app-table-cockpit |
 |---|---|
-| `z2ui5_cl_tm_001` (table-maintenance) | `z2ui5_cl_tc_app_maint` |
-| `z2ui5_cl_tm_002` (table-maintenance) | `z2ui5_cl_tc_app_cluster` |
-| `z2ui5_cl_tm_pop` (table-maintenance) | `z2ui5_cl_tc_pop_edit` |
-| `z2ui5_if_tm_001` (table-maintenance) | `z2ui5_if_tc_embed` |
+| `z2ui5_cl_tm_001` (table-maintenance) | `z2ui5_cl_asc_app_maint` |
+| `z2ui5_cl_tm_002` (table-maintenance) | `z2ui5_cl_asc_app_cluster` |
+| `z2ui5_cl_tm_pop` (table-maintenance) | `z2ui5_cl_asc_pop_edit` |
+| `z2ui5_if_tm_001` (table-maintenance) | `z2ui5_if_asc_embed` |
 | `z2ui5_cl_tm_context`, `z2ui5_cx_tm_error` | `z2ui5_cl_uik_util_context`, `z2ui5_cx_uik_util_error` (ui-kit) |
-| `z2ui5_cl_tm_se16_01`, later `z2ui5_cl_se16_app_01` (se16n) | `z2ui5_cl_tc_app_select` |
-| `z2ui5_cl_tm_se16_02`, later `z2ui5_cl_se16_app_02` (se16n) | `z2ui5_cl_tc_app_display` |
-| `z2ui5_cl_tcl_app_00` (table-content-loader, the start page) | `z2ui5_cl_tc_app_start` |
+| `z2ui5_cl_tm_se16_01`, later `z2ui5_cl_se16_app_01` (se16n) | `z2ui5_cl_asc_app_select` |
+| `z2ui5_cl_tm_se16_02`, later `z2ui5_cl_se16_app_02` (se16n) | `z2ui5_cl_asc_app_display` |
+| `z2ui5_cl_tcl_app_00` (table-content-loader, the start page) | `z2ui5_cl_asc_app_start` |
 | `z2ui5_cl_tcl_app_01` - `_06` (table-content-loader) | **Export** in the display and the maintenance, **Import** in the maintenance |
-| `z2ui5_cl_tcl_xlsx`, `z2ui5_cl_tcl_xlsx_api` (table-content-loader) | `z2ui5_cl_uik_util_xlsx` (ui-kit), `z2ui5_cl_tc_file_xlsx` |
+| `z2ui5_cl_tcl_xlsx`, `z2ui5_cl_tcl_xlsx_api` (table-content-loader) | `z2ui5_cl_uik_util_xlsx` (ui-kit), `z2ui5_cl_asc_file_xlsx` |
 
 What changes beyond the names:
 
@@ -190,7 +190,7 @@ What changes beyond the names:
                                                                     check_auth = abap_false ).
   z2ui5_cl_uik_layo_manager=>copy_layouts( t_copy     = VALUE #( FOR h IN heads
                                                                  ( guid     = h-guid
-                                                                   handle01 = `Z2UI5_CL_TC_APP_MAINT`
+                                                                   handle01 = `Z2UI5_CL_ASC_APP_MAINT`
                                                                    handle02 = h-handle02
                                                                    handle03 = h-handle03
                                                                    handle04 = h-handle04 ) )
@@ -219,7 +219,7 @@ of the installation with the same name.
 1. Start the app with the table you want to maintain (see above). The entries
    come up in a table; search them with the search field, choose and arrange
    the columns with the layout settings button (ui-kit).
-2. Press a row to edit the entry in a popup (`z2ui5_cl_tc_pop_edit`), with value
+2. Press a row to edit the entry in a popup (`z2ui5_cl_asc_pop_edit`), with value
    help from check tables, fixed values and search helps. **Add** opens the
    same popup for a new entry.
 3. Switch to multi-edit mode in the menu at the bottom to select several rows
@@ -264,12 +264,12 @@ of the installation with the same name.
   open is shown read-only. The lock is released, and the session made
   stateless again, as soon as nothing is left to save (after a save outside
   multi-edit, a refresh, a cancelled popup, leaving multi-edit without
-  changes), on a tab change in `z2ui5_cl_tc_app_cluster`, and with the session
+  changes), on a tab change in `z2ui5_cl_asc_app_cluster`, and with the session
   itself when the browser is closed or the session times out. The page has
   no back button of its own: a launchpad back or home with unsaved changes
   keeps the lock until the session times out. An app that embeds the
   maintenance and drops the instance releases the lock with
-  `release_lock( client )` of `z2ui5_if_tc_embed`, the way `z2ui5_cl_tc_app_cluster`
+  `release_lock( client )` of `z2ui5_if_asc_embed`, the way `z2ui5_cl_asc_app_cluster`
   does on a tab change.
 - **The save checks again**, whatever happened to the session: it takes the
   lock for its own request and compares the database with what was read (the
@@ -320,14 +320,14 @@ column (a text in a number) stops the import with the row and the column.
 XLSX takes the medium texts of the data elements as headers and maps them
 back on import; a header with the field name works too. CSV and JSON name
 the columns after the fields. Dates in CSV may be `YYYYMMDD`, `YYYY-MM-DD` or
-`DD.MM.YYYY`. The classes behind it - `z2ui5_cl_tc_file`, the XLSX reader and
+`DD.MM.YYYY`. The classes behind it - `z2ui5_cl_asc_file`, the XLSX reader and
 writer `z2ui5_cl_uik_util_xlsx` (from ui-kit) and its wrapper
-`z2ui5_cl_tc_file_xlsx` - are in `src/file` and ui-kit.
+`z2ui5_cl_asc_file_xlsx` - are in `src/02` and ui-kit.
 
 ## Features
 
 * Display the rows of any database table, with select-options, selection
-  variants and layouts (`z2ui5_cl_tc_app_select`)
+  variants and layouts (`z2ui5_cl_asc_app_select`)
 * Add, edit, copy and delete entries of any database table - all of them or
   the rows of a selection
 * Export as XLSX, CSV or JSON; import into the maintenance
@@ -340,7 +340,7 @@ writer `z2ui5_cl_uik_util_xlsx` (from ui-kit) and its wrapper
 * Read-only mode (`readonly=X` or the factory configuration)
 * Texts borrowed from SAP data elements and message classes, with an English
   fallback where a system lacks them (EWM, S/4HANA)
-* Several tables on one page (`z2ui5_cl_tc_app_cluster`): a tab per table with its
+* Several tables on one page (`z2ui5_cl_asc_app_cluster`): a tab per table with its
   number of entries, one transport request handed on from table to table, and
   a confirmation before a tab change would discard unsaved changes
 * After saving, the table buffer of a buffered table is reset
@@ -377,12 +377,12 @@ In this addon:
 
 | Where | Commits | On failure |
 |---|---|---|
-| Library methods | none - no public method of this addon writes to the database (`release_lock( )` of `z2ui5_if_tc_embed` only releases the lock) | - |
-| **Save** in `z2ui5_cl_tc_app_maint` - its own app | always: the rows, the deletions and the transport entries with one `COMMIT WORK AND WAIT` (ui-kit's `add_data_to_tranport( )` called with `iv_commit = abap_false`) | `ROLLBACK WORK` of all of it and a message, see [Saving, transport and locking](#saving-transport-and-locking) |
-| **Transport all entries** in `z2ui5_cl_tc_app_maint` - its own app | always: `add_data_to_tranport( )` with its default `iv_commit = abap_true`, in a roundtrip that writes nothing else | a message toast, nothing committed |
+| Library methods | none - no public method of this addon writes to the database (`release_lock( )` of `z2ui5_if_asc_embed` only releases the lock) | - |
+| **Save** in `z2ui5_cl_asc_app_maint` - its own app | always: the rows, the deletions and the transport entries with one `COMMIT WORK AND WAIT` (ui-kit's `add_data_to_tranport( )` called with `iv_commit = abap_false`) | `ROLLBACK WORK` of all of it and a message, see [Saving, transport and locking](#saving-transport-and-locking) |
+| **Transport all entries** in `z2ui5_cl_asc_app_maint` - its own app | always: `add_data_to_tranport( )` with its default `iv_commit = abap_true`, in a roundtrip that writes nothing else | a message toast, nothing committed |
 | Layout settings (ui-kit's layout popup) | Save and Delete of a layout, the popup's own app | see ui-kit |
 
-An app that embeds the maintenance (`mo_parent_view`, as `z2ui5_cl_tc_app_cluster`
+An app that embeds the maintenance (`mo_parent_view`, as `z2ui5_cl_asc_app_cluster`
 does) runs it inside its own `main( )`: the maintenance commits only in the
 roundtrips of its own **Save** and **Transport** buttons, and an embedder that
 has changes of its own open in such a roundtrip has them committed with it.

@@ -1,17 +1,17 @@
 "! <p class="shorttext synchronized" lang="en">Table maintenance - view cluster</p>
 "!
-"! Start with: <em>?app_start=z2ui5_cl_tc_app_cluster&amp;tables=T001,T001W&amp;title=Customizing</em>
+"! Start with: <em>?app_start=z2ui5_cl_asc_app_cluster&amp;tables=T001,T001W&amp;title=Customizing</em>
 "!
 "! Several tables on one page: a tab per table with its description and its
 "! number of entries, the maintenance of the selected table below it -
-"! z2ui5_cl_tc_app_maint, embedded through z2ui5_if_tc_embed - and one transport
+"! z2ui5_cl_asc_app_maint, embedded through z2ui5_if_asc_embed - and one transport
 "! request for all of them, handed on from table to table. A tab change while
 "! the shown table has unsaved changes asks first.
 "!
 "! The tables come from the URL parameter <em>tables</em> (comma separated)
 "! or the launchpad startup parameter of the same name; <em>title</em> names
 "! the page.
-CLASS z2ui5_cl_tc_app_cluster DEFINITION
+CLASS z2ui5_cl_asc_app_cluster DEFINITION
   PUBLIC
   FINAL
   CREATE PUBLIC.
@@ -30,7 +30,7 @@ CLASS z2ui5_cl_tc_app_cluster DEFINITION
     DATA mv_selected_key TYPE string.
     " PUBLIC: the embedded app binds its own attributes, and the framework
     " reaches them through this reference
-    DATA mo_app          TYPE REF TO z2ui5_cl_tc_app_maint.
+    DATA mo_app          TYPE REF TO z2ui5_cl_asc_app_maint.
 
   PROTECTED SECTION.
     DATA mt_table          TYPE ty_t_table.
@@ -66,7 +66,7 @@ CLASS z2ui5_cl_tc_app_cluster DEFINITION
 ENDCLASS.
 
 
-CLASS z2ui5_cl_tc_app_cluster IMPLEMENTATION.
+CLASS z2ui5_cl_asc_app_cluster IMPLEMENTATION.
 
   METHOD z2ui5_if_app~main.
 
@@ -107,9 +107,9 @@ CLASS z2ui5_cl_tc_app_cluster IMPLEMENTATION.
       DATA temp3 TYPE string.
       DATA temp4 TYPE z2ui5_if_client=>ty_s_name_value.
       DATA temp5 LIKE sy-subrc.
-      DATA temp6 TYPE z2ui5_cl_tc_app_cluster=>ty_s_table.
+      DATA temp6 TYPE z2ui5_cl_asc_app_cluster=>ty_s_table.
     DATA temp7 TYPE string.
-    DATA temp8 TYPE z2ui5_cl_tc_app_cluster=>ty_s_table.
+    DATA temp8 TYPE z2ui5_cl_asc_app_cluster=>ty_s_table.
     lt_startup = client->get( )-t_comp_params.
 
     CLEAR temp1.
@@ -203,7 +203,7 @@ CLASS z2ui5_cl_tc_app_cluster IMPLEMENTATION.
       DATA temp10 TYPE string.
         FIELD-SYMBOLS <temp1> LIKE LINE OF mt_table.
         DATA temp2 LIKE sy-tabix.
-        FIELD-SYMBOLS <left> TYPE z2ui5_cl_tc_app_cluster=>ty_s_table.
+        FIELD-SYMBOLS <left> TYPE z2ui5_cl_asc_app_cluster=>ty_s_table.
     DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
         DATA lx TYPE REF TO cx_root.
     READ TABLE mt_table WITH KEY tabname = mv_selected_key TRANSPORTING NO FIELDS.

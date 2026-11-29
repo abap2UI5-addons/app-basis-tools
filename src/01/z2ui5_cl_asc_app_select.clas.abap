@@ -1,11 +1,11 @@
 "! The selection of a table: its name, select-options for every field with
 "! selection variants and, to display, a layout. Two modes:
-"!   display  - Go shows the rows (z2ui5_cl_tc_app_display); the start by URL
-"!              (?app_start=z2ui5_cl_tc_app_select)
-"!   maintain - the selection of the maintenance: z2ui5_cl_tc_app_maint calls it
+"!   display  - Go shows the rows (z2ui5_cl_asc_app_display); the start by URL
+"!              (?app_start=z2ui5_cl_asc_app_select)
+"!   maintain - the selection of the maintenance: z2ui5_cl_asc_app_maint calls it
 "!              with factory( ), and Go hands table and filter back to it
 "!              (result( ))
-CLASS z2ui5_cl_tc_app_select DEFINITION PUBLIC.
+CLASS z2ui5_cl_asc_app_select DEFINITION PUBLIC.
 
   PUBLIC SECTION.
     INTERFACES z2ui5_if_app.
@@ -36,7 +36,7 @@ CLASS z2ui5_cl_tc_app_select DEFINITION PUBLIC.
         i_table       TYPE clike OPTIONAL
         i_filter      TYPE z2ui5_cl_uik_util_context=>ty_t_filter_multi OPTIONAL
       RETURNING
-        VALUE(result) TYPE REF TO z2ui5_cl_tc_app_select.
+        VALUE(result) TYPE REF TO z2ui5_cl_asc_app_select.
 
     "! The WHERE clause of a filter for a table - with the conditions on its
     "! fields only: the select-options are bound to the view, so their names
@@ -66,7 +66,7 @@ CLASS z2ui5_cl_tc_app_select DEFINITION PUBLIC.
     " the table the select-options were built for - mv_tabname is the input
     " field and may have been changed since
     DATA mv_tabname_loaded TYPE string.
-    " set while z2ui5_cl_tc_app_display runs: on_navigated tells by it, not by a
+    " set while z2ui5_cl_asc_app_display runs: on_navigated tells by it, not by a
     " cast, that the result list returned (no type reference - the two
     " classes would be cyclic)
     DATA mv_check_list_open TYPE abap_bool.
@@ -79,7 +79,7 @@ CLASS z2ui5_cl_tc_app_select DEFINITION PUBLIC.
 ENDCLASS.
 
 
-CLASS z2ui5_cl_tc_app_select IMPLEMENTATION.
+CLASS z2ui5_cl_asc_app_select IMPLEMENTATION.
 
   METHOD factory.
 
@@ -126,7 +126,7 @@ CLASS z2ui5_cl_tc_app_select IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD on_event.
-        DATA temp2 TYPE REF TO z2ui5_cl_tc_app_display.
+        DATA temp2 TYPE REF TO z2ui5_cl_asc_app_display.
 
     CASE client->get( )-event.
 
@@ -160,7 +160,7 @@ CLASS z2ui5_cl_tc_app_select IMPLEMENTATION.
         ENDIF.
         mv_check_list_open = abap_true.
 
-        CREATE OBJECT temp2 TYPE z2ui5_cl_tc_app_display.
+        CREATE OBJECT temp2 TYPE z2ui5_cl_asc_app_display.
         client->nav_app_call( temp2 ).
 
       WHEN `BACK`.

@@ -1,18 +1,18 @@
-CLASS z2ui5_cl_tc_app_maint DEFINITION
+CLASS z2ui5_cl_asc_app_maint DEFINITION
   PUBLIC
   CREATE PUBLIC.
 
   PUBLIC SECTION.
     INTERFACES z2ui5_if_app.
-    INTERFACES z2ui5_if_tc_embed.
+    INTERFACES z2ui5_if_asc_embed.
 
-    ALIASES mo_parent_view       FOR z2ui5_if_tc_embed~mo_parent_view.
-    ALIASES mv_view_display      FOR z2ui5_if_tc_embed~mv_view_display.
-    ALIASES mv_change_active     FOR z2ui5_if_tc_embed~mv_change_active.
-    ALIASES set_main_app_data    FOR z2ui5_if_tc_embed~set_app_data.
-    ALIASES ms_transport         FOR z2ui5_if_tc_embed~ms_transport.
-    ALIASES ms_config            FOR z2ui5_if_tc_embed~ms_config.
-    ALIASES release_lock         FOR z2ui5_if_tc_embed~release_lock.
+    ALIASES mo_parent_view       FOR z2ui5_if_asc_embed~mo_parent_view.
+    ALIASES mv_view_display      FOR z2ui5_if_asc_embed~mv_view_display.
+    ALIASES mv_change_active     FOR z2ui5_if_asc_embed~mv_change_active.
+    ALIASES set_main_app_data    FOR z2ui5_if_asc_embed~set_app_data.
+    ALIASES ms_transport         FOR z2ui5_if_asc_embed~ms_transport.
+    ALIASES ms_config            FOR z2ui5_if_asc_embed~ms_config.
+    ALIASES release_lock         FOR z2ui5_if_asc_embed~release_lock.
 
     DATA mo_layout       TYPE REF TO z2ui5_cl_uik_layo_manager.
     DATA mv_search_value TYPE string.
@@ -37,25 +37,25 @@ CLASS z2ui5_cl_tc_app_maint DEFINITION
 
     "! The maintenance of one table, to start with nav_app_call( ) or as the
     "! app of a launchpad tile of your own - next to the start by URL
-    "! (?app_start=z2ui5_cl_tc_app_maint&amp;table=...).
+    "! (?app_start=z2ui5_cl_asc_app_maint&amp;table=...).
     "! @parameter i_table  | the database table - empty: the app opens the
-    "!                       selection (z2ui5_cl_tc_app_select) first
+    "!                       selection (z2ui5_cl_asc_app_select) first
     "! @parameter i_config | read-only mode and the layout key handle04 -
-    "!                       see z2ui5_if_tc_embed=>ty_s_config
+    "!                       see z2ui5_if_asc_embed=>ty_s_config
     "! @parameter i_filter | only the rows of this filter are read and
     "!                       maintained - empty: every row of the table
     CLASS-METHODS factory
       IMPORTING
         i_table       TYPE clike
-        i_config      TYPE z2ui5_if_tc_embed=>ty_s_config OPTIONAL
+        i_config      TYPE z2ui5_if_asc_embed=>ty_s_config OPTIONAL
         i_filter      TYPE z2ui5_cl_uik_util_context=>ty_t_filter_multi OPTIONAL
       RETURNING
-        VALUE(result) TYPE REF TO z2ui5_cl_tc_app_maint.
+        VALUE(result) TYPE REF TO z2ui5_cl_asc_app_maint.
 
     "! A text of data element roll - or fallback where the data element is
     "! not on the system or has no text (an EWM or S/4HANA system may lack
     "! the data elements the texts are borrowed from). The app and its popup
-    "! (z2ui5_cl_tc_pop_edit) take their texts from here.
+    "! (z2ui5_cl_asc_pop_edit) take their texts from here.
     "! @parameter roll     | the data element
     "! @parameter type     | L, M, S or H - the long, medium, short or heading
     "!                       text; any other value: the short text
@@ -215,7 +215,7 @@ CLASS z2ui5_cl_tc_app_maint DEFINITION
       RETURNING
         VALUE(result) TYPE REF TO data.
 
-    "! the selection (z2ui5_cl_tc_app_select, maintain mode) - the table and
+    "! the selection (z2ui5_cl_asc_app_select, maintain mode) - the table and
     "! its filter, the current ones preset
     METHODS selection_open.
 
@@ -366,7 +366,7 @@ CLASS z2ui5_cl_tc_app_maint DEFINITION
 ENDCLASS.
 
 
-CLASS z2ui5_cl_tc_app_maint IMPLEMENTATION.
+CLASS z2ui5_cl_asc_app_maint IMPLEMENTATION.
 
   METHOD get_txt.
 
@@ -449,17 +449,17 @@ DATA key_set     TYPE temp11.
     " the client setting first, as SM30 does: a client that allows no
     " changes to customizing takes none from here either
     DATA lv_client_option TYPE string.
-      DATA keys TYPE z2ui5_cl_tc_app_maint=>ty_t_keys.
+      DATA keys TYPE z2ui5_cl_asc_app_maint=>ty_t_keys.
       DATA key LIKE LINE OF keys.
       DATA comp TYPE abap_component_tab.
           DATA struct_desc TYPE REF TO cl_abap_structdescr.
           DATA table_desc TYPE REF TO cl_abap_tabledescr.
           DATA lx_type TYPE REF TO cx_root.
-      DATA keys_org TYPE z2ui5_cl_tc_app_maint=>ty_t_keys.
+      DATA keys_org TYPE z2ui5_cl_asc_app_maint=>ty_t_keys.
       FIELD-SYMBOLS <line_org> TYPE ANY.
         DATA index_org LIKE sy-tabix.
-        DATA temp1 TYPE z2ui5_cl_tc_app_maint=>ty_s_keys.
-        DATA temp2 TYPE z2ui5_cl_tc_app_maint=>ty_s_keys.
+        DATA temp1 TYPE z2ui5_cl_asc_app_maint=>ty_s_keys.
+        DATA temp2 TYPE z2ui5_cl_asc_app_maint=>ty_s_keys.
         DATA key_org LIKE temp1.
         DATA temp3 LIKE sy-subrc.
         DATA temp4 LIKE sy-subrc.
@@ -810,7 +810,7 @@ DATA key_set     TYPE temp11.
     FIELD-SYMBOLS <line> TYPE any.
     FIELD-SYMBOLS <id>   TYPE any.
       DATA index LIKE sy-tabix.
-      DATA temp9 TYPE z2ui5_cl_tc_app_maint=>ty_s_row_index.
+      DATA temp9 TYPE z2ui5_cl_asc_app_maint=>ty_s_row_index.
 
     LOOP AT table ASSIGNING <line>.
 
@@ -839,7 +839,7 @@ DATA key_set     TYPE temp11.
     FIELD-SYMBOLS <tab_tmp> TYPE STANDARD TABLE.
     FIELD-SYMBOLS <line>    TYPE any.
     FIELD-SYMBOLS <id>      TYPE any.
-    DATA ids TYPE z2ui5_cl_tc_app_maint=>ty_t_row_index.
+    DATA ids TYPE z2ui5_cl_asc_app_maint=>ty_t_row_index.
       DATA temp10 LIKE sy-subrc.
 
     ASSIGN mt_table->* TO <tab>.
@@ -1280,15 +1280,15 @@ DATA state_snapshot TYPE temp13.
 
     " the rows of the selection - the snapshot holds those only
     DATA db TYPE REF TO data.
-    DATA keys TYPE z2ui5_cl_tc_app_maint=>ty_t_keys.
+    DATA keys TYPE z2ui5_cl_asc_app_maint=>ty_t_keys.
     FIELD-SYMBOLS <line> TYPE ANY.
-      DATA temp21 TYPE z2ui5_cl_tc_app_maint=>ty_s_keys.
-      DATA temp22 TYPE z2ui5_cl_tc_app_maint=>ty_s_keys.
+      DATA temp21 TYPE z2ui5_cl_asc_app_maint=>ty_s_keys.
+      DATA temp22 TYPE z2ui5_cl_asc_app_maint=>ty_s_keys.
       DATA key LIKE temp21.
       DATA temp23 LIKE LINE OF state_db.
     FIELD-SYMBOLS <line_org> TYPE ANY.
-      DATA temp24 TYPE z2ui5_cl_tc_app_maint=>ty_s_keys.
-      DATA temp25 TYPE z2ui5_cl_tc_app_maint=>ty_s_keys.
+      DATA temp24 TYPE z2ui5_cl_asc_app_maint=>ty_s_keys.
+      DATA temp25 TYPE z2ui5_cl_asc_app_maint=>ty_s_keys.
       FIELD-SYMBOLS <hash> TYPE any.
         DATA temp26 LIKE LINE OF state_snapshot.
     DATA temp3 TYPE xsdboolean.
@@ -1537,7 +1537,7 @@ DATA state_snapshot TYPE temp13.
 
   ENDMETHOD.
 
-  METHOD z2ui5_if_tc_embed~release_lock.
+  METHOD z2ui5_if_asc_embed~release_lock.
 
     IF client IS BOUND.
       me->client = client.
@@ -1652,7 +1652,7 @@ DATA state_snapshot TYPE temp13.
   METHOD on_init.
     get_table_name( ).
 
-    mv_where = z2ui5_cl_tc_app_select=>get_where( tabname = mv_table
+    mv_where = z2ui5_cl_asc_app_select=>get_where( tabname = mv_table
                                                 filter  = mt_filter ).
 
     " before get_data - the key fields of the snapshot come from mt_dfies
@@ -1998,9 +1998,9 @@ DATA state_snapshot TYPE temp13.
                               )->ele( `Menu` ).
 
     CLEAR temp15.
-    INSERT z2ui5_cl_tc_file=>cs_format-xlsx INTO TABLE temp15.
-    INSERT z2ui5_cl_tc_file=>cs_format-csv INTO TABLE temp15.
-    INSERT z2ui5_cl_tc_file=>cs_format-json INTO TABLE temp15.
+    INSERT z2ui5_cl_asc_file=>cs_format-xlsx INTO TABLE temp15.
+    INSERT z2ui5_cl_asc_file=>cs_format-csv INTO TABLE temp15.
+    INSERT z2ui5_cl_asc_file=>cs_format-json INTO TABLE temp15.
 
     temp43 = temp15.
 
@@ -2136,7 +2136,7 @@ DATA state_snapshot TYPE temp13.
       read_only = abap_true.
     ENDIF.
 
-    client->nav_app_call( z2ui5_cl_tc_pop_edit=>factory( io_table     = mt_table
+    client->nav_app_call( z2ui5_cl_asc_pop_edit=>factory( io_table     = mt_table
                                                     iv_row_id    = ls_arg
                                                     it_dfies     = mt_dfies
                                                     is_layout    = mo_layout
@@ -2334,7 +2334,7 @@ DATA state_snapshot TYPE temp13.
           RETURN.
         ENDIF.
 
-        client->nav_app_call( z2ui5_cl_tc_pop_edit=>factory( io_table     = mt_table
+        client->nav_app_call( z2ui5_cl_asc_pop_edit=>factory( io_table     = mt_table
                                                         iv_row_id    = ``
                                                         it_dfies     = mt_dfies
                                                         is_layout    = mo_layout
@@ -2440,7 +2440,7 @@ DATA state_snapshot TYPE temp13.
     ELSE.
       temp49 = mv_table_input.
     ENDIF.
-    client->nav_app_call( z2ui5_cl_tc_app_select=>factory( i_mode   = z2ui5_cl_tc_app_select=>cs_mode-maintain
+    client->nav_app_call( z2ui5_cl_asc_app_select=>factory( i_mode   = z2ui5_cl_asc_app_select=>cs_mode-maintain
                                                          i_table  = temp49
                                                          i_filter = mt_filter ) ).
 
@@ -2448,8 +2448,8 @@ DATA state_snapshot TYPE temp13.
 
   METHOD on_after_selection.
 
-    DATA lo_selection TYPE REF TO z2ui5_cl_tc_app_select.
-    DATA ls_selection TYPE z2ui5_cl_tc_app_select=>ty_s_result.
+    DATA lo_selection TYPE REF TO z2ui5_cl_asc_app_select.
+    DATA ls_selection TYPE z2ui5_cl_asc_app_select=>ty_s_result.
 
     IF client->get( )-check_on_navigated = abap_false.
       RETURN.
@@ -2504,13 +2504,13 @@ DATA keys_new TYPE temp14.
 DATA keys_org TYPE temp15.
 
     FIELD-SYMBOLS <db> TYPE STANDARD TABLE.
-    DATA temp50 TYPE z2ui5_cl_tc_app_maint=>ty_t_keys.
+    DATA temp50 TYPE z2ui5_cl_asc_app_maint=>ty_t_keys.
     DATA key_org LIKE LINE OF temp50.
-    DATA temp51 TYPE z2ui5_cl_tc_app_maint=>ty_t_keys.
+    DATA temp51 TYPE z2ui5_cl_asc_app_maint=>ty_t_keys.
     DATA key LIKE LINE OF temp51.
       DATA temp52 LIKE sy-subrc.
     DATA db TYPE REF TO data.
-    DATA temp53 TYPE z2ui5_cl_tc_app_maint=>ty_t_keys.
+    DATA temp53 TYPE z2ui5_cl_asc_app_maint=>ty_t_keys.
     DATA key_db LIKE LINE OF temp53.
       DATA temp54 LIKE sy-subrc.
 
@@ -2579,7 +2579,7 @@ DATA keys_org TYPE temp15.
 
     " the columns of the layout, never the technical ROW_ID and SELKZ
 
-    fields = z2ui5_cl_tc_file=>get_fields_by_layout( mo_layout ).
+    fields = z2ui5_cl_asc_file=>get_fields_by_layout( mo_layout ).
     DELETE fields WHERE table_line = mc_row_id OR table_line = `SELKZ`.
     IF fields IS INITIAL.
 
@@ -2591,8 +2591,8 @@ DATA keys_org TYPE temp15.
     ENDIF.
 
     TRY.
-        z2ui5_cl_tc_file=>download( client = client
-                                    file   = z2ui5_cl_tc_file=>get_file( val    = <tab>
+        z2ui5_cl_asc_file=>download( client = client
+                                    file   = z2ui5_cl_asc_file=>get_file( val    = <tab>
                                                                          format = client->get_event_arg( )
                                                                          name   = mv_table
                                                                          fields = fields ) ).
@@ -2639,7 +2639,7 @@ DATA keys_org TYPE temp15.
     " lv_, not a plain format: the 702 downport writes `format = ...`, which
     " reads as the FORMAT statement
 
-    lv_format = z2ui5_cl_tc_file=>get_format_by_name( ls_file-name ).
+    lv_format = z2ui5_cl_asc_file=>get_format_by_name( ls_file-name ).
     IF lv_format IS INITIAL.
       client->message_box_display( text = |{ ls_file-name } is no .json, .csv or .xlsx file - nothing was imported.|
                                    type = `error` ).
@@ -2652,7 +2652,7 @@ DATA keys_org TYPE temp15.
 
         rows = z2ui5_cl_uik_util_context=>rtti_create_tab_by_name( mv_table ).
         ASSIGN rows->* TO <rows>.
-        z2ui5_cl_tc_file=>get_rows( EXPORTING content = ls_file-content
+        z2ui5_cl_asc_file=>get_rows( EXPORTING content = ls_file-content
                                               format  = lv_format
                                     CHANGING  result  = <rows> ).
 
@@ -2696,13 +2696,13 @@ DATA key_index TYPE temp16.
     FIELD-SYMBOLS <hit>  TYPE ty_s_key_index.
     FIELD-SYMBOLS <line> TYPE any.
     FIELD-SYMBOLS <id>   TYPE any.
-    DATA temp56 TYPE z2ui5_cl_tc_app_maint=>ty_t_keys.
+    DATA temp56 TYPE z2ui5_cl_asc_app_maint=>ty_t_keys.
     DATA key_tmp LIKE LINE OF temp56.
       DATA temp57 TYPE ty_s_key_index.
-    DATA keys TYPE z2ui5_cl_tc_app_maint=>ty_t_keys.
+    DATA keys TYPE z2ui5_cl_asc_app_maint=>ty_t_keys.
     FIELD-SYMBOLS <row> TYPE ANY.
-      DATA temp58 TYPE z2ui5_cl_tc_app_maint=>ty_s_keys.
-      DATA temp59 TYPE z2ui5_cl_tc_app_maint=>ty_s_keys.
+      DATA temp58 TYPE z2ui5_cl_asc_app_maint=>ty_s_keys.
+      DATA temp59 TYPE z2ui5_cl_asc_app_maint=>ty_s_keys.
       DATA key LIKE temp58.
       DATA temp60 TYPE ty_s_key_index.
 
@@ -2825,7 +2825,7 @@ url = client->get( )-s_config-search ) INTO TABLE temp61.
 
   ENDMETHOD.
 
-  METHOD z2ui5_if_tc_embed~set_app_data.
+  METHOD z2ui5_if_asc_embed~set_app_data.
     mv_table = data.
   ENDMETHOD.
 
@@ -3171,15 +3171,15 @@ url = client->get( )-s_config-search ) INTO TABLE temp61.
     FIELD-SYMBOLS <line_tmp>    TYPE any.
     FIELD-SYMBOLS <row>         TYPE any.
     FIELD-SYMBOLS <index_tmp>   TYPE ty_s_row_index.
-        DATA temp67 TYPE REF TO z2ui5_cl_tc_pop_edit.
+        DATA temp67 TYPE REF TO z2ui5_cl_asc_pop_edit.
         DATA app LIKE temp67.
-          DATA ids_shown TYPE z2ui5_cl_tc_app_maint=>ty_t_row_index.
-          DATA ids_changed TYPE z2ui5_cl_tc_app_maint=>ty_t_row_index.
+          DATA ids_shown TYPE z2ui5_cl_asc_app_maint=>ty_t_row_index.
+          DATA ids_changed TYPE z2ui5_cl_asc_app_maint=>ty_t_row_index.
             DATA temp68 LIKE sy-subrc.
             DATA temp21 LIKE sy-subrc.
             DATA temp22 LIKE sy-subrc.
             DATA temp69 LIKE sy-subrc.
-          DATA ids_tmp TYPE z2ui5_cl_tc_app_maint=>ty_t_row_index.
+          DATA ids_tmp TYPE z2ui5_cl_asc_app_maint=>ty_t_row_index.
 
     " Kommen wir aus einer anderen APP
     IF client->get( )-check_on_navigated = abap_false.

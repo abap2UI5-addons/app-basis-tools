@@ -60,11 +60,11 @@ CLASS ltcl_file IMPLEMENTATION.
 
   METHOD roundtrip.
 
-    DATA ls_file TYPE z2ui5_cl_tc_file=>ty_s_file.
-    ls_file = z2ui5_cl_tc_file=>get_file( val    = rows( )
+    DATA ls_file TYPE z2ui5_cl_asc_file=>ty_s_file.
+    ls_file = z2ui5_cl_asc_file=>get_file( val    = rows( )
                                                 format = format
                                                 name   = `ZROWS` ).
-    z2ui5_cl_tc_file=>get_rows( EXPORTING content = ls_file-content
+    z2ui5_cl_asc_file=>get_rows( EXPORTING content = ls_file-content
                                           format  = format
                                 CHANGING  result  = result ).
 
@@ -73,21 +73,21 @@ CLASS ltcl_file IMPLEMENTATION.
   METHOD csv_roundtrip.
 
     cl_abap_unit_assert=>assert_equals( exp = rows( )
-                                        act = roundtrip( z2ui5_cl_tc_file=>cs_format-csv ) ).
+                                        act = roundtrip( z2ui5_cl_asc_file=>cs_format-csv ) ).
 
   ENDMETHOD.
 
   METHOD json_roundtrip.
 
     cl_abap_unit_assert=>assert_equals( exp = rows( )
-                                        act = roundtrip( z2ui5_cl_tc_file=>cs_format-json ) ).
+                                        act = roundtrip( z2ui5_cl_asc_file=>cs_format-json ) ).
 
   ENDMETHOD.
 
   METHOD xlsx_roundtrip.
 
     cl_abap_unit_assert=>assert_equals( exp = rows( )
-                                        act = roundtrip( z2ui5_cl_tc_file=>cs_format-xlsx ) ).
+                                        act = roundtrip( z2ui5_cl_asc_file=>cs_format-xlsx ) ).
 
   ENDMETHOD.
 
@@ -96,7 +96,7 @@ CLASS ltcl_file IMPLEMENTATION.
     DATA lt_read TYPE ty_t_row.
 
     DATA temp3 TYPE string_table.
-    DATA ls_file TYPE z2ui5_cl_tc_file=>ty_s_file.
+    DATA ls_file TYPE z2ui5_cl_asc_file=>ty_s_file.
     FIELD-SYMBOLS <temp5> LIKE LINE OF lt_read.
     DATA temp6 LIKE sy-tabix.
     FIELD-SYMBOLS <temp7> LIKE LINE OF lt_read.
@@ -107,15 +107,15 @@ CLASS ltcl_file IMPLEMENTATION.
     INSERT `NAME` INTO TABLE temp3.
     INSERT `ID` INTO TABLE temp3.
 
-    ls_file = z2ui5_cl_tc_file=>get_file( val    = rows( )
-                                                format = z2ui5_cl_tc_file=>cs_format-csv
+    ls_file = z2ui5_cl_asc_file=>get_file( val    = rows( )
+                                                format = z2ui5_cl_asc_file=>cs_format-csv
                                                 name   = `ZROWS`
                                                 fields = temp3 ).
     cl_abap_unit_assert=>assert_equals( exp = `ZROWS.csv`
                                         act = ls_file-name ).
 
-    z2ui5_cl_tc_file=>get_rows( EXPORTING content = ls_file-content
-                                          format  = z2ui5_cl_tc_file=>cs_format-csv
+    z2ui5_cl_asc_file=>get_rows( EXPORTING content = ls_file-content
+                                          format  = z2ui5_cl_asc_file=>cs_format-csv
                                 CHANGING  result  = lt_read ).
 
 
@@ -161,8 +161,8 @@ CLASS ltcl_file IMPLEMENTATION.
     FIELD-SYMBOLS <temp15> LIKE LINE OF lt_read.
     DATA temp16 LIKE sy-tabix.
     lv_csv = |ID;DATUM;ZEIT\n7;2026-11-28;10:30:00\n8;28.11.2026;103000|.
-    z2ui5_cl_tc_file=>get_rows( EXPORTING content = z2ui5_cl_uik_util_context=>conv_get_xstring_by_string( lv_csv )
-                                          format  = z2ui5_cl_tc_file=>cs_format-csv
+    z2ui5_cl_asc_file=>get_rows( EXPORTING content = z2ui5_cl_uik_util_context=>conv_get_xstring_by_string( lv_csv )
+                                          format  = z2ui5_cl_asc_file=>cs_format-csv
                                 CHANGING  result  = lt_read ).
 
 
@@ -204,8 +204,8 @@ CLASS ltcl_file IMPLEMENTATION.
         DATA lx_error TYPE REF TO z2ui5_cx_uik_util_error.
 
     TRY.
-        z2ui5_cl_tc_file=>get_rows( EXPORTING content = z2ui5_cl_uik_util_context=>conv_get_xstring_by_string( |ID;NAME\nabc;x| )
-                                              format  = z2ui5_cl_tc_file=>cs_format-csv
+        z2ui5_cl_asc_file=>get_rows( EXPORTING content = z2ui5_cl_uik_util_context=>conv_get_xstring_by_string( |ID;NAME\nabc;x| )
+                                              format  = z2ui5_cl_asc_file=>cs_format-csv
                                     CHANGING  result  = lt_read ).
         cl_abap_unit_assert=>fail( `a text in a number column must raise` ).
 
@@ -218,18 +218,18 @@ CLASS ltcl_file IMPLEMENTATION.
 
   METHOD format_by_name.
 
-    cl_abap_unit_assert=>assert_equals( exp = z2ui5_cl_tc_file=>cs_format-xlsx
-                                        act = z2ui5_cl_tc_file=>get_format_by_name( `Export.Xlsx` ) ).
-    cl_abap_unit_assert=>assert_equals( exp = z2ui5_cl_tc_file=>cs_format-json
-                                        act = z2ui5_cl_tc_file=>get_format_by_name( `a.b.json` ) ).
-    cl_abap_unit_assert=>assert_initial( z2ui5_cl_tc_file=>get_format_by_name( `rows.txt` ) ).
+    cl_abap_unit_assert=>assert_equals( exp = z2ui5_cl_asc_file=>cs_format-xlsx
+                                        act = z2ui5_cl_asc_file=>get_format_by_name( `Export.Xlsx` ) ).
+    cl_abap_unit_assert=>assert_equals( exp = z2ui5_cl_asc_file=>cs_format-json
+                                        act = z2ui5_cl_asc_file=>get_format_by_name( `a.b.json` ) ).
+    cl_abap_unit_assert=>assert_initial( z2ui5_cl_asc_file=>get_format_by_name( `rows.txt` ) ).
 
   ENDMETHOD.
 
   METHOD unknown_format.
 
     TRY.
-        z2ui5_cl_tc_file=>get_file( val    = rows( )
+        z2ui5_cl_asc_file=>get_file( val    = rows( )
                                     format = `TXT`
                                     name   = `ZROWS` ).
         cl_abap_unit_assert=>fail( `an unknown format must raise` ).

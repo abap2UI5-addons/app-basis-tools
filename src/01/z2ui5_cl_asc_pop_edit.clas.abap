@@ -1,4 +1,4 @@
-CLASS z2ui5_cl_tc_pop_edit DEFINITION
+CLASS z2ui5_cl_asc_pop_edit DEFINITION
   PUBLIC
   CREATE PUBLIC.
 
@@ -17,7 +17,7 @@ CLASS z2ui5_cl_tc_pop_edit DEFINITION
     "! Read the table back from mt_data once the popup returned (the caller's
     "! on navigated); after a cancel it is io_table as it came in.
     "! @parameter io_table     | the rows - a standard table with a component
-    "!                           ROW_ID (z2ui5_cl_tc_app_maint=>mc_row_id)
+    "!                           ROW_ID (z2ui5_cl_asc_app_maint=>mc_row_id)
     "! @parameter iv_row_id    | ROW_ID of the row to edit; empty: add a row
     "! @parameter it_dfies     | the fields shown, in this order - leave out
     "!                           what is not to be shown
@@ -38,7 +38,7 @@ CLASS z2ui5_cl_tc_pop_edit DEFINITION
         iv_tabname    TYPE string
         iv_read_only  TYPE abap_bool DEFAULT abap_false
       RETURNING
-        VALUE(result) TYPE REF TO z2ui5_cl_tc_pop_edit.
+        VALUE(result) TYPE REF TO z2ui5_cl_asc_pop_edit.
 
   PROTECTED SECTION.
     DATA client       TYPE REF TO z2ui5_if_client.
@@ -66,7 +66,7 @@ CLASS z2ui5_cl_tc_pop_edit DEFINITION
     METHODS on_event.
 
     "! A text of data element roll - or fallback, see
-    "! z2ui5_cl_tc_app_maint=>get_text_by_dtel
+    "! z2ui5_cl_asc_app_maint=>get_text_by_dtel
     METHODS get_txt
       IMPORTING
         roll          TYPE clike
@@ -76,7 +76,7 @@ CLASS z2ui5_cl_tc_pop_edit DEFINITION
         VALUE(result) TYPE string.
 
     "! The text of message no of class id - or fallback, see
-    "! z2ui5_cl_tc_app_maint=>get_text_by_msg
+    "! z2ui5_cl_asc_app_maint=>get_text_by_msg
     METHODS get_msg
       IMPORTING
         !id           TYPE clike
@@ -142,7 +142,7 @@ CLASS z2ui5_cl_tc_pop_edit DEFINITION
 ENDCLASS.
 
 
-CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
+CLASS z2ui5_cl_asc_pop_edit IMPLEMENTATION.
 
   METHOD z2ui5_if_app~main.
 
@@ -194,7 +194,7 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
 
 
       UNASSIGN <row_id>.
-      ASSIGN COMPONENT z2ui5_cl_tc_app_maint=>mc_row_id OF STRUCTURE <line> TO <row_id>.
+      ASSIGN COMPONENT z2ui5_cl_asc_app_maint=>mc_row_id OF STRUCTURE <line> TO <row_id>.
       IF <row_id> IS ASSIGNED AND <row_id> = mv_row_id.
         found = abap_true.
         EXIT.
@@ -586,7 +586,7 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
 
   METHOD get_txt.
 
-    result = z2ui5_cl_tc_app_maint=>get_text_by_dtel( roll     = roll
+    result = z2ui5_cl_asc_app_maint=>get_text_by_dtel( roll     = roll
                                                 type     = type
                                                 fallback = fallback ).
 
@@ -594,7 +594,7 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
 
   METHOD get_msg.
 
-    result = z2ui5_cl_tc_app_maint=>get_text_by_msg( id       = id
+    result = z2ui5_cl_asc_app_maint=>get_text_by_msg( id       = id
                                                no       = no
                                                fallback = fallback ).
 
@@ -701,7 +701,7 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
 
 
       UNASSIGN <row>.
-      ASSIGN COMPONENT z2ui5_cl_tc_app_maint=>mc_row_id OF STRUCTURE <line> TO <row>.
+      ASSIGN COMPONENT z2ui5_cl_asc_app_maint=>mc_row_id OF STRUCTURE <line> TO <row>.
       IF <row> IS NOT ASSIGNED.
         CONTINUE.
       ENDIF.
@@ -844,7 +844,7 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
 
 
       UNASSIGN <row_id>.
-      ASSIGN COMPONENT z2ui5_cl_tc_app_maint=>mc_row_id OF STRUCTURE <line> TO <row_id>.
+      ASSIGN COMPONENT z2ui5_cl_asc_app_maint=>mc_row_id OF STRUCTURE <line> TO <row_id>.
       IF <row_id> IS ASSIGNED AND <row_id> = active_row.
         data_to_table( CHANGING row = <line> ).
       ENDIF.
@@ -1048,11 +1048,11 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
       IF <line> IS ASSIGNED.
 
 
-        ASSIGN COMPONENT z2ui5_cl_tc_app_maint=>mc_row_id OF STRUCTURE <line> TO <value>.
+        ASSIGN COMPONENT z2ui5_cl_asc_app_maint=>mc_row_id OF STRUCTURE <line> TO <value>.
         IF <value> IS ASSIGNED.
 
           " a UUID, as copy_table_line does: lines( ) repeats an id once a row
-          " was deleted, and z2ui5_cl_tc_app_maint->on_after_popup then took the new
+          " was deleted, and z2ui5_cl_asc_app_maint->on_after_popup then took the new
           " row for one it already had and Save dropped it
           TRY.
               <value> = cl_system_uuid=>create_uuid_c32_static( ).
@@ -1185,7 +1185,7 @@ CLASS z2ui5_cl_tc_pop_edit IMPLEMENTATION.
     ENDIF.
 
 
-    ASSIGN COMPONENT z2ui5_cl_tc_app_maint=>mc_row_id OF STRUCTURE <line> TO <value>.
+    ASSIGN COMPONENT z2ui5_cl_asc_app_maint=>mc_row_id OF STRUCTURE <line> TO <value>.
     IF <value> IS ASSIGNED.
 
 

@@ -22,7 +22,7 @@ concurrency:
 
 jobs:
   publish:
-    if: github.repository == 'abap2UI5-addons/app-table-cockpit'
+    if: github.repository == 'abap2UI5-addons/app-system-cockpit'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
