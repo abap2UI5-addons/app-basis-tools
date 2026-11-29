@@ -20,7 +20,7 @@ name: ci
 
 on:
   push:
-    branches: [standard]
+    branches: [main]
   pull_request:
   schedule:
     - cron: '0 5 * * 1'
@@ -35,13 +35,13 @@ concurrency:
 
 jobs:
   check:
-    # write only for publish-badges, which runs on standard and never for a pull
+    # write only for publish-badges, which runs on main and never for a pull
     # request; every job that runs the code keeps a read-only token
     permissions:
       contents: write
     uses: abap2UI5-addons/rap-ext/.github/workflows/addon-check.yaml@d599eb227a476d120b473ae3b707fe983ab3e441 # ci-v1.1.0
     with:
-      branch: standard
+      branch: main
       abaplint: '["./abaplint.jsonc", ".github/abaplint/abap_cloud.jsonc"]'
       npm-scripts: '["check:702"]'
       rename: true
