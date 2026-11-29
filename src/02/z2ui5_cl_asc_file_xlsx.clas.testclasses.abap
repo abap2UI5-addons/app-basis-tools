@@ -59,13 +59,13 @@ CLASS ltcl_unit_test IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD part.
-    DATA lt_file TYPE z2ui5_cl_uik_util_context=>ty_t_zip_file.
+    DATA lt_file TYPE z2ui5_cl_utk_util_context=>ty_t_zip_file.
     DATA ls_file LIKE LINE OF lt_file.
-    lt_file = z2ui5_cl_uik_util_context=>zip_unpack( file ).
+    lt_file = z2ui5_cl_utk_util_context=>zip_unpack( file ).
 
     LOOP AT lt_file INTO ls_file.
       IF ls_file-name = name.
-        result = z2ui5_cl_uik_util_context=>conv_get_string_by_xstring( ls_file-content ).
+        result = z2ui5_cl_utk_util_context=>conv_get_string_by_xstring( ls_file-content ).
       ENDIF.
     ENDLOOP.
   ENDMETHOD.
@@ -303,7 +303,7 @@ CLASS ltcl_unit_test IMPLEMENTATION.
   METHOD no_visible_column.
         DATA temp12 TYPE z2ui5_cl_asc_file_xlsx=>ty_t_xlsx.
         DATA temp13 LIKE LINE OF temp12.
-        DATA x TYPE REF TO z2ui5_cx_uik_util_error.
+        DATA x TYPE REF TO z2ui5_cx_utk_util_error.
         DATA temp23 TYPE xsdboolean.
     TRY.
 
@@ -316,7 +316,7 @@ CLASS ltcl_unit_test IMPLEMENTATION.
                                                   fieldcatalog = temp12 ).
         cl_abap_unit_assert=>fail( `a catalog that shows no column has to raise` ).
 
-      CATCH z2ui5_cx_uik_util_error INTO x.
+      CATCH z2ui5_cx_utk_util_error INTO x.
 
         temp23 = boolc( x->get_text( ) CS `XLSX_NO_COLUMN` ).
         cl_abap_unit_assert=>assert_true( temp23 ).
@@ -359,7 +359,7 @@ CLASS ltcl_unit_test IMPLEMENTATION.
 
   METHOD no_workbook.
         DATA temp14 TYPE xstring.
-        DATA x TYPE REF TO z2ui5_cx_uik_util_error.
+        DATA x TYPE REF TO z2ui5_cx_utk_util_error.
         DATA temp24 TYPE xsdboolean.
     TRY.
 
@@ -367,7 +367,7 @@ CLASS ltcl_unit_test IMPLEMENTATION.
         z2ui5_cl_asc_file_xlsx=>get_table_by_xlsx( temp14 ).
         cl_abap_unit_assert=>fail( `a file that is no workbook has to raise` ).
 
-      CATCH z2ui5_cx_uik_util_error INTO x.
+      CATCH z2ui5_cx_utk_util_error INTO x.
 
         temp24 = boolc( x->get_text( ) CS `XLSX_NO_WORKBOOK` ).
         cl_abap_unit_assert=>assert_true( temp24 ).

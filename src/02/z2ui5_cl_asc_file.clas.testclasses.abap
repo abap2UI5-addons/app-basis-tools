@@ -161,7 +161,7 @@ CLASS ltcl_file IMPLEMENTATION.
     FIELD-SYMBOLS <temp15> LIKE LINE OF lt_read.
     DATA temp16 LIKE sy-tabix.
     lv_csv = |ID;DATUM;ZEIT\n7;2026-11-28;10:30:00\n8;28.11.2026;103000|.
-    z2ui5_cl_asc_file=>get_rows( EXPORTING content = z2ui5_cl_uik_util_context=>conv_get_xstring_by_string( lv_csv )
+    z2ui5_cl_asc_file=>get_rows( EXPORTING content = z2ui5_cl_utk_util_context=>conv_get_xstring_by_string( lv_csv )
                                           format  = z2ui5_cl_asc_file=>cs_format-csv
                                 CHANGING  result  = lt_read ).
 
@@ -201,15 +201,15 @@ CLASS ltcl_file IMPLEMENTATION.
   METHOD csv_value_no_fit.
 
     DATA lt_read TYPE ty_t_row.
-        DATA lx_error TYPE REF TO z2ui5_cx_uik_util_error.
+        DATA lx_error TYPE REF TO z2ui5_cx_utk_util_error.
 
     TRY.
-        z2ui5_cl_asc_file=>get_rows( EXPORTING content = z2ui5_cl_uik_util_context=>conv_get_xstring_by_string( |ID;NAME\nabc;x| )
+        z2ui5_cl_asc_file=>get_rows( EXPORTING content = z2ui5_cl_utk_util_context=>conv_get_xstring_by_string( |ID;NAME\nabc;x| )
                                               format  = z2ui5_cl_asc_file=>cs_format-csv
                                     CHANGING  result  = lt_read ).
         cl_abap_unit_assert=>fail( `a text in a number column must raise` ).
 
-      CATCH z2ui5_cx_uik_util_error INTO lx_error.
+      CATCH z2ui5_cx_utk_util_error INTO lx_error.
         cl_abap_unit_assert=>assert_char_cp( exp = `*Row 1, column ID*`
                                              act = lx_error->get_text( ) ).
     ENDTRY.
@@ -233,7 +233,7 @@ CLASS ltcl_file IMPLEMENTATION.
                                     format = `TXT`
                                     name   = `ZROWS` ).
         cl_abap_unit_assert=>fail( `an unknown format must raise` ).
-      CATCH z2ui5_cx_uik_util_error ##NO_HANDLER.
+      CATCH z2ui5_cx_utk_util_error ##NO_HANDLER.
     ENDTRY.
 
   ENDMETHOD.

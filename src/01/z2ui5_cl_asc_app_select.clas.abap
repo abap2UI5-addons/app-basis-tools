@@ -20,13 +20,13 @@ CLASS z2ui5_cl_asc_app_select DEFINITION PUBLIC.
       BEGIN OF ty_s_result,
         check_confirmed TYPE abap_bool,
         table           TYPE string,
-        t_filter        TYPE z2ui5_cl_uik_util_context=>ty_t_filter_multi,
+        t_filter        TYPE z2ui5_cl_utk_util_context=>ty_t_filter_multi,
       END OF ty_s_result.
 
     DATA mv_tabname     TYPE string.
     DATA mr_table       TYPE REF TO data.
-    DATA mo_multiselect TYPE REF TO z2ui5_cl_uik_var_filter.
-    DATA ms_layout      TYPE z2ui5_t_uk1.
+    DATA mo_multiselect TYPE REF TO z2ui5_cl_utk_var_filter.
+    DATA ms_layout      TYPE z2ui5_utk1.
 
     "! The selection in a mode of cs_mode, for a table and its filter when
     "! there is one already.
@@ -34,7 +34,7 @@ CLASS z2ui5_cl_asc_app_select DEFINITION PUBLIC.
       IMPORTING
         i_mode        TYPE clike DEFAULT cs_mode-display
         i_table       TYPE clike OPTIONAL
-        i_filter      TYPE z2ui5_cl_uik_util_context=>ty_t_filter_multi OPTIONAL
+        i_filter      TYPE z2ui5_cl_utk_util_context=>ty_t_filter_multi OPTIONAL
       RETURNING
         VALUE(result) TYPE REF TO z2ui5_cl_asc_app_select.
 
@@ -45,7 +45,7 @@ CLASS z2ui5_cl_asc_app_select DEFINITION PUBLIC.
     CLASS-METHODS get_where
       IMPORTING
         tabname       TYPE clike
-        filter        TYPE z2ui5_cl_uik_util_context=>ty_t_filter_multi
+        filter        TYPE z2ui5_cl_utk_util_context=>ty_t_filter_multi
       RETURNING
         VALUE(result) TYPE string.
 
@@ -62,7 +62,7 @@ CLASS z2ui5_cl_asc_app_select DEFINITION PUBLIC.
     DATA ms_result TYPE ty_s_result.
     " the filter factory( ) brought along - put into the select-options when
     " they are built for that table
-    DATA mt_filter_init TYPE z2ui5_cl_uik_util_context=>ty_t_filter_multi.
+    DATA mt_filter_init TYPE z2ui5_cl_utk_util_context=>ty_t_filter_multi.
     " the table the select-options were built for - mv_tabname is the input
     " field and may have been changed since
     DATA mv_tabname_loaded TYPE string.
@@ -92,7 +92,7 @@ CLASS z2ui5_cl_asc_app_select IMPLEMENTATION.
 
   METHOD get_where.
 
-    DATA lt_filter TYPE z2ui5_cl_uik_util_context=>ty_t_filter_multi.
+    DATA lt_filter TYPE z2ui5_cl_utk_util_context=>ty_t_filter_multi.
         DATA lt_comp TYPE abap_component_tab.
     DATA ls_filter LIKE LINE OF filter.
       DATA temp1 TYPE string.
@@ -100,7 +100,7 @@ CLASS z2ui5_cl_asc_app_select IMPLEMENTATION.
 
     TRY.
 
-        lt_comp = z2ui5_cl_uik_util_context=>rtti_get_t_attri_by_table_name( tabname ).
+        lt_comp = z2ui5_cl_utk_util_context=>rtti_get_t_attri_by_table_name( tabname ).
       CATCH cx_root.
         RETURN.
     ENDTRY.
@@ -117,7 +117,7 @@ CLASS z2ui5_cl_asc_app_select IMPLEMENTATION.
       ENDIF.
     ENDLOOP.
 
-    result = z2ui5_cl_uik_util_context=>filter_get_sql_where( lt_filter ).
+    result = z2ui5_cl_utk_util_context=>filter_get_sql_where( lt_filter ).
 
   ENDMETHOD.
 
@@ -131,7 +131,7 @@ CLASS z2ui5_cl_asc_app_select IMPLEMENTATION.
     CASE client->get( )-event.
 
       WHEN `POPUP_LAYOUT`.
-        client->nav_app_call( z2ui5_cl_uik_layo_manager=>choose_layout(
+        client->nav_app_call( z2ui5_cl_utk_layo_manager=>choose_layout(
             handle01 = `ZSE16`
             handle02 = mv_tabname ) ).
 
@@ -265,7 +265,7 @@ CLASS z2ui5_cl_asc_app_select IMPLEMENTATION.
   ENDMETHOD.
 
   METHOD on_init.
-        DATA temp5 TYPE z2ui5_cl_uik_var_db=>ty_s_db.
+        DATA temp5 TYPE z2ui5_cl_utk_var_db=>ty_s_db.
         DATA ls_filter LIKE LINE OF mt_filter_init.
           FIELD-SYMBOLS <filter> LIKE LINE OF mo_multiselect->ms_result-t_filter.
 
@@ -281,14 +281,14 @@ CLASS z2ui5_cl_asc_app_select IMPLEMENTATION.
     mv_tabname = to_upper( mv_tabname ).
     mv_tabname_loaded = mv_tabname.
     IF mv_tabname IS NOT INITIAL.
-      mr_table = z2ui5_cl_uik_util_context=>rtti_create_tab_by_name( mv_tabname ).
+      mr_table = z2ui5_cl_utk_util_context=>rtti_create_tab_by_name( mv_tabname ).
       IF mr_table IS BOUND.
         " the selection variants are shared by display and maintenance
 
         CLEAR temp5.
         temp5-handle01 = `ZSE16`.
         temp5-handle02 = mv_tabname.
-        mo_multiselect = z2ui5_cl_uik_var_filter=>factory_by_name(
+        mo_multiselect = z2ui5_cl_utk_var_filter=>factory_by_name(
                              val       = mv_tabname
                              s_variant = temp5 ).
         " the filter the caller brought along - once, for its table
@@ -299,7 +299,7 @@ CLASS z2ui5_cl_asc_app_select IMPLEMENTATION.
           READ TABLE mo_multiselect->ms_result-t_filter WITH KEY name = ls_filter-name ASSIGNING <filter>.
           IF <filter> IS ASSIGNED.
             <filter>-t_range = ls_filter-t_range.
-            <filter>-t_token = z2ui5_cl_uik_util_context=>filter_get_token_t_by_range_t( ls_filter-t_range ).
+            <filter>-t_token = z2ui5_cl_utk_util_context=>filter_get_token_t_by_range_t( ls_filter-t_range ).
           ENDIF.
         ENDLOOP.
         CLEAR mt_filter_init.
@@ -318,9 +318,9 @@ CLASS z2ui5_cl_asc_app_select IMPLEMENTATION.
     " asked with a cast (IS INSTANCE OF has no 7.02 downport). The TRY holds
     " only the cast, so an error in the branch that does run still reaches the
     " message box in main.
-    DATA lo_layo_pop TYPE REF TO z2ui5_cl_uik_layo_pop_sel.
-      DATA lo_layout TYPE z2ui5_cl_uik_layo_pop_sel=>ty_s_result.
-        FIELD-SYMBOLS <layout> TYPE z2ui5_t_uk1.
+    DATA lo_layo_pop TYPE REF TO z2ui5_cl_utk_layo_pop_sel.
+      DATA lo_layout TYPE z2ui5_cl_utk_layo_pop_sel=>ty_s_result.
+        FIELD-SYMBOLS <layout> TYPE z2ui5_utk1.
     TRY.
         lo_layo_pop ?= client->get_app_prev( ).
       CATCH cx_sy_move_cast_error.

@@ -21,7 +21,8 @@ executed.
 | Gate | What it proves |
 | --- | --- |
 | `npm run lint` | abaplint: syntax and style, resolved against the abap2UI5 core and the sibling addons |
-| `npm run check:cloud` | the branch `cloud`, built from `src/` in `build/cloud` (ABAP SQL rewritten for strict mode), compiles under ABAP Cloud restrictions |
+| `npm run check:cloud` | `src/` compiles under ABAP Cloud restrictions (released APIs only) |
+| `npm run check:702` | a copy of `src/` downported in `build/702` - the branch `702` - compiles on NetWeaver 7.02 |
 | `npm run check:abap2ui5` | [abap2UI5-linter](https://github.com/abap2UI5/linter): the app class and the view it builds, judged together — controls, members, bindings, the UI5 version floor, and a headless render of every view |
 | `npm run rename` | the namespace rename still applies cleanly |
 

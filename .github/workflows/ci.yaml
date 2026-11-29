@@ -3,11 +3,10 @@ name: ci
 # The checks of this repository, from the shared CI template of
 # abap2UI5-addons (rap-ext, .github/ci/README.md):
 #
-#   abaplint      standard as 7.02 code (abaplint.jsonc, v702 - standard is
-#                 generated with abaplint, npm run downport)
-#   npm-scripts   check:cloud (a scratch copy of src/ rewritten for ABAP
-#                 Cloud and linted with abap_cloud.jsonc - the cloud gate of
-#                 a pull request; ci-cloud publishes the branch cloud)
+#   abaplint      v750 as written (abaplint.jsonc) and ABAP Cloud, the
+#                 released-API surface (.github/abaplint/abap_cloud.jsonc)
+#   check:702     a scratch copy downported and checked (.github/scripts/
+#                 check-702.sh); ci-702 publishes it as the branch 702
 #   rename        the namespace rename check (npm run rename)
 #   abap2ui5lint  the app classes and their views (abap2ui5lint.jsonc)
 #   unit          the ABAP Unit tests on the transpiled runtime (npm run unit)
@@ -43,8 +42,8 @@ jobs:
     uses: abap2UI5-addons/rap-ext/.github/workflows/addon-check.yaml@d599eb227a476d120b473ae3b707fe983ab3e441 # ci-v1.1.0
     with:
       branch: standard
-      abaplint: '["./abaplint.jsonc"]'
-      npm-scripts: '["check:cloud"]'
+      abaplint: '["./abaplint.jsonc", ".github/abaplint/abap_cloud.jsonc"]'
+      npm-scripts: '["check:702"]'
       rename: true
       unit: true
       canary: ${{ github.event_name == 'schedule' }}

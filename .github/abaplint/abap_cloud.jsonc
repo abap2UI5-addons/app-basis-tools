@@ -1,6 +1,5 @@
 {
-  // the branch cloud: src/ of standard (7.02 code) with its ABAP SQL rewritten
-  // for strict mode by .github/scripts/build-cloud.mjs, linted as ABAP Cloud
+  // ABAP Cloud: the sources of main against the released APIs
   "global": {
     "files": "/../../src/**/*.*"
   },
@@ -18,10 +17,11 @@
       "files": "/src/0[0-2]/**/*.*"
     },
     {
-      // ui-kit: the popups, the layouts and the select-options - its branch cloud, built from standard for ABAP Cloud
-      "url": "https://github.com/abap2UI5-addons/ui-kit",
-      "branch": "cloud",
-      "folder": "/ui-kit-cloud",
+      // ui-toolkit: the popups, the layouts and the select-options - its main
+      // serves ABAP Cloud (the work branch until it is merged)
+      "url": "https://github.com/abap2UI5-addons/ui-toolkit",
+      "branch": "claude/awesome-hamilton-ckf1u9",
+      "folder": "/ui-toolkit",
       "files": "/src/**/*.*"
     }
   ],

@@ -36,8 +36,9 @@ const CORE = 'https://github.com/abap2UI5/abap2UI5';
 // its own: .github/scripts/rename.mjs clones the core at the pin of
 // abaplint.jsonc
 const FILES = [
-  { file: 'abaplint.jsonc', downport: true },
+  { file: 'abaplint.jsonc', downport: false },
   { file: '.github/abaplint/abap_cloud.jsonc', downport: false },
+  { file: '.github/abaplint/abap_702.jsonc', downport: true },
   { file: '.github/scripts/unit.mjs', downport: false, anchor: `url: "${CORE}"`, pin: /(ref:\s*")([^"]+)(")/ },
 ];
 // the one line the pin lives on - kept on its own line next to the core URL

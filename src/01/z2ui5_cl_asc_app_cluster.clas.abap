@@ -4,7 +4,7 @@
 "!
 "! Several tables on one page: a tab per table with its description and its
 "! number of entries, the maintenance of the selected table below it -
-"! z2ui5_cl_asc_app_maint, embedded through z2ui5_if_asc_embed - and one transport
+"! z2ui5_cl_asc_app_maint, embedded through its public attributes (mo_parent_view, ...) - and one transport
 "! request for all of them, handed on from table to table. A tab change while
 "! the shown table has unsaved changes asks first.
 "!
@@ -41,7 +41,7 @@ CLASS z2ui5_cl_asc_app_cluster DEFINITION
     DATA mv_shown_key      TYPE string.
     " the tab asked for while the shown one had unsaved changes
     DATA mv_pending_key    TYPE string.
-    DATA ms_transport      TYPE z2ui5_cl_uik_util_context=>ty_s_transport.
+    DATA ms_transport      TYPE z2ui5_cl_utk_util_context=>ty_s_transport.
 
     METHODS init.
 
@@ -121,10 +121,10 @@ CLASS z2ui5_cl_asc_app_cluster IMPLEMENTATION.
 
     lv_tables = temp1.
     IF lv_tables IS INITIAL.
-      lv_tables = z2ui5_cl_uik_util_context=>url_param_get( val = `tables`
+      lv_tables = z2ui5_cl_utk_util_context=>url_param_get( val = `tables`
                                                     url = client->get( )-s_config-search ).
     ENDIF.
-    mv_title = z2ui5_cl_uik_util_context=>url_param_get( val = `title`
+    mv_title = z2ui5_cl_utk_util_context=>url_param_get( val = `title`
                                                  url = client->get( )-s_config-search ).
     IF mv_title IS INITIAL.
 
@@ -152,7 +152,7 @@ CLASS z2ui5_cl_asc_app_cluster IMPLEMENTATION.
 
       CLEAR temp6.
       temp6-tabname = lv_name.
-      temp6-text = z2ui5_cl_uik_util_context=>rtti_get_table_desrc( lv_name ).
+      temp6-text = z2ui5_cl_utk_util_context=>rtti_get_table_desrc( lv_name ).
       temp6-count = get_count( lv_name ).
       INSERT temp6 INTO TABLE mt_table.
     ENDLOOP.
@@ -171,7 +171,7 @@ CLASS z2ui5_cl_asc_app_cluster IMPLEMENTATION.
 
   METHOD on_after_confirm.
 
-    DATA lo_confirm TYPE REF TO z2ui5_cl_uik_pop_confirm.
+    DATA lo_confirm TYPE REF TO z2ui5_cl_utk_pop_confirm.
 
     TRY.
         lo_confirm ?= client->get_app( client->get( )-s_draft-id_prev_app ).
@@ -233,7 +233,7 @@ CLASS z2ui5_cl_asc_app_cluster IMPLEMENTATION.
         IF mo_app->mv_change_active = abap_true.
           mv_pending_key  = mv_selected_key.
           mv_selected_key = mv_shown_key.
-          client->nav_app_call( z2ui5_cl_uik_pop_confirm=>factory(
+          client->nav_app_call( z2ui5_cl_utk_pop_confirm=>factory(
               i_question_text       = |{ mv_shown_key } has unsaved changes. They will be lost - switch anyway?|
               i_title               = `Unsaved Changes`
               i_button_text_confirm = `Switch`
@@ -340,7 +340,7 @@ CLASS z2ui5_cl_asc_app_cluster IMPLEMENTATION.
     DATA lv_count TYPE i.
 
     TRY.
-        SELECT COUNT(*) FROM (tabname) INTO lv_count.
+        SELECT COUNT(*) FROM (tabname) INTO @lv_count.
         result = |{ lv_count }|.
       CATCH cx_root.
         " no such table, or no access - the tab shows no count
