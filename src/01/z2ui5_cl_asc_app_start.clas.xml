@@ -5,11 +5,12 @@
    <VSEOCLASS>
     <CLSNAME>Z2UI5_CL_ASC_APP_START</CLSNAME>
     <LANGU>E</LANGU>
-    <DESCRIPT>Table maintenance - start page</DESCRIPT>
+    <DESCRIPT>System cockpit - start page</DESCRIPT>
     <STATE>1</STATE>
     <CLSCCINCL>X</CLSCCINCL>
     <FIXPT>X</FIXPT>
     <UNICODE>X</UNICODE>
+    <WITH_UNIT_TESTS>X</WITH_UNIT_TESTS>
    </VSEOCLASS>
   </asx:values>
  </asx:abap>

@@ -1711,6 +1711,7 @@ DATA state_snapshot TYPE temp13.
         DATA lt_comp TYPE abap_component_tab.
     DATA temp35 LIKE sy-subrc.
     DATA temp14 LIKE sy-subrc.
+    DATA lv_action TYPE string.
 
     " a table set by factory( ) or set_app_data( ) is checked as well
     IF mv_table IS INITIAL.
@@ -1776,6 +1777,22 @@ DATA state_snapshot TYPE temp13.
     IF temp35 = 0 OR temp14 = 0.
       client->message_box_display( text = |Table { mv_table } has a column { mc_row_id } or SELKZ of its own, | &&
                                           |which this app uses for itself - it cannot be maintained here.|
+                                   type = `error` ).
+      mv_table_input = mv_table.
+      CLEAR mv_table.
+      RETURN.
+    ENDIF.
+
+    " the hook decides who may see and change the rows (z2ui5_if_asc_auth) -
+    " read-only mode shows them only
+    IF ms_config-read_only = abap_true.
+      lv_action = z2ui5_if_asc_auth=>cs_action-table_display.
+    ELSE.
+      lv_action = z2ui5_if_asc_auth=>cs_action-table_maintain.
+    ENDIF.
+    IF z2ui5_cl_asc_auth=>check( action = lv_action
+                                 object = mv_table ) = abap_false.
+      client->message_box_display( text = |You are not authorized for table { mv_table }.|
                                    type = `error` ).
       mv_table_input = mv_table.
       CLEAR mv_table.

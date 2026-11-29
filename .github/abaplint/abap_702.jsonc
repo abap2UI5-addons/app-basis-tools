@@ -23,8 +23,8 @@
     {
       // ui-toolkit: the popups, the layouts and the select-options. No url:
       // .github/scripts/check-702.sh downports the commit .github/deps.json
-      // pins into build/702/ui-toolkit (its main is v750 code)
-      "folder": "/ui-toolkit",
+      // pins into build/702/ui-toolkit-702 (its main is v750 code)
+      "folder": "/ui-toolkit-702",
       "files": "/src/**/*.*"
     }
   ],

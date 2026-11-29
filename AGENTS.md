@@ -2,10 +2,14 @@
 
 Single source of truth for agents working on **app-system-cockpit**.
 
-Display, maintain, export and import the content of database tables in the
-browser. The successor of table-maintenance, se16n and table-content-loader
-(2026-11), which stay as they are: every object here has a name of its own,
-so both install side by side.
+The system cockpit: admin tools of SAP GUI in the browser, each an app of its
+own - display, maintain, export and import the content of database tables,
+the application log (SLG1), transports of copies, background jobs (SM37),
+change documents, number ranges (SNRO) and lock entries (SM12) - behind an
+authorization hook and a start page that shows only the tools that work on
+the system. The successor of table-maintenance, se16n and
+table-content-loader (2026-11), which stay as they are: every object here has
+a name of its own, so both install side by side.
 
 ## What this repository is
 
@@ -17,8 +21,34 @@ and CI gates every change. It is installed with abapGit and depends on the
 
 | Path | Contents |
 | --- | --- |
+| `src/00/` | The authorization hook `z2ui5_if_asc_auth` (an action per tool, `check_authorized( action, object )`) and its default `z2ui5_cl_asc_auth` (found by its interface like ui-toolkit's `z2ui5_cl_utk_layo_auth`; `check_available( )` for the start page); the selection helpers `z2ui5_cl_asc_sel` (a select-option as the util methods take it) |
 | `src/01/` | The apps (`z2ui5_cl_asc_app_*`): the start page (`_start`), the selection (`_select`, also the entry of the maintenance in its maintain mode, and `get_where( )`, the WHERE clause of a filter on the fields of a table only), the result list of the display (`_display`), the maintenance (`_maint`) and the view cluster (`_cluster`); the row popup `z2ui5_cl_asc_pop_edit` |
 | `src/02/` | Export and import: `z2ui5_cl_asc_file` (a table as an XLSX, CSV or JSON file and back) and `z2ui5_cl_asc_file_xlsx`, the wrapper of the XLSX class |
+| `src/03/` | The application log `z2ui5_cl_asc_app_log` (SLG1) - Standard ABAP and ABAP Cloud |
+| `src/04/` | Transport of copies `z2ui5_cl_asc_app_toc` and the description of a new one `z2ui5_cl_asc_toc_descr` - a port of abapToC (MIT, Marcin Kaszuba) via abap2UI5-addons/fork-abapToC; Standard ABAP only |
+| `src/05/` | Background jobs `z2ui5_cl_asc_app_job` (SM37) - Standard ABAP only |
+| `src/06/` | Change documents `z2ui5_cl_asc_app_chdoc` - Standard ABAP and ABAP Cloud |
+| `src/07/` | Number ranges `z2ui5_cl_asc_app_numrange` (SNRO / SNUM) - Standard ABAP only |
+| `src/08/` | Lock entries `z2ui5_cl_asc_app_lock` (SM12), ported from lock-manager's `z2ui5_cl_lock_app_sm12` - Standard ABAP only |
+
+**One package per tool, one app class per tool.** Every tool app starts
+alone (`?app_start=`) and embeds like `z2ui5_cl_asc_app_maint`: the public
+attributes `mo_parent_view` (the node it renders into, set by the embedder
+before each `main( )`, never kept in the draft) and `mv_view_display` (set by
+the app, read and cleared by the embedder). Embedded, a tool uses sap.m
+controls only - the root of the embedder's view declares the namespaces. A
+tool initializes on a flag of its own (or its select-options being unbound),
+never on `check_on_init( )`, which is the embedder's first roundtrip.
+
+**Every tool asks the hook** (`z2ui5_cl_asc_auth=>check( )`) before it shows
+or changes anything, and again for the object of a writing action (the
+source request of a transport of copies, the lock object of each lock
+deleted); the start page shows a tile where `check_available( )` is true. A
+new tool gets an action in `z2ui5_if_asc_auth=>cs_action`, its transaction
+in `get_tcode( )`, `cloud_supported( )` if it runs on ABAP Cloud and an entry
+in `z2ui5_cl_asc_app_start=>get_tools( )`. A tool that calls a util method
+which raises on ABAP Cloud (`x_raise_on_cloud`) is Standard-only: it checks
+`check_abap_cloud( )` and says so instead of failing.
 
 The maintenance with a selection (`mt_filter`, `mv_where`) reads, saves and
 deletes the rows of that selection only: `get_data( )` and the optimistic
@@ -95,9 +125,16 @@ ui-toolkit's ajson copy.
   main`, never committed)
 - [ui-toolkit](https://github.com/abap2UI5-addons/ui-toolkit) — the select-options
   (`z2ui5_cl_utk_var_filter`), the layouts (`z2ui5_cl_utk_layo_*`) and the
-  popups (value help, search help, transport request, file upload)
+  popups (value help, search help, transport request, file upload, the
+  message list `z2ui5_cl_utk_pop_log`, the text editor, the confirmation),
+  and the utilities the tools run on (`bal_*`, `tr_*`, `job_*`,
+  `changdoc_read`, `numrange_get_intervals`, `lock_*`, `auth_check*`)
 
-ui-toolkit is pinned: `.github/deps.json` names its commit on its `main`,
+ui-toolkit is pinned: `.github/deps.json` names its branch and commit - the
+branch `claude/great-noether-j9kj46` until the utilities of the cockpit are
+on ui-toolkit's `main`; the `"branch"` of the ui-toolkit dependency in
+`abaplint.jsonc` and `abap_cloud.jsonc` names the same branch, or the CI
+template does not apply the pin (and a local run reads another commit),
 and CI (the shared CI template of abap2UI5-addons, reusable workflows in
 [rap-ext](https://github.com/abap2UI5-addons/rap-ext/blob/main/.github/ci/README.md))
 resolves it there - in every abaplint config, in the rename and in

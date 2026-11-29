@@ -9,8 +9,16 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/abap2UI5-addons/app-system-cockpit/ci.yaml?branch=main&label=CI)](https://github.com/abap2UI5-addons/app-system-cockpit/actions/workflows/ci.yaml)
 [![7.02](https://img.shields.io/github/actions/workflow/status/abap2UI5-addons/app-system-cockpit/ci-702.yaml?branch=main&label=7.02)](https://github.com/abap2UI5-addons/app-system-cockpit/actions/workflows/ci-702.yaml)
 
-**Display and maintain the content of database tables in your browser - no
-Eclipse or SAP GUI installation needed.** Choose a table and select its rows
+**The admin tools of SAP GUI in your browser - no Eclipse or SAP GUI
+installation needed.** The system cockpit is a start page with one tile per
+tool: display and maintain database tables, the application log (SLG1),
+transports of copies, background jobs (SM37), change documents, number
+ranges (SNRO) and lock entries (SM12). Each tool is an app of its own, can be
+started alone and embedded into an app of yours, and asks an authorization
+hook before it shows or changes anything; the start page shows only the tools
+that work on the system and that the user may use.
+
+For tables: choose a table and select its rows
 with select-options and saved selection variants, then either look at them
 (the classic SE16) or add, edit, copy and delete them (the classic SM30), with
 value helps from check tables, fixed values and search helps and the changes
@@ -78,16 +86,25 @@ Good for:
 **Switched (2026-11-29).** The branches `standard` and `cloud` are no more:
 `main` serves ABAP Cloud and 7.50 on, `702` the releases before.
 
-**Start** - the start page has a tile for each app:
+**Start** - the start page has a tile for each tool:
 
 ```
 ?app_start=z2ui5_cl_asc_app_start
 ```
 
-| App | Start | What it does |
-|---|---|---|
-| Display Table | `?app_start=z2ui5_cl_asc_app_select` | the selection, then the rows (at most 100 shown, 10,000 exported) with a layout of your own |
-| Maintain Table | `?app_start=z2ui5_cl_asc_app_maint` | the selection, then the maintenance of its rows |
+| Tool | Start | What it does | Runs on |
+|---|---|---|---|
+| Display Table | `?app_start=z2ui5_cl_asc_app_select` | the selection, then the rows (at most 100 shown, 10,000 exported) with a layout of your own | Standard, Cloud |
+| Maintain Table | `?app_start=z2ui5_cl_asc_app_maint` | the selection, then the maintenance of its rows | Standard, Cloud |
+| Application Log | `?app_start=z2ui5_cl_asc_app_log` | the logs of an object, subobject, external number, user and time span; a log chosen shows its messages (SLG1) | Standard, Cloud |
+| Transport of Copies | `?app_start=z2ui5_cl_asc_app_toc` | create, release and import a transport of copies of a request, one or many at once | Standard |
+| Background Jobs | `?app_start=z2ui5_cl_asc_app_job` | the jobs of a name, user, status and time span, and the job log of one (SM37) | Standard |
+| Change Documents | `?app_start=z2ui5_cl_asc_app_chdoc` | the changes of an object of a change document object class: user, time, transaction, table, field, old and new value | Standard, Cloud |
+| Number Ranges | `?app_start=z2ui5_cl_asc_app_numrange` | the intervals of number range objects with their limits, the current number and how much is used (SNRO / SNUM) | Standard |
+| Lock Entries | `?app_start=z2ui5_cl_asc_app_lock` | the lock entries of a lock object, user, client and argument; delete the selected ones (SM12) | Standard |
+
+A tool that does not run on ABAP Cloud has no tile there, and says so when it
+is started by URL. Each package of `src` is one tool - see [Tools](#tools).
 
 The maintenance opens a table directly with the URL parameter `table`:
 
@@ -309,8 +326,107 @@ the columns after the fields. Dates in CSV may be `YYYYMMDD`, `YYYY-MM-DD` or
 writer `z2ui5_cl_utk_util_xlsx` (from ui-toolkit) and its wrapper
 `z2ui5_cl_asc_file_xlsx` - are in `src/02` and ui-toolkit.
 
+## Tools
+
+Every tool is an app of its own in a package of its own, started alone with
+`?app_start=` or embedded: an app of yours sets the public attribute
+`mo_parent_view` to the node (normally the `sap.m.Page`) the tool renders
+into before each `main( )`, and displays its view again when the tool sets
+`mv_view_display` - the contract of `z2ui5_cl_asc_app_maint`, used by
+`z2ui5_cl_asc_app_cluster`. Embedded, the tools use sap.m controls only, so
+the root of your view needs no namespace of theirs. The utilities are those
+of ui-toolkit (`z2ui5_cl_utk_util_context`), the popups, select-options and
+selection variants too.
+
+- **Application log** (`src/03`, `z2ui5_cl_asc_app_log`) - select-options with
+  selection variants for object, subobject, external number and user, and a
+  time span; the list of log headers (`bal_search`). Choose a log and its
+  messages show below the list in ui-toolkit's message list
+  (`z2ui5_cl_utk_pop_log`, embedded) with a filter by type. Read-only.
+  `factory( i_object, i_subobject, i_id )` or the start parameters `object`,
+  `subobject`, `id` preset the selection and search at once. The messages
+  are those of every log with the same object, subobject and external
+  number - ui-toolkit reads no single log by its handle yet.
+- **Transport of copies** (`src/04`, `z2ui5_cl_asc_app_toc`) - the abap2UI5
+  app of [abapToC](https://github.com/Kaszub09/abapToC) by Marcin Kaszuba
+  (MIT licence), ported from its fork
+  [abap2UI5-addons/fork-abapToC](https://github.com/abap2UI5-addons/fork-abapToC)
+  onto the utilities of ui-toolkit. The requests of a number, owner and text
+  (released ones, transports of copies and tasks on request); per row or for
+  the selected rows: **create** a transport of copies (`tr_create` of type T,
+  `tr_copy_objects`), **+ release** (`tr_release`), **+ import** into every
+  system of the target or transport group (`tr_get_target_systems`,
+  `tr_import` through the RFC destination of the same name as the system -
+  `SYSTEM` or `SYSTEM.CLIENT`, as abapToC requires them in SM59 - waiting up to
+  the seconds set for the request to reach the import queue). The import
+  status of a new transport of copies in its target systems comes with
+  `tr_check_status`. The description of the new request: `ToC <request>`, the
+  original one, or a custom text asked in a text popup
+  (`z2ui5_cl_utk_pop_textedit`), numbered `#n` if wished - the logic of
+  `z2ui5_cl_asc_toc_descr`, abapToC's `zcl_zabap_toc_description` with its
+  unit tests. Standard ABAP only.
+- **Background jobs** (`src/05`, `z2ui5_cl_asc_app_job`) - select-options for
+  job name and user, the status check boxes of SM37 and a time span of the
+  start; the jobs newest first with their status (`job_search`). Choose a job
+  for its job log (`job_get_log`, shown with `z2ui5_cl_utk_pop_log`).
+  Read-only. Standard ABAP only - ABAP Cloud has application jobs instead.
+- **Change documents** (`src/06`, `z2ui5_cl_asc_app_chdoc`) - object class,
+  object id and time span; the changes newest first (`changdoc_read`) with
+  user, date, time, transaction, table, field, old and new value. Read-only.
+  `factory( i_objectclass, i_objectid )` or the start parameters
+  `objectclass` and `objectid` preset it.
+- **Number ranges** (`src/07`, `z2ui5_cl_asc_app_numrange`) - select-options
+  for the number range objects; their intervals (`numrange_get_intervals`):
+  subobject, interval, year, from, to, the current number, external, and how
+  much of a numeric interval is used (warning from 70 %, error from 90 %).
+  Read-only. Standard ABAP only.
+- **Lock entries** (`src/08`, `z2ui5_cl_asc_app_lock`) - the SM12 app of
+  [lock-manager](https://github.com/abap2UI5-addons/lock-manager), ported:
+  lock object (table), user and client with suggestions, a filter on the lock
+  argument (a part of it, or a pattern with `*`), **Refresh** with the filter
+  of the last search, and **Delete Selected** after a confirmation. The
+  entries deleted come from the server-side copy of the last read - only the
+  positions of the selected rows come from the browser. Standard ABAP only.
+
+## Authorization
+
+The tools ask a hook before they show or change anything: the interface
+`z2ui5_if_asc_auth` (`src/00`) with an action per tool
+(`z2ui5_if_asc_auth=>cs_action`) and `check_authorized( action, object )`.
+A class of yours that implements it is found by its interface - as abap2UI5
+finds its user exit and ui-toolkit its layout hook - and decides instead of
+the default; only one such class may exist in a system.
+
+The default `z2ui5_cl_asc_auth`:
+
+| Action | Standard ABAP | ABAP Cloud |
+|---|---|---|
+| `TABLE_DISPLAY`, `TABLE_MAINTAIN` | the tool: allowed; a table: the display authorization of SE16 (`S_TABU_DIS`, `S_TABU_NAM`) - as before the hook | allowed for a plain table name |
+| `LOG_DISPLAY` | may start `SLG1` (`S_TCODE`) | allowed |
+| `TOC_DISPLAY`, `TOC_CREATE` | may start `SE01` | refused - no transports of copies |
+| `JOB_DISPLAY` | may start `SM37` | refused |
+| `CHDOC_DISPLAY` | may start `SCDO` - the change document display RSSCD100 is a report without a transaction; SCDO, the transaction of the change document objects, exists on every release | allowed |
+| `NUMRANGE_DISPLAY` | may start `SNRO` | refused |
+| `LOCK_DISPLAY` | may start `SM12` | refused |
+| `LOCK_DELETE` | `SM12` and `S_ADMI_FCD` = `ENQA`, the check of SM12 | refused |
+
+On ABAP Cloud there are no transaction codes: who may launch an app is
+decided by the business catalog that offers it. The start page shows a tile
+only where `z2ui5_cl_asc_auth=>check_available( )` is true - the tool runs on
+the system and the hook allows it -, and every tool checks again on its own,
+since it can be started by URL. Not covered by the default: the write
+authorization of a table (`S_TABU_DIS` with activity 02) for the
+maintenance, and the authorizations the transport, job and lock modules
+check themselves. A class of yours adds what your system needs.
+
 ## Features
 
+* A start page with a tile per tool, only the tools that run on the system
+  and that the authorization hook allows (`z2ui5_cl_asc_app_start`)
+* Application log, transports of copies, background jobs, change documents,
+  number ranges and lock entries in the browser - see [Tools](#tools)
+* An authorization hook with defaults by transaction (`z2ui5_if_asc_auth`,
+  `z2ui5_cl_asc_auth`)
 * Display the rows of any database table, with select-options, selection
   variants and layouts (`z2ui5_cl_asc_app_select`)
 * Add, edit, copy and delete entries of any database table - all of them or
@@ -374,18 +490,13 @@ has changes of its own open in such a roundtrip has them committed with it.
 
 ## Security
 
-The app writes to whatever table is passed in the URL parameter `table` and
-carries no authorization check of its own. Before using it beyond a
-development system, add your own authorization checks and restrict who may
-run the app.
-
-**That is a deliberate decision, not an open item.** abap2UI5 itself has no
-central authorization hook either: the framework leaves the check to the app,
-and this addon leaves it to the installation. Which check is the right one -
-`S_TABU_NAM`, `S_TABU_DIS`, an authorization object of your own, or what ABAP
-Cloud releases - depends on the system the addon runs in, so none is built in
-and none is planned. Whoever opens the app to more people than its developers
-adds the check that fits their system.
+The maintenance writes to whatever table is passed in the URL parameter
+`table` once the authorization hook allows it, and the default allows every
+table the user may display (see [Authorization](#authorization)). Before using
+it beyond a development system, implement `z2ui5_if_asc_auth` with the checks
+that fit your system - `S_TABU_DIS` with activity 02, `S_TABU_NAM`, an
+authorization object of your own or what ABAP Cloud releases - and restrict
+who may run the apps.
 
 ## Development
 
@@ -397,6 +508,7 @@ npm run check:cloud     # abaplint as ABAP Cloud (released APIs)
 npm run check:702       # a downported copy in build/702, abaplint 7.02 (the branch 702)
 npm run check:abap2ui5  # abap2UI5-linter over apps and views
 npm run rename          # namespace rename check
+npm run unit            # the ABAP Unit tests on the transpiled runtime (CI: unit)
 npm run site            # the GitHub Pages site (VitePress) into build/site
 npm run site:dev        # the same with the VitePress dev server
 ```
@@ -409,3 +521,8 @@ functionality, or improving documentation. See [CONTRIBUTING.md](CONTRIBUTING.md
 ## License
 
 MIT - see [LICENSE](LICENSE).
+
+The transport of copies tool is a port of
+[abapToC](https://github.com/Kaszub09/abapToC), Copyright (c) 2023 Marcin
+Kaszuba, MIT licence, by way of its fork
+[abap2UI5-addons/fork-abapToC](https://github.com/abap2UI5-addons/fork-abapToC).

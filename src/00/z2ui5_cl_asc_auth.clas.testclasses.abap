@@ -1,0 +1,197 @@
+CLASS ltd_allow_all DEFINITION FINAL FOR TESTING.
+  PUBLIC SECTION.
+    INTERFACES z2ui5_if_asc_auth.
+    DATA mv_last_action TYPE string.
+    DATA mv_last_object TYPE string.
+ENDCLASS.
+
+
+CLASS ltd_allow_all IMPLEMENTATION.
+
+  METHOD z2ui5_if_asc_auth~check_authorized.
+    mv_last_action = action.
+    mv_last_object = object.
+    result = abap_true.
+  ENDMETHOD.
+
+ENDCLASS.
+
+
+CLASS ltcl_default DEFINITION FINAL FOR TESTING
+  DURATION SHORT
+  RISK LEVEL HARMLESS.
+
+  PRIVATE SECTION.
+    DATA mi_cut TYPE REF TO z2ui5_if_asc_auth.
+
+    METHODS setup.
+    METHODS teardown.
+    METHODS tcode_per_tool FOR TESTING.
+    METHODS tcode_none_for_tables FOR TESTING.
+    METHODS cloud_tools FOR TESTING.
+    METHODS unknown_action_denied FOR TESTING.
+    METHODS no_plain_table_name_denied FOR TESTING.
+    METHODS cloud_hides_standard_tools FOR TESTING.
+    METHODS injected_instance_decides FOR TESTING.
+    METHODS unset_restores_default FOR TESTING.
+ENDCLASS.
+
+
+CLASS ltcl_default IMPLEMENTATION.
+
+  METHOD setup.
+    CREATE OBJECT mi_cut TYPE z2ui5_cl_asc_auth.
+  ENDMETHOD.
+
+  METHOD teardown.
+    z2ui5_cl_asc_auth=>set_instance( ).
+  ENDMETHOD.
+
+  METHOD tcode_per_tool.
+
+    cl_abap_unit_assert=>assert_equals(
+      act = z2ui5_cl_asc_auth=>get_tcode( z2ui5_if_asc_auth=>cs_action-log_display )
+      exp = `SLG1` ).
+    cl_abap_unit_assert=>assert_equals(
+      act = z2ui5_cl_asc_auth=>get_tcode( z2ui5_if_asc_auth=>cs_action-toc_display )
+      exp = `SE01` ).
+    cl_abap_unit_assert=>assert_equals(
+      act = z2ui5_cl_asc_auth=>get_tcode( z2ui5_if_asc_auth=>cs_action-toc_create )
+      exp = `SE01` ).
+    cl_abap_unit_assert=>assert_equals(
+      act = z2ui5_cl_asc_auth=>get_tcode( z2ui5_if_asc_auth=>cs_action-job_display )
+      exp = `SM37` ).
+    cl_abap_unit_assert=>assert_equals(
+      act = z2ui5_cl_asc_auth=>get_tcode( z2ui5_if_asc_auth=>cs_action-chdoc_display )
+      exp = `SCDO` ).
+    cl_abap_unit_assert=>assert_equals(
+      act = z2ui5_cl_asc_auth=>get_tcode( z2ui5_if_asc_auth=>cs_action-numrange_display )
+      exp = `SNRO` ).
+    cl_abap_unit_assert=>assert_equals(
+      act = z2ui5_cl_asc_auth=>get_tcode( z2ui5_if_asc_auth=>cs_action-lock_display )
+      exp = `SM12` ).
+    cl_abap_unit_assert=>assert_equals(
+      act = z2ui5_cl_asc_auth=>get_tcode( z2ui5_if_asc_auth=>cs_action-lock_delete )
+      exp = `SM12` ).
+
+  ENDMETHOD.
+
+  METHOD tcode_none_for_tables.
+
+    cl_abap_unit_assert=>assert_initial(
+      z2ui5_cl_asc_auth=>get_tcode( z2ui5_if_asc_auth=>cs_action-table_display ) ).
+    cl_abap_unit_assert=>assert_initial(
+      z2ui5_cl_asc_auth=>get_tcode( z2ui5_if_asc_auth=>cs_action-table_maintain ) ).
+    cl_abap_unit_assert=>assert_initial(
+      z2ui5_cl_asc_auth=>get_tcode( `ANYTHING` ) ).
+
+  ENDMETHOD.
+
+  METHOD cloud_tools.
+
+    cl_abap_unit_assert=>assert_true(
+      z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-table_display ) ).
+    cl_abap_unit_assert=>assert_true(
+      z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-table_maintain ) ).
+    cl_abap_unit_assert=>assert_true(
+      z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-log_display ) ).
+    cl_abap_unit_assert=>assert_true(
+      z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-chdoc_display ) ).
+
+    cl_abap_unit_assert=>assert_false(
+      z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-toc_display ) ).
+    cl_abap_unit_assert=>assert_false(
+      z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-toc_create ) ).
+    cl_abap_unit_assert=>assert_false(
+      z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-job_display ) ).
+    cl_abap_unit_assert=>assert_false(
+      z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-numrange_display ) ).
+    cl_abap_unit_assert=>assert_false(
+      z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-lock_display ) ).
+    cl_abap_unit_assert=>assert_false(
+      z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-lock_delete ) ).
+    cl_abap_unit_assert=>assert_false(
+      z2ui5_cl_asc_auth=>cloud_supported( `ANYTHING` ) ).
+
+  ENDMETHOD.
+
+  METHOD unknown_action_denied.
+
+    cl_abap_unit_assert=>assert_false(
+      mi_cut->check_authorized( action = `ANYTHING` ) ).
+    cl_abap_unit_assert=>assert_false(
+      mi_cut->check_authorized( action = `` ) ).
+
+  ENDMETHOD.
+
+  METHOD no_plain_table_name_denied.
+
+    " a join or a subquery put into FROM is refused before any check - on
+    " Standard ABAP and on ABAP Cloud
+    cl_abap_unit_assert=>assert_false(
+      mi_cut->check_authorized( action = z2ui5_if_asc_auth=>cs_action-table_display
+                                object = `T000 AS A INNER JOIN USR02` ) ).
+    cl_abap_unit_assert=>assert_false(
+      mi_cut->check_authorized( action = z2ui5_if_asc_auth=>cs_action-table_maintain
+                                object = `T000;` ) ).
+
+  ENDMETHOD.
+
+  METHOD cloud_hides_standard_tools.
+
+    " on ABAP Cloud a tool that cannot run there is never available, however
+    " a system's hook answers
+    DATA lo_allow TYPE REF TO ltd_allow_all.
+
+    IF z2ui5_cl_utk_util_context=>check_abap_cloud( ) = abap_false.
+      RETURN.
+    ENDIF.
+
+    CREATE OBJECT lo_allow TYPE ltd_allow_all.
+    z2ui5_cl_asc_auth=>set_instance( lo_allow ).
+
+    cl_abap_unit_assert=>assert_false(
+      z2ui5_cl_asc_auth=>check_available( z2ui5_if_asc_auth=>cs_action-job_display ) ).
+    cl_abap_unit_assert=>assert_true(
+      z2ui5_cl_asc_auth=>check_available( z2ui5_if_asc_auth=>cs_action-log_display ) ).
+
+  ENDMETHOD.
+
+  METHOD injected_instance_decides.
+
+    DATA lo_allow TYPE REF TO ltd_allow_all.
+    CREATE OBJECT lo_allow TYPE ltd_allow_all.
+    z2ui5_cl_asc_auth=>set_instance( lo_allow ).
+
+    cl_abap_unit_assert=>assert_true(
+      z2ui5_cl_asc_auth=>check( action = z2ui5_if_asc_auth=>cs_action-lock_delete
+                                object = `MARA` ) ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_allow->mv_last_action
+      exp = z2ui5_if_asc_auth=>cs_action-lock_delete ).
+    cl_abap_unit_assert=>assert_equals(
+      act = lo_allow->mv_last_object
+      exp = `MARA` ).
+
+  ENDMETHOD.
+
+  METHOD unset_restores_default.
+
+    DATA lo_allow TYPE REF TO ltd_allow_all.
+    DATA li_auth TYPE REF TO z2ui5_if_asc_auth.
+    DATA lv_other TYPE abap_bool.
+
+    CREATE OBJECT lo_allow TYPE ltd_allow_all.
+    z2ui5_cl_asc_auth=>set_instance( lo_allow ).
+    z2ui5_cl_asc_auth=>set_instance( ).
+
+    " the default again - either the shipped class or a system's own
+    " implementation
+    li_auth = z2ui5_cl_asc_auth=>get_instance( ).
+    cl_abap_unit_assert=>assert_bound( li_auth ).
+    lv_other = boolc( li_auth <> lo_allow ).
+    cl_abap_unit_assert=>assert_true( lv_other ).
+
+  ENDMETHOD.
+
+ENDCLASS.
