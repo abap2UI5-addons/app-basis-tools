@@ -130,9 +130,8 @@ ui-toolkit's ajson copy.
   and the utilities the tools run on (`bal_*`, `tr_*`, `job_*`,
   `changdoc_read`, `numrange_get_intervals`, `lock_*`, `auth_check*`)
 
-ui-toolkit is pinned: `.github/deps.json` names its branch and commit - the
-branch `claude/great-noether-j9kj46` until the utilities of the cockpit are
-on ui-toolkit's `main`; the `"branch"` of the ui-toolkit dependency in
+ui-toolkit is pinned: `.github/deps.json` names its branch (`main`) and
+commit; the `"branch"` of the ui-toolkit dependency in
 `abaplint.jsonc` and `abap_cloud.jsonc` names the same branch, or the CI
 template does not apply the pin (and a local run reads another commit),
 and CI (the shared CI template of abap2UI5-addons, reusable workflows in

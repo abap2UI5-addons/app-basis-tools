@@ -17,10 +17,10 @@
       "files": "/src/0[0-2]/**/*.*"
     },
     {
-      // ui-toolkit: the popups, the layouts and the select-options - the
-      // branch .github/deps.json pins, which serves ABAP Cloud too
+      // ui-toolkit: the popups, the layouts and the select-options - its main
+      // serves ABAP Cloud
       "url": "https://github.com/abap2UI5-addons/ui-toolkit",
-      "branch": "claude/great-noether-j9kj46",
+      "branch": "main",
       "folder": "/ui-toolkit",
       "files": "/src/**/*.*"
     }
