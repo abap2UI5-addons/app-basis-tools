@@ -3,12 +3,12 @@ name: deploy-pages
 # The site of the repository on GitHub Pages
 # (https://abap2ui5-addons.github.io/app-table-cockpit/), built with VitePress from site/
 # (npm run site) by the shared CI template (addon-pages.yaml). A pull request
-# builds it, a push to main deploys it. The repository's Pages source must be
+# builds it, a push to standard deploys it. The repository's Pages source must be
 # "GitHub Actions" (Settings > Pages).
 
 on:
   push:
-    branches: [main]
+    branches: [standard]
     paths:
       - 'site/**'
       - 'README.md'
@@ -36,3 +36,5 @@ jobs:
       pages: write
       id-token: write
     uses: abap2UI5-addons/rap-ext/.github/workflows/addon-pages.yaml@d599eb227a476d120b473ae3b707fe983ab3e441 # ci-v1.1.0
+    with:
+      branch: standard
