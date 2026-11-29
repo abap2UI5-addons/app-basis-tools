@@ -21,10 +21,12 @@
       "files": "/src/**/*.*"
     },
     {
-      // ui-toolkit: the popups, the layouts and the select-options - its
-      // main, pinned in .github/deps.json
+      // ui-toolkit: the popups, the layouts and the select-options - the
+      // branch .github/deps.json pins (the same name there, or the pin is
+      // not applied); the system cockpit needs its utilities of the BAL,
+      // transports, jobs, locks and number ranges
       "url": "https://github.com/abap2UI5-addons/ui-toolkit",
-      "branch": "main",
+      "branch": "claude/great-noether-j9kj46",
       "folder": "/ui-toolkit",
       "files": "/src/**/*.*"
     }
