@@ -3,7 +3,7 @@ layout: home
 
 hero:
   name: "System Cockpit"
-  text: "SAP GUI admin tools in the browser - tables, application log, transports of copies, jobs, change documents, number ranges and locks."
+  text: "SAP GUI admin tools in the browser - tables, table transfer, application log, transports of copies, jobs, change documents, number ranges and locks."
   image:
     src: /logo.svg
     alt: abap2UI5 addons
@@ -30,6 +30,7 @@ features:
   - title: "Record changes on a transport request"
   - title: "Select-options, selection variants and column layouts from ui-toolkit"
   - title: "Export as XLSX, CSV or JSON; import into the maintenance"
+  - title: "Table transfer: any number of tables as one package into another system - with a test run, a backup and a typed confirmation"
   - title: "Several tables on one page: the view cluster z2ui5_cl_asc_app_cluster, one transport for all"
   - title: "Embeddable into an app of your own through the public attributes of z2ui5_cl_asc_app_maint"
 ---
@@ -38,13 +39,13 @@ features:
 
 The system cockpit brings admin tools of SAP GUI into the browser, each an app of its own that can be started alone or embedded into an app of yours: display and maintain tables, the application log, transports of copies, background jobs, change documents, number ranges and lock entries. An authorization hook decides who may use which tool; the start page shows only the tools that work on the system.
 
-For tables: choose a table and select its rows with select-options and saved selection variants, then display them (the classic SE16) or maintain them (the classic SM30): the maintenance lets you add, edit, copy and delete entries, with value helps from check tables, fixed values and search helps, and records the changes on a transport request. Both apps export the rows as XLSX, CSV or JSON; the maintenance imports such a file. It reads the table's structure at runtime, so nothing has to be generated per table. It is for developers and admins who maintain customizing and Z tables, on ABAP Cloud as well as on Standard ABAP, including systems without SM30.
+For tables: choose a table and select its rows with select-options and saved selection variants, then display them (the classic SE16) or maintain them (the classic SM30): the maintenance lets you add, edit, copy and delete entries, with value helps from check tables, fixed values and search helps, and records the changes on a transport request. Both apps export the rows as XLSX, CSV or JSON; the maintenance imports such a file. The table transfer moves whole tables between systems: it exports the tables you name into one package and imports a package into the logon client, per table as insert, update or replacement. It reads the table's structure at runtime, so nothing has to be generated per table. It is for developers and admins who maintain customizing and Z tables, on ABAP Cloud as well as on Standard ABAP, including systems without SM30.
 
 ## Requirements
 
 - abap2UI5
 - Standard ABAP on SAP NetWeaver AS ABAP 7.50 or higher
-- ABAP Cloud: yes - the tables, the application log and the change documents; transports of copies, jobs, number ranges and locks need Standard ABAP
+- ABAP Cloud: yes - the tables, the table transfer, the application log and the change documents; transports of copies, jobs, number ranges and locks need Standard ABAP
 - abap2UI5-addons/ui-toolkit (select-options, layouts, value help, search help and transport request popup)
 
 ## Installation

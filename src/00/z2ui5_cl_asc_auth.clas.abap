@@ -14,7 +14,12 @@
 "! S_ADMI_FCD = ENQA on top, the check SM12 makes. The table tools keep what
 "! they did before the hook: a table is displayed and maintained where the
 "! user may display it (S_TABU_DIS / S_TABU_NAM, the check of SE16); the
-"! tools as a whole (no object) are open to every user.
+"! tools as a whole (no object) are open to every user. The table transfer
+"! exports a table the user may display, and imports only into a table of
+"! the customer (check_customer_table( )) the user may change - S_TABU_DIS
+"! or S_TABU_NAM with the activity 02, and S_TABU_CLI for a cross-client
+"! table, the checks of SM30. An import into a productive client
+"! (table_import_prod) is refused.
 "!
 "! ABAP Cloud has no transaction codes: the tools that work there
 "! (cloud_supported( )) are allowed - access is given by the business
@@ -59,6 +64,17 @@ CLASS z2ui5_cl_asc_auth DEFINITION
       RETURNING
         VALUE(result) TYPE string.
 
+    "! abap_true for a table of the customer: a name in Z or Y, or a name
+    "! in a namespace whose table was not delivered by SAP (the original
+    "! system of its directory entry, TADIR-SRCSYSTEM, is not SAP). The
+    "! default lets the table transfer import into such a table only
+    CLASS-METHODS check_customer_table
+      IMPORTING
+        tabname       TYPE clike
+        srcsystem     TYPE clike OPTIONAL
+      RETURNING
+        VALUE(result) TYPE abap_bool.
+
     "! the active implementation: the one set, else the one found, else this class
     CLASS-METHODS get_instance
       RETURNING
@@ -88,6 +104,14 @@ CLASS z2ui5_cl_asc_auth DEFINITION
         val           TYPE any
       RETURNING
         VALUE(result) TYPE string.
+
+    "! the default for an import into a table on Standard ABAP: a table of
+    "! the customer, and the change authorization SM30 asks for
+    METHODS check_table_change
+      IMPORTING
+        !object       TYPE string
+      RETURNING
+        VALUE(result) TYPE abap_bool.
 
     "! the default on Standard ABAP - may raise z2ui5_cx_utk_util_error,
     "! the caller catches
@@ -131,6 +155,8 @@ CLASS z2ui5_cl_asc_auth IMPLEMENTATION.
     CASE action.
       WHEN z2ui5_if_asc_auth=>cs_action-table_display
           OR z2ui5_if_asc_auth=>cs_action-table_maintain
+          OR z2ui5_if_asc_auth=>cs_action-table_export
+          OR z2ui5_if_asc_auth=>cs_action-table_import
           OR z2ui5_if_asc_auth=>cs_action-log_display
           OR z2ui5_if_asc_auth=>cs_action-chdoc_display.
         result = abap_true.
@@ -258,7 +284,9 @@ CLASS z2ui5_cl_asc_auth IMPLEMENTATION.
           result = cloud_supported( action ).
           IF result = abap_true AND object IS NOT INITIAL
               AND ( action = z2ui5_if_asc_auth=>cs_action-table_display
-                 OR action = z2ui5_if_asc_auth=>cs_action-table_maintain ).
+                 OR action = z2ui5_if_asc_auth=>cs_action-table_maintain
+                 OR action = z2ui5_if_asc_auth=>cs_action-table_export
+                 OR action = z2ui5_if_asc_auth=>cs_action-table_import ).
             result = z2ui5_cl_utk_util_context=>auth_check_table_display( object ).
           ENDIF.
           RETURN.
@@ -274,6 +302,134 @@ CLASS z2ui5_cl_asc_auth IMPLEMENTATION.
 
   ENDMETHOD.
 
+  METHOD check_customer_table.
+
+    DATA lv_name TYPE string.
+    DATA lv_srcsystem TYPE string.
+
+    lv_name = tabname.
+    lv_name = to_upper( condense( lv_name ) ).
+    IF lv_name = ``.
+      RETURN.
+    ENDIF.
+
+    IF lv_name(1) = `Z` OR lv_name(1) = `Y`.
+      result = abap_true.
+      RETURN.
+    ENDIF.
+
+    " a namespace is the customer's, a partner's - or SAP's (/SCWM/,
+    " /SAPAPO/): the original system of the table tells them apart
+    lv_srcsystem = srcsystem.
+    lv_srcsystem = to_upper( condense( lv_srcsystem ) ).
+    IF lv_name(1) = `/` AND lv_srcsystem <> `` AND lv_srcsystem <> `SAP`.
+      result = abap_true.
+    ENDIF.
+
+  ENDMETHOD.
+
+  METHOD check_table_change.
+
+    TYPES:
+      BEGIN OF ty_s_dd02l,
+        clidep TYPE c LENGTH 1,
+      END OF ty_s_dd02l.
+
+    DATA lv_name TYPE string.
+    DATA lv_table TYPE c LENGTH 40.
+    DATA lv_tabname TYPE c LENGTH 30.
+    DATA lv_group TYPE c LENGTH 4.
+    DATA lv_srcsystem TYPE c LENGTH 10.
+    DATA lv_tab TYPE string.
+    DATA ls_dd02l TYPE ty_s_dd02l.
+    DATA lv_cross_client TYPE abap_bool.
+
+    " the name goes into FROM ( ... ) as it is - a plain name only
+    lv_name = to_upper( condense( object ) ).
+    IF lv_name = `` OR strlen( lv_name ) > 30.
+      RETURN.
+    ENDIF.
+    IF lv_name CN `ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_/`.
+      RETURN.
+    ENDIF.
+    lv_table   = lv_name.
+    lv_tabname = lv_name.
+
+    " by name: the dictionary tables are not released for ABAP Cloud, where
+    " the class has to compile as well. What cannot be read stays empty -
+    " an original system that is not known is no table of the customer
+    TRY.
+        lv_tab = `TADIR`.
+        SELECT SINGLE srcsystem
+          FROM (lv_tab) INTO @lv_srcsystem
+          WHERE pgmid    = 'R3TR'
+            AND object   = 'TABL'
+            AND obj_name = @lv_table.
+        IF sy-subrc <> 0.
+          CLEAR lv_srcsystem.
+        ENDIF.
+      CATCH cx_root.
+        CLEAR lv_srcsystem.
+    ENDTRY.
+    IF check_customer_table( tabname   = lv_name
+                             srcsystem = lv_srcsystem ) = abap_false.
+      RETURN.
+    ENDIF.
+
+    TRY.
+        lv_tab = `TDDAT`.
+        SELECT SINGLE cclass
+          FROM (lv_tab) INTO @lv_group
+          WHERE tabname = @lv_tabname.
+        IF sy-subrc <> 0.
+          CLEAR lv_group.
+        ENDIF.
+      CATCH cx_root.
+        CLEAR lv_group.
+    ENDTRY.
+    IF lv_group IS INITIAL.
+      lv_group = `&NC&`.
+    ENDIF.
+
+    result = z2ui5_cl_utk_util_context=>auth_check( object   = `S_TABU_DIS`
+                                                    field    = `DICBERCLS`
+                                                    value    = lv_group
+                                                    activity = `02` ).
+    IF result = abap_false.
+      result = z2ui5_cl_utk_util_context=>auth_check( object   = `S_TABU_NAM`
+                                                      field    = `TABLE`
+                                                      value    = lv_tabname
+                                                      activity = `02` ).
+    ENDIF.
+    IF result = abap_false.
+      RETURN.
+    ENDIF.
+
+    " a cross-client table needs S_TABU_CLI on top, as in SM30 - an object
+    " without ACTVT, so the activity stays empty. A table the dictionary
+    " does not answer for counts as cross-client
+    lv_cross_client = abap_true.
+    TRY.
+        lv_tab = `DD02L`.
+        SELECT SINGLE clidep
+          FROM (lv_tab) INTO CORRESPONDING FIELDS OF @ls_dd02l
+          WHERE tabname  = @lv_tabname
+            AND as4local = 'A'
+            AND as4vers  = '0000'.
+        IF sy-subrc = 0 AND ls_dd02l-clidep = abap_true.
+          lv_cross_client = abap_false.
+        ENDIF.
+      CATCH cx_root ##NO_HANDLER.
+    ENDTRY.
+    IF lv_cross_client = abap_true.
+      result = z2ui5_cl_utk_util_context=>auth_check( object   = `S_TABU_CLI`
+                                                      field    = `CLIIDMAINT`
+                                                      value    = `X`
+                                                      activity = `` ).
+    ENDIF.
+
+  ENDMETHOD.
+
   METHOD check_standard.
 
     DATA lv_tcode TYPE string.
@@ -281,7 +437,8 @@ CLASS z2ui5_cl_asc_auth IMPLEMENTATION.
     CASE action.
 
       WHEN z2ui5_if_asc_auth=>cs_action-table_display
-          OR z2ui5_if_asc_auth=>cs_action-table_maintain.
+          OR z2ui5_if_asc_auth=>cs_action-table_maintain
+          OR z2ui5_if_asc_auth=>cs_action-table_export.
         " as before the hook: the tools are open, a table is shown where the
         " user may display it
         IF object IS INITIAL.
@@ -289,6 +446,22 @@ CLASS z2ui5_cl_asc_auth IMPLEMENTATION.
         ELSE.
           result = z2ui5_cl_utk_util_context=>auth_check_table_display( object ).
         ENDIF.
+        RETURN.
+
+      WHEN z2ui5_if_asc_auth=>cs_action-table_import.
+        " the tool is the one of the export; a table is written where it
+        " is the customer's and the user may change it
+        IF object IS INITIAL.
+          result = abap_true.
+        ELSE.
+          result = check_table_change( object ).
+        ENDIF.
+        RETURN.
+
+      WHEN z2ui5_if_asc_auth=>cs_action-table_import_prod.
+        " a productive client takes no rows from a file - a system that
+        " wants it says so in a class of its own
+        result = abap_false.
         RETURN.
 
       WHEN z2ui5_if_asc_auth=>cs_action-lock_delete.

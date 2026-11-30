@@ -18,7 +18,7 @@ CLASS ltcl_start IMPLEMENTATION.
 
     lt_tool = z2ui5_cl_asc_app_start=>get_tools( ).
     cl_abap_unit_assert=>assert_equals( act = lines( lt_tool )
-                                        exp = 8 ).
+                                        exp = 9 ).
 
     " every event once - the tile names its tool by it
     LOOP AT lt_tool INTO ls_tool.
@@ -40,7 +40,8 @@ CLASS ltcl_start IMPLEMENTATION.
       " a transaction to check, or a table tool
       lv_known = boolc( z2ui5_cl_asc_auth=>get_tcode( ls_tool-action ) IS NOT INITIAL
                      OR ls_tool-action = z2ui5_if_asc_auth=>cs_action-table_display
-                     OR ls_tool-action = z2ui5_if_asc_auth=>cs_action-table_maintain ).
+                     OR ls_tool-action = z2ui5_if_asc_auth=>cs_action-table_maintain
+                     OR ls_tool-action = z2ui5_if_asc_auth=>cs_action-table_export ).
       cl_abap_unit_assert=>assert_true( act = lv_known
                                         msg = ls_tool-event ).
     ENDLOOP.

@@ -11,8 +11,8 @@
 
 **The admin tools of SAP GUI in your browser - no Eclipse or SAP GUI
 installation needed.** The system cockpit is a start page with one tile per
-tool: display and maintain database tables, the application log (SLG1),
-transports of copies, background jobs (SM37), change documents, number
+tool: display and maintain database tables, move tables to another system
+as a file, the application log (SLG1), transports of copies, background jobs (SM37), change documents, number
 ranges (SNRO) and lock entries (SM12). Each tool is an app of its own, can be
 started alone and embedded into an app of yours, and asks an authorization
 hook before it shows or changes anything; the start page shows only the tools
@@ -23,7 +23,9 @@ with select-options and saved selection variants, then either look at them
 (the classic SE16) or add, edit, copy and delete them (the classic SM30), with
 value helps from check tables, fixed values and search helps and the changes
 recorded on a transport request. Both export the rows as XLSX, CSV or JSON;
-the maintenance imports such a file back. For developers and admins who work
+the maintenance imports such a file back. The table transfer moves whole
+tables: any number of them into one package, and the package into another
+system. For developers and admins who work
 with customizing and Z tables, on ABAP Cloud as well as on Standard ABAP.
 
 > app-system-cockpit is the successor of
@@ -61,6 +63,10 @@ Good for:
 - **Moving content** - export the rows as XLSX, CSV or JSON, edit the file,
   import it into the maintenance and save it with a transport request,
   formerly the addon table-content-loader.
+- **Moving tables** - the table transfer (`z2ui5_cl_asc_app_transfer`)
+  exports the tables you name into one package and imports a package into
+  another system, with a test run, a backup and a confirmation in between -
+  see [Table transfer](#table-transfer).
 
 ## Installation
 
@@ -96,6 +102,7 @@ Good for:
 |---|---|---|---|
 | Display Table | `?app_start=z2ui5_cl_asc_app_select` | the selection, then the rows (at most 100 shown, 10,000 exported) with a layout of your own | Standard, Cloud |
 | Maintain Table | `?app_start=z2ui5_cl_asc_app_maint` | the selection, then the maintenance of its rows | Standard, Cloud |
+| Table Transfer | `?app_start=z2ui5_cl_asc_app_transfer` | export any number of tables into a package, import a package into the logon client - see [Table transfer](#table-transfer) | Standard, Cloud |
 | Application Log | `?app_start=z2ui5_cl_asc_app_log` | the logs of an object, subobject, external number, user and time span; a log chosen shows its messages (SLG1) | Standard, Cloud |
 | Transport of Copies | `?app_start=z2ui5_cl_asc_app_toc` | create, release and import a transport of copies of a request, one or many at once | Standard |
 | Background Jobs | `?app_start=z2ui5_cl_asc_app_job` | the jobs of a name, user, status and time span, and the job log of one (SM37) | Standard |
@@ -331,6 +338,90 @@ the columns after the fields. Dates in CSV may be `YYYYMMDD`, `YYYY-MM-DD` or
 writer `z2ui5_cl_utk_util_xlsx` (from ui-toolkit) and its wrapper
 `z2ui5_cl_asc_file_xlsx` - are in `src/02` and ui-toolkit.
 
+## Table transfer
+
+`z2ui5_cl_asc_app_transfer` moves the rows of database tables from one system
+into another, as a file. It is a tool for experts: it reads and writes the
+database directly, without the checks of a maintenance dialog, and it takes
+any table name. What it may do to which table is decided by the
+[authorization hook](#authorization).
+
+**Export.** Type the tables, one per line - `ZTABLE`, or
+`ZTABLE WHERE LAND1 = 'DE'` for a part of the rows (a condition with `SELECT`
+in it is refused: a subquery would read tables nobody was asked about).
+**Check** lists each table with its number of rows; **Export** writes them
+into one package and the browser saves it as
+`transfer_<system>_<client>_<time>.zip`. A table with more rows than the limit
+(100,000 by default, empty for none) stops the export - everything is read
+into memory and sent to the browser in one piece.
+
+**The package** is a ZIP archive with a `manifest.json` (the source system,
+client and user, the time, and per table its fields and its number of rows)
+and one text file per table: a header line with the field names, then a line
+per row with the values separated by tabs, as ABAP converts them to text - a
+date as `YYYYMMDD`, a packed number with a decimal point, a raw field in hex,
+never through a conversion exit. An empty value is `~e`; a tilde, tab or line
+break inside a value is written `~~`, `~t`, `~n`, `~r`. The client column is
+not part of it: an import writes into the logon client.
+
+**Import.** Upload a package. Every table of it is tested at once and shown
+with what an import would do - rows new, changed, deleted and unchanged - and
+with what its fields differ in between the package and this system. Choose
+per table:
+
+| Mode | What is written |
+|---|---|
+| **Insert new** (the default) | the rows whose key is not in the table; every row that exists stays as it is |
+| **Insert + update** | as before, and the rows whose key exists are updated |
+| **Replace all** | as before, and the rows of the table that are not in the package are deleted - the table is then the one of the package. Not offered for a package that holds a part of the rows (`WHERE`) |
+
+A change of the mode is tested again at once. **Import** then writes all
+tables in one LUW - all of them, or none.
+
+**What stands between a package and the database:**
+
+- **The hook, per table.** `TABLE_IMPORT` is asked for every table, at the
+  test run and again at the import. The default allows only a table of the
+  customer - a name in `Z` or `Y`, or a name in a namespace whose table SAP
+  did not deliver (`TADIR-SRCSYSTEM` is not `SAP`) - and only with the change
+  authorization SM30 asks for: `S_TABU_DIS` or `S_TABU_NAM` with activity 02,
+  and `S_TABU_CLI` for a cross-client table.
+- **No productive client.** In a client with the role *productive*
+  (`T000-CCCATEGORY` = `P`) nothing is imported, unless a class of yours
+  allows `TABLE_IMPORT_PROD`.
+- **The client settings (SCC4)**, as in SM30: with *no changes allowed* a
+  client-dependent customizing table (delivery class C or G) is refused, with
+  *automatic recording* it needs a transport request - **Transport Request**
+  chooses one, and the keys of the rows written and deleted are recorded on
+  it in the LUW of the import.
+- **The fields are compared.** A key field that only one side has, or a field
+  that is a key on one side only, stops the table. A field the package does
+  not have is left as it is in a row that exists; a field the table does not
+  have is not imported; a field of another type or length is converted value
+  by value, and a value that does not fit (a text that would be cut, a text in
+  a number) stops the table with its row and column. So does a file whose
+  number of rows is not the one of the manifest, and a key the file carries
+  twice.
+- **A backup first.** **Download Backup** writes the tables of the package as
+  they are in this system now into a package of their own
+  (`backup_<system>_<client>_<time>.zip`) - importing that one with *Replace
+  all* puts them back. Without it, **Import** asks for it; *Import without
+  backup* switches that off.
+- **Typed confirmation.** The import runs after you typed system and client
+  (`DEV/100`) under the totals of the test run.
+- **Locked, and compared again.** The import locks every table (`E_TABLE`, as
+  the maintenance does, Standard ABAP only), reads it again, and stops when it
+  would no longer do what the test run said - the rows changed in between.
+  After the import the table buffer is reset.
+
+Limits: a table is read whole into memory on both sides, and the package
+uploaded is kept in the app's draft until it is removed - the tool is for
+customizing and master data, not for document tables with millions of rows.
+The import writes rows, nothing else: no change documents, no number ranges,
+no check against check tables or foreign keys, and no conversion of values
+between two different structures beyond the type of a field. ABAP Cloud has
+neither the lock nor the transport request nor the client settings to read.
+
 ## Tools
 
 Every tool is an app of its own in a package of its own, started alone with
@@ -407,6 +498,9 @@ The default `z2ui5_cl_asc_auth`:
 | Action | Standard ABAP | ABAP Cloud |
 |---|---|---|
 | `TABLE_DISPLAY`, `TABLE_MAINTAIN` | the tool: allowed; a table: the display authorization of SE16 (`S_TABU_DIS`, `S_TABU_NAM`) - as before the hook | allowed for a plain table name |
+| `TABLE_EXPORT` | the tool: allowed; a table: the display authorization of SE16 | allowed for a plain table name |
+| `TABLE_IMPORT` | a table of the customer (`Z`, `Y`, or a namespace SAP did not deliver) with the change authorization of SM30: `S_TABU_DIS` or `S_TABU_NAM` with activity 02, and `S_TABU_CLI` for a cross-client table | allowed for a plain table name |
+| `TABLE_IMPORT_PROD` | refused - nothing is imported into a productive client | never asked: the role of the client cannot be read |
 | `LOG_DISPLAY` | may start `SLG1` (`S_TCODE`) | allowed |
 | `TOC_DISPLAY`, `TOC_CREATE` | may start `SE01` | refused - no transports of copies |
 | `JOB_DISPLAY` | may start `SM37` | refused |
@@ -437,6 +531,9 @@ check themselves. A class of yours adds what your system needs.
 * Add, edit, copy and delete entries of any database table - all of them or
   the rows of a selection
 * Export as XLSX, CSV or JSON; import into the maintenance
+* Table transfer: any number of tables as one package into another system,
+  with a test run, a backup, a typed confirmation and three import modes
+  (`z2ui5_cl_asc_app_transfer`)
 * Value help from check tables, fixed values and search helps
 * Column layouts saved as variants (ui-toolkit)
 * Changes recorded on a transport request, in one LUW with the database
@@ -483,7 +580,8 @@ In this addon:
 
 | Where | Commits | On failure |
 |---|---|---|
-| Library methods | none - no public method of this addon writes to the database (`release_lock( )` of `z2ui5_cl_asc_app_maint` only releases the lock) | - |
+| Library methods | none. `z2ui5_cl_asc_transfer=>import_table( )` is the one public method of this addon that writes to the database: it neither commits nor rolls back, and has no `iv_commit` - its writes are always the caller's LUW (`release_lock( )` of `z2ui5_cl_asc_app_maint` only releases the lock) | it raises `z2ui5_cx_utk_util_error`; the caller rolls back |
+| **Import** in `z2ui5_cl_asc_app_transfer` - its own app | always: every table of the package and the transport entries with one `COMMIT WORK AND WAIT` | `ROLLBACK WORK` of all tables and a message - nothing was imported |
 | **Save** in `z2ui5_cl_asc_app_maint` - its own app | always: the rows, the deletions and the transport entries with one `COMMIT WORK AND WAIT` (ui-toolkit's `add_data_to_tranport( )` called with `iv_commit = abap_false`) | `ROLLBACK WORK` of all of it and a message, see [Saving, transport and locking](#saving-transport-and-locking) |
 | **Transport all entries** in `z2ui5_cl_asc_app_maint` - its own app | always: `add_data_to_tranport( )` with its default `iv_commit = abap_true`, in a roundtrip that writes nothing else | a message toast, nothing committed |
 | Layout settings (ui-toolkit's layout popup) | Save and Delete of a layout, the popup's own app | see ui-toolkit |
@@ -502,6 +600,13 @@ it beyond a development system, implement `z2ui5_if_asc_auth` with the checks
 that fit your system - `S_TABU_DIS` with activity 02, `S_TABU_NAM`, an
 authorization object of your own or what ABAP Cloud releases - and restrict
 who may run the apps.
+
+The table transfer exports every table the user may display, into a file
+that leaves the system - and the default of the import (a table of the
+customer, the change authorization of SM30, no productive client) is a
+default, not a guarantee for your system. On ABAP Cloud the default allows
+every plain table name. Decide in your `z2ui5_if_asc_auth` who may export and
+import what: `TABLE_EXPORT`, `TABLE_IMPORT` and `TABLE_IMPORT_PROD`.
 
 ## Development
 
