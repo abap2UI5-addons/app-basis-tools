@@ -698,7 +698,7 @@ travel. Decide in your `z2ui5_if_asc_auth` who may record which tables:
 
 ```bash
 npm ci
-npm run check           # all gates below, as in CI
+npm run check           # the gates below up to rename (CI also runs unit)
 npm run lint            # abaplint, v750 as written
 npm run check:cloud     # abaplint as ABAP Cloud (released APIs)
 npm run check:702       # a downported copy in build/702, abaplint 7.02 (the branch 702)

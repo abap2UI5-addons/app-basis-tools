@@ -45,7 +45,7 @@ For tables: choose a table and select its rows with select-options and saved sel
 ## Requirements
 
 - abap2UI5
-- Standard ABAP on SAP NetWeaver AS ABAP 7.50 or higher
+- Standard ABAP on SAP NetWeaver AS ABAP 7.50 or higher (branch main); 7.02 - 7.40: the branch 702, with abap2UI5 and ui-toolkit from their 702 branches
 - ABAP Cloud: yes - the tables, the table transfer, the application log and the change documents; the mass transport, transports of copies, jobs, number ranges, locks and business documents need Standard ABAP
 - abap2UI5-addons/ui-toolkit (select-options, layouts, value help, search help and transport request popup)
 
