@@ -3,7 +3,7 @@ layout: home
 
 hero:
   name: "System Cockpit"
-  text: "SAP GUI admin tools in the browser - tables, table transfer, application log, transports of copies, jobs, change documents, number ranges and locks."
+  text: "SAP GUI admin tools in the browser - tables, table transfer, mass transport, application log, transports of copies, jobs, change documents, number ranges and locks."
   image:
     src: /logo.svg
     alt: abap2UI5 addons
@@ -31,6 +31,7 @@ features:
   - title: "Select-options, selection variants and column layouts from ui-toolkit"
   - title: "Export as XLSX, CSV or JSON; import into the maintenance"
   - title: "Table transfer: any number of tables as one package into another system - with a test run, a backup and a typed confirmation"
+  - title: "Mass transport: all entries of the tables of a selection (/KRO/UI5*) on one transport request, after a test run"
   - title: "Several tables on one page: the view cluster z2ui5_cl_asc_app_cluster, one transport for all"
   - title: "Embeddable into an app of your own through the public attributes of z2ui5_cl_asc_app_maint"
 ---
@@ -45,7 +46,7 @@ For tables: choose a table and select its rows with select-options and saved sel
 
 - abap2UI5
 - Standard ABAP on SAP NetWeaver AS ABAP 7.50 or higher
-- ABAP Cloud: yes - the tables, the table transfer, the application log and the change documents; transports of copies, jobs, number ranges and locks need Standard ABAP
+- ABAP Cloud: yes - the tables, the table transfer, the application log and the change documents; the mass transport, transports of copies, jobs, number ranges and locks need Standard ABAP
 - abap2UI5-addons/ui-toolkit (select-options, layouts, value help, search help and transport request popup)
 
 ## Installation

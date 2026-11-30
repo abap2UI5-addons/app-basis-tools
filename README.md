@@ -12,7 +12,8 @@
 **The admin tools of SAP GUI in your browser - no Eclipse or SAP GUI
 installation needed.** The system cockpit is a start page with one tile per
 tool: display and maintain database tables, move tables to another system
-as a file, the application log (SLG1), transports of copies, background jobs (SM37), change documents, number
+as a file, record all entries of many tables on a transport request, the
+application log (SLG1), transports of copies, background jobs (SM37), change documents, number
 ranges (SNRO) and lock entries (SM12). Each tool is an app of its own, can be
 started alone and embedded into an app of yours, and asks an authorization
 hook before it shows or changes anything; the start page shows only the tools
@@ -67,6 +68,10 @@ Good for:
   exports the tables you name into one package and imports a package into
   another system, with a test run, a backup and a confirmation in between -
   see [Table transfer](#table-transfer).
+- **Transporting whole tables** - the mass transport
+  (`z2ui5_cl_asc_app_mass_tr`) records all entries of the tables you name or
+  match with a pattern (`/KRO/UI5*`) on one transport request, after a test
+  run - see [Mass transport](#mass-transport).
 
 ## Installation
 
@@ -103,6 +108,7 @@ Good for:
 | Display Table | `?app_start=z2ui5_cl_asc_app_select` | the selection, then the rows (at most 100 shown, 10,000 exported) with a layout of your own | Standard, Cloud |
 | Maintain Table | `?app_start=z2ui5_cl_asc_app_maint` | the selection, then the maintenance of its rows | Standard, Cloud |
 | Table Transfer | `?app_start=z2ui5_cl_asc_app_transfer` | export any number of tables into a package, import a package into the logon client - see [Table transfer](#table-transfer) | Standard, Cloud |
+| Mass Transport | `?app_start=z2ui5_cl_asc_app_mass_tr` | all entries of many tables on one transport request, after a test run - see [Mass transport](#mass-transport) | Standard |
 | Application Log | `?app_start=z2ui5_cl_asc_app_log` | the logs of an object, subobject, external number, user and time span; a log chosen shows its messages (SLG1); the mode Condensed lists each distinct message of all logs found once, with its category and count | Standard, Cloud |
 | Transport of Copies | `?app_start=z2ui5_cl_asc_app_toc` | create, release and import a transport of copies of a request, one or many at once | Standard |
 | Background Jobs | `?app_start=z2ui5_cl_asc_app_job` | the jobs of a name, user, status and time span, and the job log of one (SM37) | Standard |
@@ -422,6 +428,45 @@ no check against check tables or foreign keys, and no conversion of values
 between two different structures beyond the type of a field. ABAP Cloud has
 neither the lock nor the transport request nor the client settings to read.
 
+## Mass transport
+
+`z2ui5_cl_asc_app_mass_tr` (`src/10`) records all entries of many tables on
+one transport request in one step - the successor of the SAP GUI report
+`/KRO/UI501_001` ("Mass Transport"), which wrote into a request fixed in its
+code whatever was entered on its selection screen. Standard ABAP only: ABAP
+Cloud records no table entries on a transport request, and the tool says so.
+
+**Selection.** The tables, one per line (or separated by blanks, commas or
+semicolons): `ZTABLE`, a pattern such as `/KRO/UI5*` (`*` any characters,
+`+` one), and `-ZTABLE` or `-ZTAB_LOG*` to leave tables out. Only transparent
+tables (`DD02L-TABCLASS` = `TRANSP`) are taken, at most 1,000 per selection;
+a table named that is no transparent table is listed with the reason.
+
+**Test Run** lists every table with its number of entries (of the logon
+client for a client-dependent table), whether it is client-dependent, and
+what stands in its way:
+
+- **the hook, per table** - `TABLE_TRANSPORT`; the default asks the change
+  authorization of SM30 (`S_TABU_DIS` or `S_TABU_NAM` with activity 02,
+  `S_TABU_CLI` for a cross-client table), for a table of SAP as well;
+- **the delivery class** - temporary data (L) is refused; application data
+  (A) and the tables of SAP (S, W) are a warning;
+- **the client settings (SCC4)**, as in the maintenance: for a client-dependent
+  customizing table (delivery class C or G) neither *no changes allowed* nor
+  *no transports allowed*.
+
+**Record on Request** asks for the request in the popup of ui-toolkit (or
+takes the one chosen with **Transport Request**; *No Transport* records
+nothing), names the totals in a confirmation and then records per table the
+object `R3TR TABU <table>` with the generic key `*` - `<client>*` for a
+client-dependent table - on the task of the request
+(`TR_APPEND_TO_COMM_OBJS_KEYS`, `TR_SORT_AND_COMPRESS_COMM`). The request
+carries the tables as they are when it is released, and the import replaces
+the entries of the target that the key covers. The tables recorded are the
+ones of the test run, kept on the server; a selection changed since the test
+run is tested again first, and nothing is recorded while one table cannot
+be. All tables are recorded in one LUW - all of them, or none.
+
 ## Tools
 
 Every tool is an app of its own in a package of its own, started alone with
@@ -516,6 +561,7 @@ The default `z2ui5_cl_asc_auth`:
 | `TABLE_EXPORT` | the tool: allowed; a table: the display authorization of SE16 | allowed for a plain table name |
 | `TABLE_IMPORT` | a table of the customer (`Z`, `Y`, or a namespace SAP did not deliver) with the change authorization of SM30: `S_TABU_DIS` or `S_TABU_NAM` with activity 02, and `S_TABU_CLI` for a cross-client table | allowed for a plain table name |
 | `TABLE_IMPORT_PROD` | refused - nothing is imported into a productive client | never asked: the role of the client cannot be read |
+| `TABLE_TRANSPORT` | the tool: may start `SE09`; a table: the change authorization of SM30 (`S_TABU_DIS` or `S_TABU_NAM` with activity 02, `S_TABU_CLI` for a cross-client table) - a table of SAP as well | refused - nothing is recorded on a request |
 | `LOG_DISPLAY` | may start `SLG1` (`S_TCODE`) | allowed |
 | `TOC_DISPLAY`, `TOC_CREATE` | may start `SE01` | refused - no transports of copies |
 | `JOB_DISPLAY` | may start `SM37` | refused |
@@ -546,6 +592,8 @@ check themselves. A class of yours adds what your system needs.
 * Add, edit, copy and delete entries of any database table - all of them or
   the rows of a selection
 * Export as XLSX, CSV or JSON; import into the maintenance
+* Mass transport: all entries of the tables of a selection (`/KRO/UI5*`) on
+  one transport request, with a test run (`z2ui5_cl_asc_app_mass_tr`)
 * Table transfer: any number of tables as one package into another system,
   with a test run, a backup, a typed confirmation and three import modes
   (`z2ui5_cl_asc_app_transfer`)
@@ -622,6 +670,12 @@ customer, the change authorization of SM30, no productive client) is a
 default, not a guarantee for your system. On ABAP Cloud the default allows
 every plain table name. Decide in your `z2ui5_if_asc_auth` who may export and
 import what: `TABLE_EXPORT`, `TABLE_IMPORT` and `TABLE_IMPORT_PROD`.
+
+The mass transport puts every entry of a table on a request, and the import
+of the request replaces the entries in the target system - its default
+(`SE09`, the change authorization of SM30) does not ask which tables may
+travel. Decide in your `z2ui5_if_asc_auth` who may record which tables:
+`TABLE_TRANSPORT`.
 
 ## Development
 

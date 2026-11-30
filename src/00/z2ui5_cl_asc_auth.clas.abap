@@ -19,7 +19,10 @@
 "! the customer (check_customer_table( )) the user may change - S_TABU_DIS
 "! or S_TABU_NAM with the activity 02, and S_TABU_CLI for a cross-client
 "! table, the checks of SM30. An import into a productive client
-"! (table_import_prod) is refused.
+"! (table_import_prod) is refused. The mass transport needs the start
+"! authorization of SE09, the transport organizer, and records a table the
+"! user may change - the change authorization of SM30 as for an import, for
+"! a table of SAP as well (table_transport).
 "!
 "! ABAP Cloud has no transaction codes: the tools that work there
 "! (cloud_supported( )) are allowed - access is given by the business
@@ -106,10 +109,12 @@ CLASS z2ui5_cl_asc_auth DEFINITION
         VALUE(result) TYPE string.
 
     "! the default for an import into a table on Standard ABAP: a table of
-    "! the customer, and the change authorization SM30 asks for
+    "! the customer (customer_only), and the change authorization SM30 asks
+    "! for
     METHODS check_table_change
       IMPORTING
-        !object       TYPE string
+        !object        TYPE string
+        customer_only  TYPE abap_bool DEFAULT abap_true
       RETURNING
         VALUE(result) TYPE abap_bool.
 
@@ -183,6 +188,8 @@ CLASS z2ui5_cl_asc_auth IMPLEMENTATION.
       WHEN z2ui5_if_asc_auth=>cs_action-lock_display
           OR z2ui5_if_asc_auth=>cs_action-lock_delete.
         result = `SM12`.
+      WHEN z2ui5_if_asc_auth=>cs_action-table_transport.
+        result = `SE09`.
       WHEN OTHERS.
         CLEAR result.
     ENDCASE.
@@ -372,8 +379,9 @@ CLASS z2ui5_cl_asc_auth IMPLEMENTATION.
       CATCH cx_root.
         CLEAR lv_srcsystem.
     ENDTRY.
-    IF check_customer_table( tabname   = lv_name
-                             srcsystem = lv_srcsystem ) = abap_false.
+    IF customer_only = abap_true
+        AND check_customer_table( tabname   = lv_name
+                                  srcsystem = lv_srcsystem ) = abap_false.
       RETURN.
     ENDIF.
 
@@ -458,6 +466,17 @@ CLASS z2ui5_cl_asc_auth IMPLEMENTATION.
           result = abap_true.
         ELSE.
           result = check_table_change( object ).
+        ENDIF.
+        RETURN.
+
+      WHEN z2ui5_if_asc_auth=>cs_action-table_transport.
+        " the tool: the transport organizer; a table: changed where the
+        " user may change it - customizing of SAP is recorded as well
+        IF object IS INITIAL.
+          result = z2ui5_cl_utk_util_context=>auth_check_tcode( get_tcode( action ) ).
+        ELSE.
+          result = check_table_change( object        = object
+                                       customer_only = abap_false ).
         ENDIF.
         RETURN.
 

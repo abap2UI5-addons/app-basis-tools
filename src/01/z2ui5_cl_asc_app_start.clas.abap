@@ -1,6 +1,7 @@
 "! The start page of the system cockpit: one tile per tool - display a table
 "! (z2ui5_cl_asc_app_select), maintain one (z2ui5_cl_asc_app_maint), move
-"! tables to another system (z2ui5_cl_asc_app_transfer), the application
+"! tables to another system (z2ui5_cl_asc_app_transfer), record all entries
+"! of tables on a transport request (z2ui5_cl_asc_app_mass_tr), the application
 "! log, transports of copies, background jobs, change documents, number
 "! ranges and lock entries. A tile is shown only where
 "! the tool runs on this system and the authorization hook lets the user
@@ -73,6 +74,13 @@ CLASS z2ui5_cl_asc_app_start IMPLEMENTATION.
     ls_tool-icon     = `sap-icon://journey-change`.
     INSERT ls_tool INTO TABLE result.
 
+    ls_tool-event    = `MASS_TR`.
+    ls_tool-action   = z2ui5_if_asc_auth=>cs_action-table_transport.
+    ls_tool-header   = `Mass Transport`.
+    ls_tool-subtitle = `All entries of tables on a request`.
+    ls_tool-icon     = `sap-icon://cargo-train`.
+    INSERT ls_tool INTO TABLE result.
+
     ls_tool-event    = `LOG`.
     ls_tool-action   = z2ui5_if_asc_auth=>cs_action-log_display.
     ls_tool-header   = `Application Log`.
@@ -142,6 +150,7 @@ CLASS z2ui5_cl_asc_app_start IMPLEMENTATION.
     DATA lo_numrange TYPE REF TO z2ui5_cl_asc_app_numrange.
     DATA lo_lock TYPE REF TO z2ui5_cl_asc_app_lock.
     DATA lo_transfer TYPE REF TO z2ui5_cl_asc_app_transfer.
+    DATA lo_mass_tr TYPE REF TO z2ui5_cl_asc_app_mass_tr.
 
     me->client = client.
 
@@ -173,6 +182,10 @@ CLASS z2ui5_cl_asc_app_start IMPLEMENTATION.
       WHEN `TRANSFER`.
         CREATE OBJECT lo_transfer.
         client->nav_app_call( lo_transfer ).
+
+      WHEN `MASS_TR`.
+        CREATE OBJECT lo_mass_tr.
+        client->nav_app_call( lo_mass_tr ).
 
       WHEN `LOG`.
         client->nav_app_call( z2ui5_cl_asc_app_log=>factory( ) ).

@@ -28,6 +28,9 @@ INTERFACE z2ui5_if_asc_auth
       "! the table transfer: write into a productive client (T000-CCCATEGORY
       "! = P) - asked once per import, without an object
       table_import_prod TYPE string VALUE `TABLE_IMPORT_PROD`,
+      "! the mass transport: record all entries of a table on a transport
+      "! request - object: the table, empty for the tool
+      table_transport  TYPE string VALUE `TABLE_TRANSPORT`,
       "! the application log (SLG1) - object: the log object, empty for the tool
       log_display      TYPE string VALUE `LOG_DISPLAY`,
       "! the list of requests of the transport of copies tool
