@@ -66,12 +66,10 @@ CLASS z2ui5_cl_asc_app_transfer DEFINITION
 
     "! the embedding: set by the app, the embedder displays its view again
     "! and clears it
-    " abap2ui5lint-disable-next-line unbound-public-attribute -- the embedding contract: read by an embedder
-    DATA mv_view_display TYPE abap_bool.
+    DATA mv_view_display TYPE abap_bool. " abap2ui5lint-disable-line unbound-public-attribute -- the embedding contract: read by an embedder
     "! the embedding: the node this app renders into - set by the embedder
     "! before every main( ); unbound, the app displays a view of its own
-    " abap2ui5lint-disable-next-line nonserializable-attribute -- set by the embedder each roundtrip
-    DATA mo_parent_view TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA mo_parent_view TYPE REF TO z2ui5_cl_ui5_view_builder. " abap2ui5lint-disable-line nonserializable-attribute -- set by the embedder each roundtrip
 
     "! the selected tab - cs_tab
     DATA mv_tab TYPE string.

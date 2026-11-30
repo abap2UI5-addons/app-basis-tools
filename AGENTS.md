@@ -24,7 +24,7 @@ and CI gates every change. It is installed with abapGit and depends on the
 | `src/00/` | The authorization hook `z2ui5_if_asc_auth` (an action per tool, `check_authorized( action, object )`) and its default `z2ui5_cl_asc_auth` (found by its interface like ui-toolkit's `z2ui5_cl_utk_layo_auth`; `check_available( )` for the start page); the selection helpers `z2ui5_cl_asc_sel` (a select-option as the util methods take it) |
 | `src/01/` | The apps (`z2ui5_cl_asc_app_*`): the start page (`_start`), the selection (`_select`, also the entry of the maintenance in its maintain mode, and `get_where( )`, the WHERE clause of a filter on the fields of a table only), the result list of the display (`_display`), the maintenance (`_maint`) and the view cluster (`_cluster`); the row popup `z2ui5_cl_asc_pop_edit` |
 | `src/02/` | Export and import: `z2ui5_cl_asc_file` (a table as an XLSX, CSV or JSON file and back) and `z2ui5_cl_asc_file_xlsx`, the wrapper of the XLSX class |
-| `src/03/` | The application log `z2ui5_cl_asc_app_log` (SLG1) - Standard ABAP and ABAP Cloud |
+| `src/03/` | The application log `z2ui5_cl_asc_app_log` (SLG1) - Standard ABAP and ABAP Cloud; its mode Condensed (each distinct message of all logs found, with category and count - `condense_log`, `condensed_list`, `filter_heads` are pure and unit-tested) selects by the `BALHDR` fields transaction, program, problem class and log mode on Standard ABAP only |
 | `src/04/` | Transport of copies `z2ui5_cl_asc_app_toc` and the description of a new one `z2ui5_cl_asc_toc_descr` - a port of abapToC (MIT, Marcin Kaszuba) via abap2UI5-addons/fork-abapToC; Standard ABAP only |
 | `src/05/` | Background jobs `z2ui5_cl_asc_app_job` (SM37) - Standard ABAP only |
 | `src/06/` | Change documents `z2ui5_cl_asc_app_chdoc` - Standard ABAP and ABAP Cloud |
@@ -109,6 +109,23 @@ dependency (no `url`). The published branch `702` has no such copy: `npm run aut
 (`npm run auto_downport`). Never commit to `702` by hand. 2026-11-29: the
 former 7.02 `standard` became `main` with its SQL rewritten once, the branch
 `cloud` is gone.
+
+**ABAP SQL: commas in every list, `INTO` last** - `SELECT a, b FROM (tab)
+WHERE ... ORDER BY a, b INTO TABLE @itab UP TO @n ROWS.` A statement with `@`
+is checked in strict mode by the system: a list without commas does not
+activate, and with a dynamic `FROM` or `WHERE` an `INTO` in the middle is
+the warning *Possible runtime error: INTO/APPENDING clause should be at the
+end of the SELECT*. abaplint reports neither (ui-toolkit's AGENTS.md has the
+case, 2026-11-30); the 702 downport writes the classic order from this form.
+The three statements with `BYPASSING BUFFER` (the maintenance's `get_data`
+and `get_db_rows`, the transfer's `read_rows`) keep `INTO` behind `FROM` and
+so the warning: where the addition goes once `INTO` stands last is not
+settled for the 702 downport.
+
+**A linter directive goes behind the declaration**, not between an ABAP Doc
+block and it: `DATA mo_parent_view ... . " abap2ui5lint-disable-line <rule> --
+<why>`. A comment line between `"!` and the declaration detaches the block
+(*ABAP Doc comment is in the wrong position*).
 
 The abap2UI5-linter rules `boolc-instead-of-xsdbool` and `lifecycle-is-initial`
 are off (`abap2ui5lint.jsonc`): the code still carries `boolc( )` and
