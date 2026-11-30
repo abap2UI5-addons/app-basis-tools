@@ -4,7 +4,7 @@ Single source of truth for agents working on **app-system-cockpit**.
 
 The system cockpit: admin tools of SAP GUI in the browser, each an app of its
 own - display, maintain, export and import the content of database tables,
-move tables to another system as a file, the application log (SLG1), transports of copies, background jobs (SM37),
+move tables to another system as a file, all entries of many tables on a transport request, the application log (SLG1), transports of copies, background jobs (SM37),
 change documents, number ranges (SNRO) and lock entries (SM12) - behind an
 authorization hook and a start page that shows only the tools that work on
 the system. The successor of table-maintenance, se16n and
@@ -30,6 +30,7 @@ and CI gates every change. It is installed with abapGit and depends on the
 | `src/06/` | Change documents `z2ui5_cl_asc_app_chdoc` - Standard ABAP and ABAP Cloud |
 | `src/07/` | Number ranges `z2ui5_cl_asc_app_numrange` (SNRO / SNUM) - Standard ABAP only |
 | `src/08/` | Lock entries `z2ui5_cl_asc_app_lock` (SM12), ported from lock-manager's `z2ui5_cl_lock_app_sm12` - Standard ABAP only |
+| `src/10/` | The mass transport: the app `z2ui5_cl_asc_app_mass_tr` (all entries of the tables of a selection on one transport request, the successor of the report `/KRO/UI501_001`) and its engine `z2ui5_cl_asc_mass_tr` (the selection, the checks of delivery class and SCC4, the generic key `*`, the recording) - Standard ABAP only |
 | `src/09/` | The table transfer: the app `z2ui5_cl_asc_app_transfer` (export tables into a package, import a package) and its engine `z2ui5_cl_asc_transfer` (the package layout, the comparison of fields and rows, the read and the write) - Standard ABAP and ABAP Cloud |
 
 **One package per tool, one app class per tool.** Every tool app starts
@@ -67,6 +68,18 @@ engine is pure where it can be (`serialize`, `deserialize`,
 `compare_fields`, `compare`) - that is what its unit tests cover; the
 database half has no test of its own, a test would write to a table of the
 system it runs on.
+
+The mass transport (`src/10`) has the same kind of fences: the engine
+`z2ui5_cl_asc_mass_tr` asks no authorization and never commits; the app asks
+`table_transport` per table at the test run and again before it records, and
+ends the LUW with one `COMMIT WORK` or a `ROLLBACK WORK`. The tables recorded
+are those of the last test run kept on the server (`mt_plan`), never the
+list the browser sends back, and nothing is recorded while the selection on
+the screen is not the one tested (`mv_selection_tested`) or one table of it
+cannot be. It records the generic key `*` (`<client>*` client-dependent), as
+the report it replaces - not the keys of the rows. The recording is not in
+ui-toolkit (its `bus_tr_add` writes the key of every row): when it moves
+there, the engine calls it instead.
 
 The maintenance with a selection (`mt_filter`, `mv_where`) reads, saves and
 deletes the rows of that selection only: `get_data( )` and the optimistic

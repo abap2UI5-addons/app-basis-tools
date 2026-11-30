@@ -77,6 +77,9 @@ CLASS ltcl_default IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals(
       act = z2ui5_cl_asc_auth=>get_tcode( z2ui5_if_asc_auth=>cs_action-lock_delete )
       exp = `SM12` ).
+    cl_abap_unit_assert=>assert_equals(
+      act = z2ui5_cl_asc_auth=>get_tcode( z2ui5_if_asc_auth=>cs_action-table_transport )
+      exp = `SE09` ).
 
   ENDMETHOD.
 
@@ -124,6 +127,8 @@ CLASS ltcl_default IMPLEMENTATION.
       z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-lock_delete ) ).
     cl_abap_unit_assert=>assert_false(
       z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-table_import_prod ) ).
+    cl_abap_unit_assert=>assert_false(
+      z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-table_transport ) ).
     cl_abap_unit_assert=>assert_false(
       z2ui5_cl_asc_auth=>cloud_supported( `ANYTHING` ) ).
 
@@ -244,6 +249,9 @@ CLASS ltcl_default IMPLEMENTATION.
     cl_abap_unit_assert=>assert_false(
       mi_cut->check_authorized( action = z2ui5_if_asc_auth=>cs_action-table_export
                                 object = `ZTAB;` ) ).
+    cl_abap_unit_assert=>assert_false(
+      mi_cut->check_authorized( action = z2ui5_if_asc_auth=>cs_action-table_transport
+                                object = `ZTAB AS A INNER JOIN USR02` ) ).
 
   ENDMETHOD.
 
