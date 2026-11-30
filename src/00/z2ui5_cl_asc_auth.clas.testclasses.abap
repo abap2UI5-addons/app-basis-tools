@@ -34,6 +34,10 @@ CLASS ltcl_default DEFINITION FINAL FOR TESTING
     METHODS cloud_hides_standard_tools FOR TESTING.
     METHODS injected_instance_decides FOR TESTING.
     METHODS unset_restores_default FOR TESTING.
+    METHODS customer_table_by_name FOR TESTING.
+    METHODS customer_table_by_origin FOR TESTING.
+    METHODS import_no_plain_name_denied FOR TESTING.
+    METHODS import_into_production_denied FOR TESTING.
 ENDCLASS.
 
 
@@ -83,6 +87,10 @@ CLASS ltcl_default IMPLEMENTATION.
     cl_abap_unit_assert=>assert_initial(
       z2ui5_cl_asc_auth=>get_tcode( z2ui5_if_asc_auth=>cs_action-table_maintain ) ).
     cl_abap_unit_assert=>assert_initial(
+      z2ui5_cl_asc_auth=>get_tcode( z2ui5_if_asc_auth=>cs_action-table_export ) ).
+    cl_abap_unit_assert=>assert_initial(
+      z2ui5_cl_asc_auth=>get_tcode( z2ui5_if_asc_auth=>cs_action-table_import ) ).
+    cl_abap_unit_assert=>assert_initial(
       z2ui5_cl_asc_auth=>get_tcode( `ANYTHING` ) ).
 
   ENDMETHOD.
@@ -93,6 +101,10 @@ CLASS ltcl_default IMPLEMENTATION.
       z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-table_display ) ).
     cl_abap_unit_assert=>assert_true(
       z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-table_maintain ) ).
+    cl_abap_unit_assert=>assert_true(
+      z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-table_export ) ).
+    cl_abap_unit_assert=>assert_true(
+      z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-table_import ) ).
     cl_abap_unit_assert=>assert_true(
       z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-log_display ) ).
     cl_abap_unit_assert=>assert_true(
@@ -110,6 +122,8 @@ CLASS ltcl_default IMPLEMENTATION.
       z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-lock_display ) ).
     cl_abap_unit_assert=>assert_false(
       z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-lock_delete ) ).
+    cl_abap_unit_assert=>assert_false(
+      z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-table_import_prod ) ).
     cl_abap_unit_assert=>assert_false(
       z2ui5_cl_asc_auth=>cloud_supported( `ANYTHING` ) ).
 
@@ -191,6 +205,52 @@ CLASS ltcl_default IMPLEMENTATION.
     cl_abap_unit_assert=>assert_bound( li_auth ).
     lv_other = boolc( li_auth <> lo_allow ).
     cl_abap_unit_assert=>assert_true( lv_other ).
+
+  ENDMETHOD.
+
+  METHOD customer_table_by_name.
+
+    cl_abap_unit_assert=>assert_true( z2ui5_cl_asc_auth=>check_customer_table( `ZTAB` ) ).
+    cl_abap_unit_assert=>assert_true( z2ui5_cl_asc_auth=>check_customer_table( ` ytab ` ) ).
+    " Z or Y decides whatever the origin says
+    cl_abap_unit_assert=>assert_true( z2ui5_cl_asc_auth=>check_customer_table( tabname   = `ZTAB`
+                                                                               srcsystem = `SAP` ) ).
+
+    cl_abap_unit_assert=>assert_false( z2ui5_cl_asc_auth=>check_customer_table( `MARA` ) ).
+    cl_abap_unit_assert=>assert_false( z2ui5_cl_asc_auth=>check_customer_table( tabname   = `T001`
+                                                                                srcsystem = `DEV` ) ).
+    cl_abap_unit_assert=>assert_false( z2ui5_cl_asc_auth=>check_customer_table( `` ) ).
+
+  ENDMETHOD.
+
+  METHOD customer_table_by_origin.
+
+    " a namespace: the customer's and a partner's, not SAP's - and not one
+    " whose origin is not known
+    cl_abap_unit_assert=>assert_true( z2ui5_cl_asc_auth=>check_customer_table( tabname   = `/ABC/TAB`
+                                                                               srcsystem = `DEV` ) ).
+    cl_abap_unit_assert=>assert_false( z2ui5_cl_asc_auth=>check_customer_table( tabname   = `/SCWM/LAGP`
+                                                                                srcsystem = `SAP` ) ).
+    cl_abap_unit_assert=>assert_false( z2ui5_cl_asc_auth=>check_customer_table( tabname   = `/ABC/TAB`
+                                                                                srcsystem = `` ) ).
+
+  ENDMETHOD.
+
+  METHOD import_no_plain_name_denied.
+
+    cl_abap_unit_assert=>assert_false(
+      mi_cut->check_authorized( action = z2ui5_if_asc_auth=>cs_action-table_import
+                                object = `ZTAB AS A INNER JOIN USR02` ) ).
+    cl_abap_unit_assert=>assert_false(
+      mi_cut->check_authorized( action = z2ui5_if_asc_auth=>cs_action-table_export
+                                object = `ZTAB;` ) ).
+
+  ENDMETHOD.
+
+  METHOD import_into_production_denied.
+
+    cl_abap_unit_assert=>assert_false(
+      mi_cut->check_authorized( action = z2ui5_if_asc_auth=>cs_action-table_import_prod ) ).
 
   ENDMETHOD.
 

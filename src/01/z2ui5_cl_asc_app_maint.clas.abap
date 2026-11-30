@@ -2632,18 +2632,23 @@ DATA keys_org TYPE temp15.
       RETURN.
     ENDIF.
 
-    " the columns of the layout, never the technical ROW_ID and SELKZ
+    " the columns of the layout first, in its order, never the technical
+    " ROW_ID and SELKZ - then every other field of the table but the client:
+    " the file is what Import reads back, and an import writes every field
+    " of a row. A column the layout hides, left out of the file, came back
+    " initial and overwrote the value in the table
 
     fields = z2ui5_cl_asc_file=>get_fields_by_layout( mo_layout ).
     DELETE fields WHERE table_line = mc_row_id OR table_line = `SELKZ`.
-    IF fields IS INITIAL.
 
-      LOOP AT mt_dfies INTO dfies.
+    LOOP AT mt_dfies INTO dfies WHERE datatype <> 'CLNT' AND fieldname <> 'MANDT'.
 
-        temp55 = dfies-fieldname.
+      temp55 = dfies-fieldname.
+      READ TABLE fields WITH KEY table_line = temp55 TRANSPORTING NO FIELDS.
+      IF sy-subrc <> 0.
         INSERT temp55 INTO TABLE fields.
-      ENDLOOP.
-    ENDIF.
+      ENDIF.
+    ENDLOOP.
 
     TRY.
         z2ui5_cl_asc_file=>download( client = client

@@ -19,6 +19,15 @@ INTERFACE z2ui5_if_asc_auth
       table_display    TYPE string VALUE `TABLE_DISPLAY`,
       "! maintain the rows of a table - object: the table, empty for the tool
       table_maintain   TYPE string VALUE `TABLE_MAINTAIN`,
+      "! the table transfer: write the rows of a table into a transfer
+      "! package - object: the table, empty for the tool
+      table_export     TYPE string VALUE `TABLE_EXPORT`,
+      "! the table transfer: write the rows of a transfer package into a
+      "! table - object: the table
+      table_import     TYPE string VALUE `TABLE_IMPORT`,
+      "! the table transfer: write into a productive client (T000-CCCATEGORY
+      "! = P) - asked once per import, without an object
+      table_import_prod TYPE string VALUE `TABLE_IMPORT_PROD`,
       "! the application log (SLG1) - object: the log object, empty for the tool
       log_display      TYPE string VALUE `LOG_DISPLAY`,
       "! the list of requests of the transport of copies tool
