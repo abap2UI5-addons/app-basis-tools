@@ -103,7 +103,7 @@ Good for:
 | Display Table | `?app_start=z2ui5_cl_asc_app_select` | the selection, then the rows (at most 100 shown, 10,000 exported) with a layout of your own | Standard, Cloud |
 | Maintain Table | `?app_start=z2ui5_cl_asc_app_maint` | the selection, then the maintenance of its rows | Standard, Cloud |
 | Table Transfer | `?app_start=z2ui5_cl_asc_app_transfer` | export any number of tables into a package, import a package into the logon client - see [Table transfer](#table-transfer) | Standard, Cloud |
-| Application Log | `?app_start=z2ui5_cl_asc_app_log` | the logs of an object, subobject, external number, user and time span; a log chosen shows its messages (SLG1) | Standard, Cloud |
+| Application Log | `?app_start=z2ui5_cl_asc_app_log` | the logs of an object, subobject, external number, user and time span; a log chosen shows its messages (SLG1); the mode Condensed lists each distinct message of all logs found once, with its category and count | Standard, Cloud |
 | Transport of Copies | `?app_start=z2ui5_cl_asc_app_toc` | create, release and import a transport of copies of a request, one or many at once | Standard |
 | Background Jobs | `?app_start=z2ui5_cl_asc_app_job` | the jobs of a name, user, status and time span, and the job log of one (SM37) | Standard |
 | Change Documents | `?app_start=z2ui5_cl_asc_app_chdoc` | the changes of an object of a change document object class: user, time, transaction, table, field, old and new value | Standard, Cloud |
@@ -443,6 +443,21 @@ selection variants too.
   `subobject`, `id` preset the selection and search at once. A chosen log
   shows its own messages (read by its handle); the list shows the number of
   messages of each log on Standard ABAP.
+  The mode **Condensed** works over the same selection: it reads the
+  messages of *every* log found (no cut at 500), and lists each distinct
+  message - message class, number, type, variables and text - once, with
+  its category (Error for E/A/X, Warning, Info, Success) and how often it
+  occurs; filter the list by category or text and sort it by count,
+  category, text or message class. Before it reads, it narrows the logs
+  down by transaction and program (`*` makes a pattern), problem class
+  (very important / important / less important / all) and log mode (any /
+  dialog / batch / batch input) of the log header, and by the message types
+  checked - a log whose header counts no message of a type checked is not
+  read. The logs are read in packages (500 by default), the log memory is
+  freed after each. Transaction, program, problem class, log mode and the
+  counts come from `BALHDR` - Standard ABAP only; on ABAP Cloud those
+  fields are disabled and the message types are applied while condensing.
+  The replacement of the SAP GUI report `/KRO/UI501_SLG1`.
 - **Transport of copies** (`src/04`, `z2ui5_cl_asc_app_toc`) - the abap2UI5
   app of [abapToC](https://github.com/Kaszub09/abapToC) by Marcin Kaszuba
   (MIT licence), ported from its fork

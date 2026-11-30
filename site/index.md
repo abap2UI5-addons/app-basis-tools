@@ -20,7 +20,7 @@ hero:
 
 features:
   - title: "A start page with a tile per tool - only the tools that run on the system and that the user may use"
-  - title: "Application log (SLG1) with the messages of a log, on ABAP Cloud too"
+  - title: "Application log (SLG1) with the messages of a log, or the messages of all logs condensed with their count, on ABAP Cloud too"
   - title: "Transports of copies: create, release and import with one click (a port of abapToC)"
   - title: "Background jobs (SM37) with their job logs, change documents, number ranges (SNRO) and lock entries (SM12)"
   - title: "An authorization hook, z2ui5_if_asc_auth, with defaults by transaction"
