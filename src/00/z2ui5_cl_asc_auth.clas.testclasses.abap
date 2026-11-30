@@ -80,6 +80,12 @@ CLASS ltcl_default IMPLEMENTATION.
     cl_abap_unit_assert=>assert_equals(
       act = z2ui5_cl_asc_auth=>get_tcode( z2ui5_if_asc_auth=>cs_action-table_transport )
       exp = `SE09` ).
+    cl_abap_unit_assert=>assert_equals(
+      act = z2ui5_cl_asc_auth=>get_tcode( z2ui5_if_asc_auth=>cs_action-bds_display )
+      exp = `OAOR` ).
+    cl_abap_unit_assert=>assert_equals(
+      act = z2ui5_cl_asc_auth=>get_tcode( z2ui5_if_asc_auth=>cs_action-bds_delete )
+      exp = `OAOR` ).
 
   ENDMETHOD.
 
@@ -129,6 +135,10 @@ CLASS ltcl_default IMPLEMENTATION.
       z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-table_import_prod ) ).
     cl_abap_unit_assert=>assert_false(
       z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-table_transport ) ).
+    cl_abap_unit_assert=>assert_false(
+      z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-bds_display ) ).
+    cl_abap_unit_assert=>assert_false(
+      z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-bds_delete ) ).
     cl_abap_unit_assert=>assert_false(
       z2ui5_cl_asc_auth=>cloud_supported( `ANYTHING` ) ).
 

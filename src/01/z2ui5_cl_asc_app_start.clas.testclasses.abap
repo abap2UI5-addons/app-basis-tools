@@ -18,7 +18,7 @@ CLASS ltcl_start IMPLEMENTATION.
 
     lt_tool = z2ui5_cl_asc_app_start=>get_tools( ).
     cl_abap_unit_assert=>assert_equals( act = lines( lt_tool )
-                                        exp = 10 ).
+                                        exp = 11 ).
 
     " every event once - the tile names its tool by it
     LOOP AT lt_tool INTO ls_tool.
