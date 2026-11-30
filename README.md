@@ -14,7 +14,8 @@ installation needed.** The system cockpit is a start page with one tile per
 tool: display and maintain database tables, move tables to another system
 as a file, record all entries of many tables on a transport request, the
 application log (SLG1), transports of copies, background jobs (SM37), change documents, number
-ranges (SNRO) and lock entries (SM12). Each tool is an app of its own, can be
+ranges (SNRO), lock entries (SM12) and the documents of the Business
+Document Service (OAOR). Each tool is an app of its own, can be
 started alone and embedded into an app of yours, and asks an authorization
 hook before it shows or changes anything; the start page shows only the tools
 that work on the system and that the user may use.
@@ -115,6 +116,7 @@ Good for:
 | Change Documents | `?app_start=z2ui5_cl_asc_app_chdoc` | the changes of an object of a change document object class: user, time, transaction, table, field, old and new value | Standard, Cloud |
 | Number Ranges | `?app_start=z2ui5_cl_asc_app_numrange` | the intervals of number range objects with their limits, the current number and how much is used (SNRO / SNUM) | Standard |
 | Lock Entries | `?app_start=z2ui5_cl_asc_app_lock` | the lock entries of a lock object, user, client and argument; delete the selected ones (SM12) | Standard |
+| Business Documents | `?app_start=z2ui5_cl_asc_app_bds` | the documents of an object of a BDS class: show an image, download any file, delete the selected ones (OAOR) | Standard |
 
 A tool that does not run on ABAP Cloud has no tile there, and says so when it
 is started by URL. Each package of `src` is one tool - see [Tools](#tools).
@@ -543,6 +545,19 @@ selection variants too.
   of the last search, and **Delete Selected** after a confirmation. The
   entries deleted come from the server-side copy of the last read - only the
   positions of the selected rows come from the browser. Standard ABAP only.
+- **Business documents** (`src/11`, `z2ui5_cl_asc_app_bds`) - transaction
+  OAOR: class name (with the classes of `BDS_LOCL` as suggestions), class
+  type (`OT`, `BO`, `CL`) and object key; without a key the objects of the
+  class that have documents are listed (`bds_list_keys`, at most 500) to
+  choose from. The documents of the object (`bds_list`) with file name,
+  description, MIME type, size and creation; **Open** shows an image below
+  the list and downloads any other file (`bds_read`), **Delete** removes the
+  selected ones after a confirmation (`bds_delete`). Every access goes
+  through the `bds_*` methods of ui-toolkit's `z2ui5_cl_utk_util_context`
+  (vendored from abap-util), which take a document id only as a document of
+  the object named. `factory( i_classname, i_classtype, i_object_key )` or
+  the start parameters `classname`, `classtype`, `object_key` preset it and
+  search at once. Standard ABAP only.
 
 ## Authorization
 
@@ -569,6 +584,7 @@ The default `z2ui5_cl_asc_auth`:
 | `NUMRANGE_DISPLAY` | may start `SNRO` | refused |
 | `LOCK_DISPLAY` | may start `SM12` | refused |
 | `LOCK_DELETE` | `SM12` and `S_ADMI_FCD` = `ENQA`, the check of SM12 | refused |
+| `BDS_DISPLAY`, `BDS_DELETE` | may start `OAOR` - the BDS checks `S_BDS_DS` on its own | refused |
 
 On ABAP Cloud there are no transaction codes: who may launch an app is
 decided by the business catalog that offers it. The start page shows a tile
@@ -584,7 +600,8 @@ check themselves. A class of yours adds what your system needs.
 * A start page with a tile per tool, only the tools that run on the system
   and that the authorization hook allows (`z2ui5_cl_asc_app_start`)
 * Application log, transports of copies, background jobs, change documents,
-  number ranges and lock entries in the browser - see [Tools](#tools)
+  number ranges, lock entries and business documents (OAOR) in the browser -
+  see [Tools](#tools)
 * An authorization hook with defaults by transaction (`z2ui5_if_asc_auth`,
   `z2ui5_cl_asc_auth`)
 * Display the rows of any database table, with select-options, selection

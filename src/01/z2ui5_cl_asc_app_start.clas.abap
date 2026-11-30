@@ -3,7 +3,8 @@
 "! tables to another system (z2ui5_cl_asc_app_transfer), record all entries
 "! of tables on a transport request (z2ui5_cl_asc_app_mass_tr), the application
 "! log, transports of copies, background jobs, change documents, number
-"! ranges and lock entries. A tile is shown only where
+"! ranges, lock entries and the documents of the Business Document Service
+"! (z2ui5_cl_asc_app_bds). A tile is shown only where
 "! the tool runs on this system and the authorization hook lets the user
 "! use it (z2ui5_cl_asc_auth=&gt;check_available( )).
 CLASS z2ui5_cl_asc_app_start DEFINITION
@@ -123,6 +124,13 @@ CLASS z2ui5_cl_asc_app_start IMPLEMENTATION.
     ls_tool-icon     = `sap-icon://locked`.
     INSERT ls_tool INTO TABLE result.
 
+    ls_tool-event    = `BDS`.
+    ls_tool-action   = z2ui5_if_asc_auth=>cs_action-bds_display.
+    ls_tool-header   = `Business Documents`.
+    ls_tool-subtitle = `Documents of an object (OAOR)`.
+    ls_tool-icon     = `sap-icon://documents`.
+    INSERT ls_tool INTO TABLE result.
+
   ENDMETHOD.
 
   METHOD get_tool.
@@ -149,6 +157,7 @@ CLASS z2ui5_cl_asc_app_start IMPLEMENTATION.
     DATA lo_job TYPE REF TO z2ui5_cl_asc_app_job.
     DATA lo_numrange TYPE REF TO z2ui5_cl_asc_app_numrange.
     DATA lo_lock TYPE REF TO z2ui5_cl_asc_app_lock.
+    DATA lo_bds TYPE REF TO z2ui5_cl_asc_app_bds.
     DATA lo_transfer TYPE REF TO z2ui5_cl_asc_app_transfer.
     DATA lo_mass_tr TYPE REF TO z2ui5_cl_asc_app_mass_tr.
 
@@ -208,6 +217,9 @@ CLASS z2ui5_cl_asc_app_start IMPLEMENTATION.
       WHEN `LOCK`.
         CREATE OBJECT lo_lock.
         client->nav_app_call( lo_lock ).
+      WHEN `BDS`.
+        CREATE OBJECT lo_bds.
+        client->nav_app_call( lo_bds ).
 
     ENDCASE.
 

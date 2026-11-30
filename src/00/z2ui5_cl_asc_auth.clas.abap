@@ -10,7 +10,8 @@
 "! application log, SE01 the transport of copies, SM37 the jobs, SCDO the
 "! change documents (the report RSSCD100 has no transaction of its own; SCDO
 "! is the transaction of the change document objects on every release),
-"! SNRO the number ranges, SM12 the locks. Deleting a lock entry needs
+"! SNRO the number ranges, SM12 the locks, OAOR the documents of the
+"! Business Document Service (displayed and deleted). Deleting a lock entry needs
 "! S_ADMI_FCD = ENQA on top, the check SM12 makes. The table tools keep what
 "! they did before the hook: a table is displayed and maintained where the
 "! user may display it (S_TABU_DIS / S_TABU_NAM, the check of SE16); the
@@ -190,6 +191,9 @@ CLASS z2ui5_cl_asc_auth IMPLEMENTATION.
         result = `SM12`.
       WHEN z2ui5_if_asc_auth=>cs_action-table_transport.
         result = `SE09`.
+      WHEN z2ui5_if_asc_auth=>cs_action-bds_display
+          OR z2ui5_if_asc_auth=>cs_action-bds_delete.
+        result = `OAOR`.
       WHEN OTHERS.
         CLEAR result.
     ENDCASE.

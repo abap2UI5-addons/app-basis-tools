@@ -49,6 +49,11 @@ INTERFACE z2ui5_if_asc_auth
       lock_display     TYPE string VALUE `LOCK_DISPLAY`,
       "! delete lock entries (SM12) - object: the lock object (table) of the entry
       lock_delete      TYPE string VALUE `LOCK_DELETE`,
+      "! the documents of the Business Document Service (OAOR) - object: the
+      "! BDS class, empty for the tool
+      bds_display      TYPE string VALUE `BDS_DISPLAY`,
+      "! delete a BDS document - object: the BDS class of the document
+      bds_delete       TYPE string VALUE `BDS_DELETE`,
     END OF cs_action.
 
   "! abap_true when the current user may perform the action (cs_action) on
