@@ -1200,10 +1200,11 @@ CLASS z2ui5_cl_asc_transfer IMPLEMENTATION.
     lv_tabname = lv_name.
     TRY.
         SELECT SINGLE tabclass, contflag, clidep
-          FROM (lv_dd02l) INTO CORRESPONDING FIELDS OF @ls_dd02l
+          FROM (lv_dd02l)
           WHERE tabname  = @lv_tabname
             AND as4local = 'A'
-            AND as4vers  = '0000'.
+            AND as4vers  = '0000'
+          INTO CORRESPONDING FIELDS OF @ls_dd02l.
         IF sy-subrc = 0.
           lv_dictionary   = abap_true.
           result-tabclass = ls_dd02l-tabclass.
@@ -1281,8 +1282,9 @@ CLASS z2ui5_cl_asc_transfer IMPLEMENTATION.
     lv_where = |MANDT = '{ sy-mandt }'|.
     TRY.
         SELECT SINGLE cccategory, cccoractiv
-          FROM (lv_t000) INTO CORRESPONDING FIELDS OF @ls_t000
-          WHERE (lv_where).
+          FROM (lv_t000)
+          WHERE (lv_where)
+          INTO CORRESPONDING FIELDS OF @ls_t000.
         IF sy-subrc = 0.
           result-role          = ls_t000-cccategory.
           result-change_option = ls_t000-cccoractiv.
@@ -1309,8 +1311,9 @@ CLASS z2ui5_cl_asc_transfer IMPLEMENTATION.
 
     TRY.
         SELECT COUNT(*)
-          FROM (lv_tabname) INTO @result
-          WHERE (lv_where).
+          FROM (lv_tabname)
+          WHERE (lv_where)
+          INTO @result.
       CATCH cx_root INTO lx_error.
         raise( |{ lv_tabname } cannot be read: { lx_error->get_text( ) }| ).
     ENDTRY.
@@ -1340,7 +1343,9 @@ CLASS z2ui5_cl_asc_transfer IMPLEMENTATION.
     ASSIGN result->* TO <rows>.
 
     " past the table buffer: what is exported, compared and backed up is
-    " what the database holds
+    " what the database holds. INTO stays behind FROM in this statement, as
+    " in the maintenance (z2ui5_cl_asc_app_maint->get_data): where BYPASSING
+    " BUFFER goes once INTO stands last is not settled for the 702 downport
     TRY.
         SELECT *
           FROM (lv_tabname) BYPASSING BUFFER

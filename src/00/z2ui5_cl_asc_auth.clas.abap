@@ -361,10 +361,11 @@ CLASS z2ui5_cl_asc_auth IMPLEMENTATION.
     TRY.
         lv_tab = `TADIR`.
         SELECT SINGLE srcsystem
-          FROM (lv_tab) INTO @lv_srcsystem
+          FROM (lv_tab)
           WHERE pgmid    = 'R3TR'
             AND object   = 'TABL'
-            AND obj_name = @lv_table.
+            AND obj_name = @lv_table
+          INTO @lv_srcsystem.
         IF sy-subrc <> 0.
           CLEAR lv_srcsystem.
         ENDIF.
@@ -379,8 +380,9 @@ CLASS z2ui5_cl_asc_auth IMPLEMENTATION.
     TRY.
         lv_tab = `TDDAT`.
         SELECT SINGLE cclass
-          FROM (lv_tab) INTO @lv_group
-          WHERE tabname = @lv_tabname.
+          FROM (lv_tab)
+          WHERE tabname = @lv_tabname
+          INTO @lv_group.
         IF sy-subrc <> 0.
           CLEAR lv_group.
         ENDIF.
@@ -412,10 +414,11 @@ CLASS z2ui5_cl_asc_auth IMPLEMENTATION.
     TRY.
         lv_tab = `DD02L`.
         SELECT SINGLE clidep
-          FROM (lv_tab) INTO CORRESPONDING FIELDS OF @ls_dd02l
+          FROM (lv_tab)
           WHERE tabname  = @lv_tabname
             AND as4local = 'A'
-            AND as4vers  = '0000'.
+            AND as4vers  = '0000'
+          INTO CORRESPONDING FIELDS OF @ls_dd02l.
         IF sy-subrc = 0 AND ls_dd02l-clidep = abap_true.
           lv_cross_client = abap_false.
         ENDIF.
