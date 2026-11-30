@@ -307,11 +307,16 @@ so a row that no longer matches the selection is no longer shown.
 ### Export and import
 
 **Export** at the bottom of the display and of the maintenance writes the
-rows as XLSX, CSV or JSON, in the columns and the order of the layout:
+rows as XLSX, CSV or JSON:
 
-- the display exports the rows of the selection, up to 10,000;
+- the display exports the rows of the selection, up to 10,000, in the
+  columns and the order of the layout;
 - the maintenance exports the rows as shown - the search applied, changes
-  not saved yet included.
+  not saved yet included - with the columns of the layout first, in its
+  order, and then every other field of the table but the client. The file
+  is what **Import** reads back, and an import writes every field of a row:
+  a column the layout hides came back empty and overwrote the value in the
+  table, as long as the file left it out.
 
 **Import** in the maintenance reads such a file (the format by its extension)
 into the table: a row whose key is in the table updates it, any other row
