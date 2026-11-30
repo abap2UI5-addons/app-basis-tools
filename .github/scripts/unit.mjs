@@ -54,8 +54,11 @@ const CONFIG = {
   // copied into <abap2UI5>/src/<into>/: entries relative to <from>/src
   packages: [
     { into: "zz_ui_kit", from: path.join(WORK, "ui-kit"), entries: ["."] },
-    { into: "zz_app_table_cockpit", from: ROOT, entries: ["."] },
+    { into: "zz_app_system_cockpit", from: ROOT, entries: ["."] },
   ],
+  // folders earlier versions of this script copied into <abap2UI5>/src/ -
+  // removed, so a checkout made by one of them holds no second copy
+  stale: ["zz_app_table_cockpit"],
 };
 
 // the sibling addons at the commit .github/deps.json pins - the same pins
@@ -125,6 +128,9 @@ if (!fs.existsSync(stamp) || fs.readFileSync(stamp, "utf8") !== lockHash) {
 // 3. the packages under test, on a clean tree
 for (const p of [path.join(A2U, "node", "downport"), path.join(A2U, "node", "output")]) {
   fs.rmSync(p, { recursive: true, force: true });
+}
+for (const name of CONFIG.stale) {
+  fs.rmSync(path.join(A2U, "src", name), { recursive: true, force: true });
 }
 for (const pkg of CONFIG.packages) {
   const target = path.join(A2U, "src", pkg.into);
