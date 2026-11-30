@@ -35,6 +35,7 @@
   },
   "rules": {
     "downport": true,
+    "mix_returning": true,
     "begin_end_names": true,
     "check_ddic": true,
     "check_include": true,
