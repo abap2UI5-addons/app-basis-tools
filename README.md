@@ -344,9 +344,9 @@ selection variants too.
   messages show below the list in ui-toolkit's message list
   (`z2ui5_cl_utk_pop_log`, embedded) with a filter by type. Read-only.
   `factory( i_object, i_subobject, i_id )` or the start parameters `object`,
-  `subobject`, `id` preset the selection and search at once. The messages
-  are those of every log with the same object, subobject and external
-  number - ui-toolkit reads no single log by its handle yet.
+  `subobject`, `id` preset the selection and search at once. A chosen log
+  shows its own messages (read by its handle); the list shows the number of
+  messages of each log on Standard ABAP.
 - **Transport of copies** (`src/04`, `z2ui5_cl_asc_app_toc`) - the abap2UI5
   app of [abapToC](https://github.com/Kaszub09/abapToC) by Marcin Kaszuba
   (MIT licence), ported from its fork
