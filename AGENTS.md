@@ -97,6 +97,23 @@ dependency (no `url`). The published branch `702` has no such copy: `npm run aut
 former 7.02 `standard` became `main` with its SQL rewritten once, the branch
 `cloud` is gone.
 
+**ABAP SQL: commas in every list, `INTO` last** - `SELECT a, b FROM (tab)
+WHERE ... ORDER BY a, b INTO TABLE @itab UP TO @n ROWS.` A statement with `@`
+is checked in strict mode by the system: a list without commas does not
+activate, and with a dynamic `FROM` or `WHERE` an `INTO` in the middle is
+the warning *Possible runtime error: INTO/APPENDING clause should be at the
+end of the SELECT*. abaplint reports neither (ui-toolkit's AGENTS.md has the
+case, 2026-11-30); the 702 downport writes the classic order from this form.
+The three statements with `BYPASSING BUFFER` (the maintenance's `get_data`
+and `get_db_rows`, the transfer's `read_rows`) keep `INTO` behind `FROM` and
+so the warning: where the addition goes once `INTO` stands last is not
+settled for the 702 downport.
+
+**A linter directive goes behind the declaration**, not between an ABAP Doc
+block and it: `DATA mo_parent_view ... . " abap2ui5lint-disable-line <rule> --
+<why>`. A comment line between `"!` and the declaration detaches the block
+(*ABAP Doc comment is in the wrong position*).
+
 The abap2UI5-linter rules `boolc-instead-of-xsdbool` and `lifecycle-is-initial`
 are off (`abap2ui5lint.jsonc`): the code still carries `boolc( )` and
 `IF client->check_on_init( ) IS NOT INITIAL` from its 7.02 days.

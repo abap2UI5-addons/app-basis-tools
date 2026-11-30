@@ -944,11 +944,11 @@ DATA key_set     TYPE temp11.
         " customizing only (delivery class C or G) - application data is
         " not what the client's change option is about
         SELECT SINGLE contflag
-          FROM (lv_dd02l) INTO @lv_contflag
+          FROM (lv_dd02l)
           WHERE tabname  = @mv_table
             AND as4local = 'A'
             AND as4vers  = '0000'
-          .
+          INTO @lv_contflag.
         IF sy-subrc <> 0 OR ( lv_contflag <> 'C' AND lv_contflag <> 'G' ).
           RETURN.
         ENDIF.
@@ -959,9 +959,9 @@ DATA key_set     TYPE temp11.
 
         lv_where = |MANDT = '{ sy-mandt }'|.
         SELECT SINGLE cccoractiv
-          FROM (lv_t000) INTO @lv_option
+          FROM (lv_t000)
           WHERE (lv_where)
-          .
+          INTO @lv_option.
         IF sy-subrc = 0.
           result = lv_option.
         ENDIF.
