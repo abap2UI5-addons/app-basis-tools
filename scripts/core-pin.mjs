@@ -20,8 +20,8 @@
  * (.github/scripts/unit.mjs, its `ref:` next to the core URL), so they move
  * with the configs; its canary run (DEPS_TIP=1) takes `main` by itself.
  *
- * abaplint.jsonc (standard is 7.02 code) carries the downported tag of the same release (`1.146.0`
- * there is `1.146.0-702`, `main` there is `702`), so one repository stays on
+ * .github/abaplint/abap_702.jsonc (the downported copy, 7.02 code) carries the downported tag of
+ * the same release (`1.146.0` there is `1.146.0-702`, `main` there is `702`), so one repository stays on
  * one framework version. `set main` is what a weekly canary run does in its
  * own checkout - it is never committed. bump-core moves the pin to `latest`
  * after the gates passed on it.

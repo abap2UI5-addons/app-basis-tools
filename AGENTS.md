@@ -102,7 +102,7 @@ The branch `702` (NetWeaver 7.02 - 7.40) is generated: `npm run check:702`
 (`.github/scripts/check-702.sh`) downports a scratch copy of `src/` in
 `build/702` and checks it with `.github/abaplint/abap_702.jsonc`. ui-toolkit's
 `main` is v750 code as well, so the script also clones the ui-toolkit commit
-`.github/deps.json` pins into `build/702/ui-toolkit`, downports it with
+`.github/deps.json` pins into `build/702/ui-toolkit-702`, downports it with
 ui-toolkit's own `abap_702.jsonc` and the config reads it as a local
 dependency (no `url`). The published branch `702` has no such copy: `npm run auto_downport`
   rewrites its `abaplint.jsonc` with `.github/scripts/config-702.mjs` to read
@@ -205,7 +205,7 @@ npm ci
 npm run check
 ```
 
-`npm run check` runs exactly what CI runs. See [CONTRIBUTING.md](CONTRIBUTING.md)
+`npm run check` runs what CI runs but the unit tests - `npm run unit`. See [CONTRIBUTING.md](CONTRIBUTING.md)
 for what each gate proves and how the abap2UI5-linter baseline works.
 
 ## Views

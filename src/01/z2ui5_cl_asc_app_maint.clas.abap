@@ -28,7 +28,7 @@ CLASS z2ui5_cl_asc_app_maint DEFINITION
         "! Also the URL parameter (or launchpad startup parameter) readonly=X
         read_only       TYPE abap_bool,
         "! the fourth key (handle04) of the column layouts saved with
-        "! layout-management, next to the class name, the table and
+        "! ui-toolkit, next to the class name, the table and
         "! SIMPLE_VIEW - e.g. an organisational unit, so that each one keeps
         "! layouts of its own. Empty (the default): one set per table
         layout_handle04 TYPE string,

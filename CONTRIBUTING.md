@@ -1,6 +1,8 @@
 # Contributing
 
-Display, maintain, export and import the content of database tables in the browser.
+The system cockpit: admin tools of SAP GUI in the browser - tables, the table
+transfer, the mass transport, the application log, transports of copies,
+jobs, change documents, number ranges, locks and business documents.
 
 ## Before you open a pull request
 
@@ -11,10 +13,10 @@ npm ci
 npm run check
 ```
 
-`npm run check` is the same set of steps the workflows run on a pull request,
-so a green run locally is a green run there. `npm test` is an alias for it —
-this repository has no separate unit-test suite; its ABAP is checked, not
-executed.
+`npm run check` runs the static gates the workflows run on a pull request;
+`npm test` is an alias for it. CI also runs the ABAP Unit tests on the
+transpiled runtime — run them with `npm run unit` (it clones abap2UI5 and
+ui-toolkit into `.unit/` on the first run).
 
 ## What the gates are
 
@@ -25,6 +27,7 @@ executed.
 | `npm run check:702` | a copy of `src/` downported in `build/702` - the branch `702` - compiles on NetWeaver 7.02 |
 | `npm run check:abap2ui5` | [abap2UI5-linter](https://github.com/abap2UI5/linter): the app class and the view it builds, judged together — controls, members, bindings, the UI5 version floor, and a headless render of every view |
 | `npm run rename` | the namespace rename still applies cleanly |
+| `npm run unit` | the ABAP Unit tests of the `src/` classes pass on the transpiled runtime (not part of `npm run check`) |
 
 The abap2UI5-linter keeps a baseline in `abap2ui5lint-baseline.json`. Findings
 recorded there are counted and never listed; a **new** finding fails the gate,
