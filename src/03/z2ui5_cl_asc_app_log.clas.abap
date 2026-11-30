@@ -301,11 +301,8 @@ CLASS z2ui5_cl_asc_app_log IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    " bal_read reads the messages of every log with this object, subobject
-    " and external number - the util has no read by log handle
-    mo_log = z2ui5_cl_utk_pop_log=>factory( i_object    = ls_log-object
-                                            i_subobject = ls_log-subobject
-                                            i_id        = ls_log-external_id ).
+    " exactly the chosen log, by its handle (bal_read_by_handle)
+    mo_log = z2ui5_cl_utk_pop_log=>factory_by_handle( ls_log-log_handle ).
     mv_log_title = |Messages - { ls_log-object } { ls_log-subobject } { ls_log-external_id }|.
 
   ENDMETHOD.
@@ -373,8 +370,8 @@ CLASS z2ui5_cl_asc_app_log IMPLEMENTATION.
       mo_filter->set_output( client = client
                              view   = content ).
 
-      " bal_search leaves the number of messages empty (BALHDR has it, the
-      " util does not map it) - the column is shown once it is filled
+      " bal_search fills the number of messages on Standard ABAP; ABAP Cloud
+      " reads the headers only - there the column stays hidden
       LOOP AT mt_log INTO ls_log WHERE msg_count > 0.
         lv_counted = abap_true.
         EXIT.
