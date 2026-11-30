@@ -34,6 +34,7 @@
   },
   "rules": {
     "downport": true,
+    "mix_returning": true,
     // a 7.02 system cuts a line of more than 255 characters on import
     "line_length": {
       "length": 255

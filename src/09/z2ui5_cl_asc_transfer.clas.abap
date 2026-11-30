@@ -388,12 +388,12 @@ CLASS z2ui5_cl_asc_transfer DEFINITION
     "! a part of it
     CLASS-METHODS set_value
       IMPORTING
-        val           TYPE string
-        kind          TYPE clike
+        val    TYPE string
+        kind   TYPE clike
+      EXPORTING
+        result TYPE abap_bool
       CHANGING
-        target        TYPE any
-      RETURNING
-        VALUE(result) TYPE abap_bool.
+        target TYPE any.
 
     CLASS-METHODS field_text
       IMPORTING
@@ -726,6 +726,8 @@ CLASS z2ui5_cl_asc_transfer IMPLEMENTATION.
     DATA lv_number TYPE decfloat34.
     DATA lv_number_back TYPE decfloat34.
 
+    CLEAR result.
+
     TRY.
         target = val.
       CATCH cx_root.
@@ -885,9 +887,10 @@ CLASS z2ui5_cl_asc_transfer IMPLEMENTATION.
           UNASSIGN <target>.
           ASSIGN COMPONENT ls_column-name OF STRUCTURE <line> TO <target>.
           lv_cell = unescape( lv_cell ).
-          lv_ok = set_value( EXPORTING val    = lv_cell
-                                       kind   = ls_column-kind
-                             CHANGING  target = <target> ).
+          set_value( EXPORTING val    = lv_cell
+                               kind   = ls_column-kind
+                     IMPORTING result = lv_ok
+                     CHANGING  target = <target> ).
           IF lv_ok = abap_false.
             lv_error = |Row { lv_row }, column { ls_column-name }: "{ lv_cell }" does not fit the field|.
             EXIT.
