@@ -71,7 +71,7 @@ Good for:
   see [Table transfer](#table-transfer).
 - **Transporting whole tables** - the mass transport
   (`z2ui5_cl_asc_app_mass_tr`) records all entries of the tables you name or
-  match with a pattern (`/KRO/UI5*`) on one transport request, after a test
+  match with a pattern (`/ABC/TAB*`) on one transport request, after a test
   run - see [Mass transport](#mass-transport).
 
 ## Installation
@@ -452,13 +452,13 @@ neither the lock nor the transport request nor the client settings to read.
 ## Mass transport
 
 `z2ui5_cl_asc_app_mass_tr` (`src/10`) records all entries of many tables on
-one transport request in one step - the successor of the SAP GUI report
-`/KRO/UI501_001` ("Mass Transport"), which wrote into a request fixed in its
-code whatever was entered on its selection screen. Standard ABAP only: ABAP
+one transport request in one step - the successor of a SAP GUI report for
+the mass transport, which wrote into a request fixed in its code whatever
+was entered on its selection screen. Standard ABAP only: ABAP
 Cloud records no table entries on a transport request, and the tool says so.
 
 **Selection.** The tables, one per line (or separated by blanks, commas or
-semicolons): `ZTABLE`, a pattern such as `/KRO/UI5*` (`*` any characters,
+semicolons): `ZTABLE`, a pattern such as `/ABC/TAB*` (`*` any characters,
 `+` one), and `-ZTABLE` or `-ZTAB_LOG*` to leave tables out. Only transparent
 tables (`DD02L-TABCLASS` = `TRANSP`) are taken, at most 1,000 per selection;
 a table named that is no transparent table is listed with the reason.
@@ -530,7 +530,8 @@ selection variants too.
   freed after each. Transaction, program, problem class, log mode and the
   counts come from `BALHDR` - Standard ABAP only; on ABAP Cloud those
   fields are disabled and the message types are applied while condensing.
-  The replacement of the SAP GUI report `/KRO/UI501_SLG1`.
+  It takes the place of a SAP GUI report that condenses the messages of the
+  application log.
 - **Transport of copies** (`src/04`, `z2ui5_cl_asc_app_toc`) - the abap2UI5
   app of [abapToC](https://github.com/Kaszub09/abapToC) by Marcin Kaszuba
   (MIT licence), ported from its fork
@@ -635,7 +636,7 @@ check themselves. A class of yours adds what your system needs.
 * Add, edit, copy and delete entries of any database table - all of them or
   the rows of a selection
 * Export as XLSX, CSV or JSON; import into the maintenance
-* Mass transport: all entries of the tables of a selection (`/KRO/UI5*`) on
+* Mass transport: all entries of the tables of a selection (`/ABC/TAB*`) on
   one transport request, with a test run (`z2ui5_cl_asc_app_mass_tr`)
 * Table transfer: any number of tables as one package into another system,
   with a test run, a backup, a typed confirmation and three import modes
