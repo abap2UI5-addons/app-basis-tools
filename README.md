@@ -502,7 +502,7 @@ selection variants too.
 
 - **Application log** (`src/03`, `z2ui5_cl_asc_app_log`) - select-options with
   selection variants for object, subobject, external number and user, and a
-  time span; the list of log headers (`bal_search`). Choose a log and its
+  time span with a time on its first and on its last day; the list of log headers (`bal_search`). Choose a log and its
   messages show below the list in ui-toolkit's message list
   (`z2ui5_cl_utk_pop_log`, embedded) with a filter by type. Read-only.
   `factory( i_object, i_subobject, i_id )` or the start parameters `object`,
@@ -517,9 +517,13 @@ selection variants too.
   **Variables: Leave out** a message of a message class counts as the same
   whatever its variables are (`HU 4711 is locked` and `HU 4712 is locked`
   are one row, `HU &1 is locked`); filter the list by category or text and sort it by count,
-  category, text or message class. Before it reads, it narrows the logs
-  down by transaction and program (`*` makes a pattern), problem class
-  (very important / important / less important / all) and log mode (any /
+  category, text or message class, and **Export** saves the list as shown
+  as .xlsx with a last row for the total of the counts. Before it reads, it narrows the logs
+  down by transaction and program (several values with commas, `*` makes
+  a pattern, `A..B` an interval, a leading `!` excludes), problem class
+  (very important / important / less important / all - of the log, or with
+  **Class of: Each message** of every single message, where the utility
+  layer hands the class of a message over) and log mode (any /
   dialog / batch / batch input) of the log header, and by the message types
   checked - a log whose header counts no message of a type checked is not
   read. The logs are read in packages (500 by default), the log memory is
