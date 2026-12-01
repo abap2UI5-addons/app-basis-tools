@@ -66,7 +66,8 @@ Good for:
   import it into the maintenance and save it with a transport request,
   formerly the addon table-content-loader.
 - **Moving tables** - the table transfer (`z2ui5_cl_asc_app_transfer`)
-  exports the tables you name into one package and imports a package into
+  exports the tables you name or match with a pattern (`/ABC/TAB*`) into one
+  package and imports a package into
   another system, with a test run, a backup and a confirmation in between -
   see [Table transfer](#table-transfer).
 - **Transporting whole tables** - the mass transport
@@ -363,13 +364,27 @@ into one package and the browser saves it as
 (100,000 by default, empty for none) stops the export - everything is read
 into memory and sent to the browser in one piece.
 
+**Patterns.** Instead of a long list, a line can be a pattern, as in the
+[mass transport](#mass-transport): `/ABC/TAB*` stands for every transparent
+table (`DD02L-TABCLASS` = `TRANSP`) whose name matches (`*` any characters,
+`+` one), and `-ZTAB_LOG` or `-ZTAB_T*` leaves tables out again. **Check**
+lists the tables a pattern stands for, each with its rows and its status,
+before anything is exported - the hook is asked for every one of them, and
+one table that cannot be exported stops the export until it is left out. A
+condition behind a pattern (`ZTAB* WHERE SPRAS = 'E'`) is read with for every
+table of it; a table named on a line of its own keeps its own condition. A
+pattern no table matches is listed as such, and all patterns together take
+1,000 tables at most. Patterns read the dictionary, so they need Standard
+ABAP.
+
 **Variants.** **Save Variant** keeps the tables typed as a selection variant
 of ui-toolkit - the same popups and the same store as the select-options of
 the display: a name, a description, for you or for every user, optionally the
 default. **Load Variant** puts the lines of a variant back into the field, so
 a set of tables is put together once and exported again and again. A variant
-holds the lines as typed, the `WHERE` conditions included; it belongs to the
-system it was saved in.
+holds the lines as typed, the `WHERE` conditions and the patterns included -
+a pattern is resolved again at every export, so a table added since is part
+of it; it belongs to the system it was saved in.
 
 **The package** is a ZIP archive with a `manifest.json` (the source system,
 client and user, the time, and per table its fields and its number of rows)
@@ -387,8 +402,8 @@ per table:
 
 | Mode | What is written |
 |---|---|
-| **Insert new** (the default) | the rows whose key is not in the table; every row that exists stays as it is |
-| **Insert + update** | as before, and the rows whose key exists are updated |
+| **Insert new** (the default) | the rows whose key is not in the table (`INSERT`); every row that exists stays as it is - a row of the package whose key exists with other values is counted as *existing with other values* and left alone |
+| **Insert + update** | as before, and the rows whose key exists are overwritten with the values of the package (`MODIFY`) |
 | **Replace all** | as before, and the rows of the table that are not in the package are deleted - the table is then the one of the package. Not offered for a package that holds a part of the rows (`WHERE`) |
 
 A change of the mode is tested again at once. **Import** then writes all
@@ -638,8 +653,9 @@ check themselves. A class of yours adds what your system needs.
 * Export as XLSX, CSV or JSON; import into the maintenance
 * Mass transport: all entries of the tables of a selection (`/ABC/TAB*`) on
   one transport request, with a test run (`z2ui5_cl_asc_app_mass_tr`)
-* Table transfer: any number of tables as one package into another system,
-  with a test run, a backup, a typed confirmation and three import modes
+* Table transfer: any number of tables - named or matched with a pattern
+  (`/ABC/TAB*`) - as one package into another system, with a test run, a
+  backup, a typed confirmation and three import modes
   (`z2ui5_cl_asc_app_transfer`)
 * Value help from check tables, fixed values and search helps
 * Column layouts saved as variants (ui-toolkit)
