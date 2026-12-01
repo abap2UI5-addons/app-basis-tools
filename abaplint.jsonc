@@ -48,6 +48,12 @@
     "superclass_final": true,
     "uncaught_exception": true,
     "unknown_types": true,
-    "xml_consistency": true
+    "xml_consistency": true,
+    // three rules a system reports as SLIN warnings on a pull - off until
+    // 2026-12-01, when a pull brought eleven of them back after they had
+    // been fixed once by hand
+    "strict_sql": true,
+    "wrong_abapdoc_position": true,
+    "abapdoc_html_tag": true
   }
 }
