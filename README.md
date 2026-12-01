@@ -493,8 +493,11 @@ selection variants too.
   The mode **Condensed** works over the same selection: it reads the
   messages of *every* log found (no cut at 500), and lists each distinct
   message - message class, number, type, variables and text - once, with
-  its category (Error for E/A/X, Warning, Info, Success) and how often it
-  occurs; filter the list by category or text and sort it by count,
+  its category (Error for E/A/X, Warning, Info, Success), how often it
+  occurs, in how many logs, and the first and the last of them. With
+  **Variables: Leave out** a message of a message class counts as the same
+  whatever its variables are (`HU 4711 is locked` and `HU 4712 is locked`
+  are one row, `HU &1 is locked`); filter the list by category or text and sort it by count,
   category, text or message class. Before it reads, it narrows the logs
   down by transaction and program (`*` makes a pattern), problem class
   (very important / important / less important / all) and log mode (any /
