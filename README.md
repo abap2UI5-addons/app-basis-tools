@@ -363,6 +363,14 @@ into one package and the browser saves it as
 (100,000 by default, empty for none) stops the export - everything is read
 into memory and sent to the browser in one piece.
 
+**Variants.** **Save Variant** keeps the tables typed as a selection variant
+of ui-toolkit - the same popups and the same store as the select-options of
+the display: a name, a description, for you or for every user, optionally the
+default. **Load Variant** puts the lines of a variant back into the field, so
+a set of tables is put together once and exported again and again. A variant
+holds the lines as typed, the `WHERE` conditions included; it belongs to the
+system it was saved in.
+
 **The package** is a ZIP archive with a `manifest.json` (the source system,
 client and user, the time, and per table its fields and its number of rows)
 and one text file per table: a header line with the field names, then a line
@@ -410,6 +418,13 @@ tables in one LUW - all of them, or none.
   a number) stops the table with its row and column. So does a file whose
   number of rows is not the one of the manifest, and a key the file carries
   twice.
+- **A transport request.** On Standard ABAP **Import** asks for the request
+  of **Transport Request** for every table, not only where the client
+  settings do: the keys of all rows written and deleted are recorded on it
+  in the LUW of the import, and when the request does not take them, nothing
+  is imported. *Import without transport request* switches that off - not
+  for a table the client settings record. A row of the package that is in
+  the table already, unchanged, is not written and so not recorded.
 - **A backup first.** **Download Backup** writes the tables of the package as
   they are in this system now into a package of their own
   (`backup_<system>_<client>_<time>.zip`) - importing that one with *Replace
