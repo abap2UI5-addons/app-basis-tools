@@ -530,7 +530,8 @@ selection variants too.
   freed after each. Transaction, program, problem class, log mode and the
   counts come from `BALHDR` - Standard ABAP only; on ABAP Cloud those
   fields are disabled and the message types are applied while condensing.
-  The replacement of the SAP GUI report `/KRO/UI501_SLG1`.
+  It takes the place of a SAP GUI report that condenses the messages of the
+  application log.
 - **Transport of copies** (`src/04`, `z2ui5_cl_asc_app_toc`) - the abap2UI5
   app of [abapToC](https://github.com/Kaszub09/abapToC) by Marcin Kaszuba
   (MIT licence), ported from its fork
