@@ -424,7 +424,11 @@ tables in one LUW - all of them, or none.
   in the LUW of the import, and when the request does not take them, nothing
   is imported. *Import without transport request* switches that off - not
   for a table the client settings record. A row of the package that is in
-  the table already, unchanged, is not written and so not recorded.
+  the table already, unchanged, is not written and so not recorded - unless
+  *Record unchanged rows* is switched on: then the keys of these rows go on
+  the request as well, and it carries every row of the package (a hint under
+  the package says so while the switch is on). Never the rows *Insert new*
+  skips: the table keeps other values for them.
 - **A backup first.** **Download Backup** writes the tables of the package as
   they are in this system now into a package of their own
   (`backup_<system>_<client>_<time>.zip`) - importing that one with *Replace

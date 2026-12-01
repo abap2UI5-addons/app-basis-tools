@@ -17,7 +17,8 @@
 "! - the tables are backed up as a package of their own first, unless the
 "!   user switches that off;
 "! - the rows written and deleted are recorded on a transport request,
-"!   unless the user switches that off (Standard ABAP);
+"!   unless the user switches that off (Standard ABAP) - on request also
+"!   the rows of the package the table has already, unchanged;
 "! - the user confirms by typing system and client;
 "! - the tables are locked while they are written, the import refuses to
 "!   run when the rows changed since the test run, and all tables are
@@ -89,6 +90,9 @@ CLASS z2ui5_cl_asc_app_transfer DEFINITION
     "! the import runs without a transport request - where the client
     "! settings do not ask for one anyway
     DATA mv_no_transport TYPE abap_bool.
+    "! the rows of the package the table has already, unchanged, are
+    "! recorded on the transport request as well
+    DATA mv_record_unchanged TYPE abap_bool.
     "! where the package comes from and where it goes
     DATA mv_package_text TYPE string.
     "! why nothing can be imported here at all - empty when it can
@@ -573,7 +577,7 @@ CLASS z2ui5_cl_asc_app_transfer IMPLEMENTATION.
 
     CLEAR: mv_package, mv_package_name, mv_package_text, mv_block_text,
            mt_import, mt_plan, mv_backup_done, mv_no_backup, mv_no_transport,
-           mv_confirm_token.
+           mv_record_unchanged, mv_confirm_token.
 
   ENDMETHOD.
 
@@ -950,11 +954,12 @@ CLASS z2ui5_cl_asc_app_transfer IMPLEMENTATION.
               lv_message = |You are not authorized to import into { ls_plan-tabname }|.
               EXIT.
             ENDIF.
-            ls_done = z2ui5_cl_asc_transfer=>import_table( package   = ls_package
-                                                           tabname   = ls_plan-tabname
-                                                           mode      = ls_plan-mode
-                                                           expected  = ls_plan
-                                                           transport = ms_transport ).
+            ls_done = z2ui5_cl_asc_transfer=>import_table( package          = ls_package
+                                                           tabname          = ls_plan-tabname
+                                                           mode             = ls_plan-mode
+                                                           expected         = ls_plan
+                                                           transport        = ms_transport
+                                                           record_unchanged = mv_record_unchanged ).
             INSERT ls_done INTO TABLE lt_done.
           ENDLOOP.
         ENDIF.
@@ -1167,6 +1172,20 @@ CLASS z2ui5_cl_asc_app_transfer IMPLEMENTATION.
               )->a( n = `class`    v = `sapUiSmallMarginBottom` ).
         ENDIF.
 
+        IF mv_check_cloud = abap_false.
+          " shown with the switch, without a roundtrip
+          content->tag( `MessageStrip`
+              )->a( n = `text`     t = `Record unchanged rows: the rows of the package this table has already, with the ` &&
+                                       `same values, are not written - but their keys are recorded on the transport ` &&
+                                       `request as well, so the request carries every row of the package. Not the rows ` &&
+                                       `Insert new skips: the table keeps other values for them. The request gets larger, ` &&
+                                       `and its import overwrites these rows in the systems that follow.`
+              )->a( n = `type`     v = `Warning`
+              )->a( n = `showIcon` b = abap_true
+              )->a( n = `visible`  v = client->_bind( mv_record_unchanged )
+              )->a( n = `class`    v = `sapUiSmallMarginBottom` ).
+        ENDIF.
+
         list = content->ele( `Table`
             )->a( n = `items` v = client->_bind( mt_import ) ).
 
@@ -1196,6 +1215,9 @@ CLASS z2ui5_cl_asc_app_transfer IMPLEMENTATION.
           bar->tag( `CheckBox`
               )->a( n = `text`     v = `Import without transport request`
               )->a( n = `selected` v = client->_bind( mv_no_transport ) ).
+          bar->tag( `CheckBox`
+              )->a( n = `text`     v = `Record unchanged rows`
+              )->a( n = `selected` v = client->_bind( mv_record_unchanged ) ).
         ENDIF.
         bar->tag( `ToolbarSpacer` ).
         bar->tag( `Button`
