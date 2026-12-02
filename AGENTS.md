@@ -38,7 +38,7 @@ and CI gates every change. It is installed with abapGit and depends on the
 | `src/13/` | IDocs `z2ui5_cl_asc_app_idoc` (WE02 / WE05): `idoc_search`, the status records of the IDoc chosen (`idoc_get_status`) - read-only, Standard ABAP only |
 | `src/14/` | Short dumps `z2ui5_cl_asc_app_dump` (the list of ST22): `dump_search` - read-only, Standard ABAP only |
 | `src/15/` | The approval inbox `z2ui5_cl_asc_app_inbox` (SBWP): the work items of the current user (`wf_get_worklist` without a user), the detail (`wf_get_detail`) and the actions `wf_decide`, `wf_complete`, `wf_reserve`, `wf_release`, `wf_forward` - Standard ABAP only. What is offered for an item is the pure `offer( )`; before every action `check_action( )` looks the item up in a fresh read of the user's worklist, checks the offer and asks the hook with the task (`inbox_decide`, `inbox_reserve`, `inbox_forward`). The inbox of another user is not offered: `inbox_other_user` exists in the hook for a system's own class and is refused by default |
-| `src/09/` | The table transfer: the app `z2ui5_cl_asc_app_transfer` (export tables into a package, import a package) and its engine `z2ui5_cl_asc_transfer` (the package layout, the comparison of fields and rows, the read and the write) - Standard ABAP and ABAP Cloud; a line of an export is a table or a pattern (`ZTAB*`, `-ZTAB_LOG`): `resolve_requests( )` makes tables of the patterns - `get_pattern_range`, `find_tables` (the one read of `DD02L` by a name range, which the mass transport calls as well; Standard ABAP only) and the pure `expand_requests`; the tables of an export are kept as a selection variant of ui-toolkit (`z2ui5_cl_utk_var_pop_save` / `_read`, handle `ZASC_TRANSFER`, one range line per line typed, a pattern as typed), and an import asks for a transport request unless the user switches that off (`record_unchanged` of `import_table( )` also records the rows of the package the table has unchanged) |
+| `src/09/` | The table transfer: the app `z2ui5_cl_asc_app_transfer` (export tables into a package, import a package) and its engine `z2ui5_cl_asc_transfer` (the package layout, the comparison of fields and rows, the read and the write) - Standard ABAP and ABAP Cloud; a line of an export is a table or a pattern (`ZTAB*`, `-ZTAB_LOG`): `resolve_requests( )` makes tables of the patterns - `get_pattern_range`, `find_tables` (the util's `ddic_find_tables` - `DD02L` by a name range -, which the mass transport calls as well; Standard ABAP only) and the pure `expand_requests`; the tables of an export are kept as a selection variant of ui-toolkit (`z2ui5_cl_utk_var_pop_save` / `_read`, handle `ZASC_TRANSFER`, one range line per line typed, a pattern as typed), and an import asks for a transport request unless the user switches that off (`record_unchanged` of `import_table( )` also records the rows of the package the table has unchanged) |
 
 **The README screenshots are generated** (`docs/img/`, outside abapGit's
 `/src/`): `npm run screenshots` (`scripts/screenshots.mjs`) runs the app
@@ -62,36 +62,33 @@ never on `check_on_init( )`, which is the embedder's first roundtrip.
 **No SAP API call of its own.** The owner's rule: this repository calls no
 function module and no SAP class and reads no SAP table - every such access
 is a method of ui-toolkit's `z2ui5_cl_utk_util_context` (the vendored
-abap-util copy): the locks (`lock_call_function`), the types
-(`rtti_describe_by_name`, `rtti_get_t_attri_by_*`, `rtti_create_tab_by_comps`,
-`rtti_get_type_kind`, `rtti_get_classname_by_ref`), the constants of
+abap-util copy): the locks (`lock_call_function`, which names the owner of a
+foreign lock), the types (`rtti_describe_by_name`, `rtti_get_t_attri_by_*`,
+`rtti_create_tab_by_comps`, `rtti_get_type_kind`, `rtti_get_classname_by_ref`,
+`rtti_get_ref_type_name`, `rtti_get_ddic_name`), the constants of
 `cl_abap_typedescr` and `cl_abap_char_utilities` (`cv_typedescr_*`,
-`cv_char_util_*`), `uuid_get_c32`, `hash_string`, `url_decode`. A method that
-is missing there is added there (below, "Utilities"), never worked around
-here and never as a helper of this repository. What is still called
-directly, because the util has no method for it yet (2026-12-02) - each goes
-when its method exists, and nothing is added to the list:
-
-- the dictionary and client reads by name: `DD02L` (the authorization of the
-  default hook, the client check of the maintenance, `get_table_info` and
-  `find_tables` of the transfer), `TADIR` and `TDDAT` (the default hook),
-  `T000` (the maintenance, the transfer), `BALHDR` (`read_heads` of the
-  application log)
-- two function modules by name: `BAL_GLB_MEMORY_REFRESH` (`free_logs` of the
-  application log) and the recording of the mass transport
-  (`TR_APPEND_TO_COMM_OBJS_KEYS`, `TR_SORT_AND_COMPRESS_COMM`, with lines of
-  `E071` / `E071K` created by name)
-- `z2ui5_cl_asc_auth=>type_name_of( )` (the name of the type a reference
-  variable is declared with, through `cl_abap_typedescr` / `cl_abap_refdescr`)
-  and `is_ddic_type( )` / `get_relative_name( )` on a type description in
-  `z2ui5_cl_asc_file_xlsx`
+`cv_char_util_*`), `uuid_get_c32`, `hash_string`, `url_decode`, the
+dictionary (`ddic_get_table_info` for `DD02L`, `TDDAT` and `TADIR`,
+`ddic_find_tables`), the client settings of SCC4 (`sys_get_client_settings`,
+`T000`), the log headers and the log memory (`bal_get_headers`,
+`bal_refresh`) and the recording of table keys on a request
+(`tr_add_table_keys`). A method that is missing there is added there (below,
+"Utilities"), never worked around here and never as a helper of this
+repository. There is no exception to it (2026-12): no `CALL FUNCTION`, no
+`cl_*` / `if_*` of SAP and no statement on a SAP table is left in `src/`,
+and none is added. What a util method does not carry stays here, in front of
+the call: the plain-name check of a table name, the default group `&NC&`,
+the texts of the tools ("Choose a transport request", what ABAP Cloud cannot
+do), an empty selection that finds nothing.
 
 Not meant by the rule, and staying: the dynamic `SELECT`, `INSERT`, `MODIFY`
 and `DELETE` on the table the user names (the display, the maintenance, the
 view cluster, the transfer - reading and writing any table is what these
 tools are), `COMMIT WORK` / `ROLLBACK WORK`, the attributes of a type
 description the util hands out (`kind`, `type_kind`, `length`, `decimals`),
-`sy-` fields, and the marker interface `if_serializable_object`.
+`sy-` fields, the exception classes of the language (`cx_root`, `cx_sy_*`),
+`CREATE OBJECT ... TYPE (class)` for the implementation of the hook, and the
+marker interface `if_serializable_object`.
 
 **Every tool asks the hook** (`z2ui5_cl_asc_auth=>check( )`) before it shows
 or changes anything, and again for the object of a writing action (the
