@@ -5,7 +5,9 @@ Single source of truth for agents working on **app-system-cockpit**.
 The system cockpit: admin tools of SAP GUI in the browser, each an app of its
 own - display, maintain, export and import the content of database tables,
 move tables to another system as a file, all entries of many tables on a transport request, the application log (SLG1), transports of copies, background jobs (SM37),
-change documents, number ranges (SNRO) and lock entries (SM12) - behind an
+change documents, number ranges (SNRO), lock entries (SM12), business
+documents (OAOR), the tRFC/qRFC monitor (SM58), IDocs (WE02), short dumps
+(ST22) and the approval inbox of the workflow (SBWP) - behind an
 authorization hook and a start page that shows only the tools that work on
 the system. The successor of table-maintenance, se16n and
 table-content-loader (2026-11), which stay as they are: every object here has
@@ -26,12 +28,16 @@ and CI gates every change. It is installed with abapGit and depends on the
 | `src/02/` | Export and import: `z2ui5_cl_asc_file` (a table as an XLSX, CSV or JSON file and back) and `z2ui5_cl_asc_file_xlsx`, the wrapper of the XLSX class |
 | `src/03/` | The application log `z2ui5_cl_asc_app_log` (SLG1) - Standard ABAP and ABAP Cloud; its mode Condensed (each distinct message of all logs found, with category and count - `condense_log`, `condensed_list`, `filter_heads` are pure and unit-tested) selects by the `BALHDR` fields transaction, program, problem class and log mode on Standard ABAP only |
 | `src/04/` | Transport of copies `z2ui5_cl_asc_app_toc` and the description of a new one `z2ui5_cl_asc_toc_descr` - a port of abapToC (MIT, Marcin Kaszuba) via abap2UI5-addons/fork-abapToC; Standard ABAP only |
-| `src/05/` | Background jobs `z2ui5_cl_asc_app_job` (SM37) - Standard ABAP only |
+| `src/05/` | Background jobs `z2ui5_cl_asc_app_job` (SM37): the list, the job log, Cancel (`job_cancel`, hook action `job_cancel`) and Schedule through ui-toolkit's job popup (`job_schedule`) - Standard ABAP and ABAP Cloud; ABAP Cloud has no API that lists jobs, so there the list is the popup's history of the user (`z2ui5_cl_utk_pop_job=>history_read( )`) with the status of each job (`row_by_history`, `check_cancellable` are pure and unit-tested). A job cancelled is looked up on the server (`mt_row_read`, the history), never taken from the browser |
 | `src/06/` | Change documents `z2ui5_cl_asc_app_chdoc` - Standard ABAP and ABAP Cloud |
 | `src/07/` | Number ranges `z2ui5_cl_asc_app_numrange` (SNRO / SNUM) - Standard ABAP only |
 | `src/08/` | Lock entries `z2ui5_cl_asc_app_lock` (SM12), ported from lock-manager's `z2ui5_cl_lock_app_sm12` - Standard ABAP only |
 | `src/10/` | The mass transport: the app `z2ui5_cl_asc_app_mass_tr` (all entries of the tables of a selection on one transport request, the successor of a SAP GUI report that did the same into a fixed request) and its engine `z2ui5_cl_asc_mass_tr` (the selection, the checks of delivery class and SCC4, the generic key `*`, the recording) - Standard ABAP only |
 | `src/11/` | Business documents `z2ui5_cl_asc_app_bds` (OAOR): the documents of a BDS object - list, show an image, download, delete - through the `bds_*` methods of ui-toolkit's context copy - Standard ABAP only |
+| `src/12/` | The tRFC and qRFC monitor `z2ui5_cl_asc_app_rfc` (SM58 / SMQ1 / SMQ2): `trfc_search`, `qrfc_out_get_overview`, `qrfc_in_get_overview` - read-only, Standard ABAP only |
+| `src/13/` | IDocs `z2ui5_cl_asc_app_idoc` (WE02 / WE05): `idoc_search`, the status records of the IDoc chosen (`idoc_get_status`) - read-only, Standard ABAP only |
+| `src/14/` | Short dumps `z2ui5_cl_asc_app_dump` (the list of ST22): `dump_search` - read-only, Standard ABAP only |
+| `src/15/` | The approval inbox `z2ui5_cl_asc_app_inbox` (SBWP): the work items of the current user (`wf_get_worklist` without a user), the detail (`wf_get_detail`) and the actions `wf_decide`, `wf_complete`, `wf_reserve`, `wf_release`, `wf_forward` - Standard ABAP only. What is offered for an item is the pure `offer( )`; before every action `check_action( )` looks the item up in a fresh read of the user's worklist, checks the offer and asks the hook with the task (`inbox_decide`, `inbox_reserve`, `inbox_forward`). The inbox of another user is not offered: `inbox_other_user` exists in the hook for a system's own class and is refused by default |
 | `src/09/` | The table transfer: the app `z2ui5_cl_asc_app_transfer` (export tables into a package, import a package) and its engine `z2ui5_cl_asc_transfer` (the package layout, the comparison of fields and rows, the read and the write) - Standard ABAP and ABAP Cloud; a line of an export is a table or a pattern (`ZTAB*`, `-ZTAB_LOG`): `resolve_requests( )` makes tables of the patterns - `get_pattern_range`, `find_tables` (the one read of `DD02L` by a name range, which the mass transport calls as well; Standard ABAP only) and the pure `expand_requests`; the tables of an export are kept as a selection variant of ui-toolkit (`z2ui5_cl_utk_var_pop_save` / `_read`, handle `ZASC_TRANSFER`, one range line per line typed, a pattern as typed), and an import asks for a transport request unless the user switches that off (`record_unchanged` of `import_table( )` also records the rows of the package the table has unchanged) |
 
 **One package per tool, one app class per tool.** Every tool app starts
@@ -42,6 +48,12 @@ the app, read and cleared by the embedder). Embedded, a tool uses sap.m
 controls only - the root of the embedder's view declares the namespaces. A
 tool initializes on a flag of its own (or its select-options being unbound),
 never on `check_on_init( )`, which is the embedder's first roundtrip.
+
+**No SAP API call of its own.** This repository calls no function module,
+no SAP class and selects from no SAP table for a tool: every such access is
+a method of ui-toolkit's `z2ui5_cl_utk_util_context` (the vendored abap-util
+copy). A method that is missing there is added there (below, "Utilities"),
+never worked around here.
 
 **Every tool asks the hook** (`z2ui5_cl_asc_auth=>check( )`) before it shows
 or changes anything, and again for the object of a writing action (the
@@ -177,10 +189,16 @@ ui-toolkit's ajson copy.
   popups (value help, search help, transport request, file upload, the
   message list `z2ui5_cl_utk_pop_log`, the text editor, the confirmation),
   and the utilities the tools run on (`bal_*`, `tr_*`, `job_*`,
-  `changdoc_read`, `numrange_get_intervals`, `lock_*`, `auth_check*`)
+  `changdoc_read`, `numrange_get_intervals`, `lock_*`, `auth_check*`,
+  `trfc_search`, `qrfc_*_get_overview`, `idoc_*`, `dump_search`, `wf_*`) and
+  the job popup `z2ui5_cl_utk_pop_job` with its history
 
 ui-toolkit is pinned: `.github/deps.json` names its branch (`main`) and
-commit; the `"branch"` of the ui-toolkit dependency in
+commit. Since 2026-12-02 that ui-toolkit is written against the core's
+`main`, where `z2ui5_if_client~window_bind_tab` is gone: against the release
+1.152.0 its client test double no longer compiles and `npm run rename` fails,
+so the core pin stands on `main` (`702`) until a core release without that
+method exists - then `core-pin.mjs set <tag>` again; the `"branch"` of the ui-toolkit dependency in
 `abaplint.jsonc` and `abap_cloud.jsonc` names the same branch, or the CI
 template does not apply the pin (and a local run reads another commit),
 and CI (the shared CI template of abap2UI5-addons, reusable workflows in

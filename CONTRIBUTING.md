@@ -2,7 +2,8 @@
 
 The system cockpit: admin tools of SAP GUI in the browser - tables, the table
 transfer, the mass transport, the application log, transports of copies,
-jobs, change documents, number ranges, locks and business documents.
+jobs, change documents, number ranges, locks, business documents, the
+interface monitor (tRFC/qRFC, IDocs, short dumps) and the approval inbox.
 
 ## Before you open a pull request
 

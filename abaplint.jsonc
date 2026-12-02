@@ -16,13 +16,13 @@
     {
       // the abap2UI5 release, moved by scripts/core-pin.mjs
       "url": "https://github.com/abap2UI5/abap2UI5",
-      "branch": "1.152.0",
+      "branch": "main",
       "folder": "/abap2UI5",
       "files": "/src/**/*.*"
     },
     {
-      // ui-toolkit: the popups, the layouts and the select-options - its
-      // main, pinned in .github/deps.json
+      // ui-toolkit: the popups, the layouts and the select-options - the
+      // branch and commit .github/deps.json pins (back to main once merged)
       "url": "https://github.com/abap2UI5-addons/ui-toolkit",
       "branch": "main",
       "folder": "/ui-toolkit",
