@@ -36,6 +36,11 @@
  *   UI5_SRC    another sap-ui-core.js than the one the page names
  *   PORT       the port of the local server (default 3210)
  *   SCREENSHOT_DEBUG=1   a failed tool leaves build/screenshots/<name>.failed.png
+ *   SCREENSHOT_WIDTH     the width of the page in CSS pixels (default 1280) -
+ *                        360 to see how a list degrades on a phone
+ *   SCREENSHOT_DIR       where the pictures go (default docs/img) - with
+ *                        another width, a folder outside docs/ (build/ is
+ *                        git-ignored)
  */
 import { createRequire } from "node:module";
 import fs from "node:fs";
@@ -47,10 +52,10 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WORK = path.resolve(ROOT, process.env.UNIT_DIR || ".unit");
 const A2U = path.join(WORK, "abap2UI5");
 const OUTPUT = path.join(A2U, "node", "output");
-const OUT = path.join(ROOT, "docs", "img");
+const OUT = path.resolve(ROOT, process.env.SCREENSHOT_DIR || path.join("docs", "img"));
 const PORT = Number(process.env.PORT || 3210);
 const BASE = `http://127.0.0.1:${PORT}`;
-const WIDTH = 1280;
+const WIDTH = Number(process.env.SCREENSHOT_WIDTH || 1280);
 
 function fail(message) {
   console.error(`screenshots: ${message}`);
@@ -150,14 +155,17 @@ const layout = abap.Classes["Z2UI5_CL_UTK_LAYO_MANAGER"];
 if (typeof layout?.get_conversion_exit !== "function") fail("z2ui5_cl_utk_layo_manager has no static method get_conversion_exit");
 layout.get_conversion_exit = async (input) => input.layout.clone();
 
-// and the lock of the maintenance: ENQUEUE_E_TABLE / DEQUEUE_E_TABLE do not
-// exist here, and without the lock a row opens read-only. Nobody else holds
-// a lock in this runtime, so both are granted
-for (const name of ["ENQUEUE_E_TABLE", "DEQUEUE_E_TABLE"]) {
-  abap.FunctionModules[name] ??= async () => {
-    abap.builtin.sy.get().subrc.set(0);
-  };
-}
+// and the lock of the maintenance: the util's lock_call_function( ) calls
+// ENQUEUE_E_TABLE / DEQUEUE_E_TABLE, which do not exist here, and without
+// the lock a row opens read-only. Nobody else holds a lock in this runtime,
+// so both are granted. Not one of STUBS: the method answers through its
+// EXPORTING parameters (subrc, result, message), not a returning value
+if (typeof context.lock_call_function !== "function") fail("z2ui5_cl_utk_util_context has no static method lock_call_function");
+context.lock_call_function = async (input) => {
+  input.subrc?.set(0);
+  input.result?.set("X");
+  input.message?.set("");
+};
 
 abap.builtin.sy.get().uname.set(USER);
 abap.builtin.sy.get().sysid.set(SYSTEM);
@@ -246,7 +254,7 @@ const TOOLS = [
   },
   { name: "maint", app: "z2ui5_cl_asc_app_maint", query: "table=ZDEMO_PLANT" },
   { name: "edit", app: "z2ui5_cl_asc_app_maint", query: "table=ZDEMO_PLANT", steps: async (a) => a.row("D003") },
-  { name: "cluster", app: "z2ui5_cl_asc_app_cluster", query: "tables=ZDEMO_PLANT,ZDEMO_PLANT_T,ZDEMO_SHIP_COND&title=Plants" },
+  { name: "cluster", app: "z2ui5_cl_asc_app_cluster", query: "tables=ZDEMO_PLANT,ZDEMO_PLANT_T,ZDEMO_SHIP_COND&title=Demo%20Plants" },
   {
     name: "transfer",
     app: "z2ui5_cl_asc_app_transfer",

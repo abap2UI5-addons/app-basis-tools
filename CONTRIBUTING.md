@@ -61,6 +61,11 @@ npm run screenshots           # all of them
 npm run screenshots -- job    # one
 ```
 
+`SCREENSHOT_WIDTH=360 SCREENSHOT_DIR=build/phone npm run screenshots` renders
+the same pages as a phone shows them, into a folder that is not committed -
+look at a list there too when its columns changed: what does not fit pops in
+under the row (`minScreenWidth` / `demandPopin` of the column).
+
 The clock of the run is fixed (`NOW` in the data file), so an image changes
 only where its view or its demo data did. A new tool gets an entry in `TOOLS`
 of the script, a stub for each util method it reads with, and its picture in

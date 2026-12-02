@@ -59,11 +59,39 @@ controls only - the root of the embedder's view declares the namespaces. A
 tool initializes on a flag of its own (or its select-options being unbound),
 never on `check_on_init( )`, which is the embedder's first roundtrip.
 
-**No SAP API call of its own.** This repository calls no function module,
-no SAP class and selects from no SAP table for a tool: every such access is
-a method of ui-toolkit's `z2ui5_cl_utk_util_context` (the vendored abap-util
-copy). A method that is missing there is added there (below, "Utilities"),
-never worked around here.
+**No SAP API call of its own.** The owner's rule: this repository calls no
+function module and no SAP class and reads no SAP table - every such access
+is a method of ui-toolkit's `z2ui5_cl_utk_util_context` (the vendored
+abap-util copy): the locks (`lock_call_function`), the types
+(`rtti_describe_by_name`, `rtti_get_t_attri_by_*`, `rtti_create_tab_by_comps`,
+`rtti_get_type_kind`, `rtti_get_classname_by_ref`), the constants of
+`cl_abap_typedescr` and `cl_abap_char_utilities` (`cv_typedescr_*`,
+`cv_char_util_*`), `uuid_get_c32`, `hash_string`, `url_decode`. A method that
+is missing there is added there (below, "Utilities"), never worked around
+here and never as a helper of this repository. What is still called
+directly, because the util has no method for it yet (2026-12-02) - each goes
+when its method exists, and nothing is added to the list:
+
+- the dictionary and client reads by name: `DD02L` (the authorization of the
+  default hook, the client check of the maintenance, `get_table_info` and
+  `find_tables` of the transfer), `TADIR` and `TDDAT` (the default hook),
+  `T000` (the maintenance, the transfer), `BALHDR` (`read_heads` of the
+  application log)
+- two function modules by name: `BAL_GLB_MEMORY_REFRESH` (`free_logs` of the
+  application log) and the recording of the mass transport
+  (`TR_APPEND_TO_COMM_OBJS_KEYS`, `TR_SORT_AND_COMPRESS_COMM`, with lines of
+  `E071` / `E071K` created by name)
+- `z2ui5_cl_asc_auth=>type_name_of( )` (the name of the type a reference
+  variable is declared with, through `cl_abap_typedescr` / `cl_abap_refdescr`)
+  and `is_ddic_type( )` / `get_relative_name( )` on a type description in
+  `z2ui5_cl_asc_file_xlsx`
+
+Not meant by the rule, and staying: the dynamic `SELECT`, `INSERT`, `MODIFY`
+and `DELETE` on the table the user names (the display, the maintenance, the
+view cluster, the transfer - reading and writing any table is what these
+tools are), `COMMIT WORK` / `ROLLBACK WORK`, the attributes of a type
+description the util hands out (`kind`, `type_kind`, `length`, `decimals`),
+`sy-` fields, and the marker interface `if_serializable_object`.
 
 **Every tool asks the hook** (`z2ui5_cl_asc_auth=>check( )`) before it shows
 or changes anything, and again for the object of a writing action (the
@@ -254,6 +282,31 @@ Three rules that are easy to get wrong:
    is used but not declared makes the whole view fail to parse — a blank screen,
    not a bad layout. An aggregation tag takes the namespace of *its own control*:
    under `<form:SimpleForm>` it is `<form:content>`, never `<content>`.
+
+**A result list is a `sap.m.Table` whose columns have a `width`** - every
+column but the one that names the row (the job, the function module, the
+work item) and those of running text (a description, an error text), which
+share what is left: a date and time `11rem`, a user `8rem`, a status `7rem`.
+Without widths the fixed layout gives every column the same share of the
+page, and a job or function name was broken in the middle because its column
+got a seventh of it while a client column stood empty beside it. The name
+column has no width on purpose: with one, name and status together are wider
+than a phone and the status is cut off. The automatic layout
+(`fixedLayout = false`) is no way out either: under pressure it squeezes the
+short columns first and breaks `Reserved` after seven letters - seen on
+OpenUI5 1.71 with the demo data. Every column that is not needed to
+recognize the row has `minScreenWidth` (`Tablet`, `Desktop`) and
+`demandPopin`: on a narrow screen it moves under the row instead of narrowing
+the others - `SCREENSHOT_WIDTH=360` shows it (CONTRIBUTING.md). The
+select-options above a list are ui-toolkit's (`z2ui5_cl_utk_var_filter`),
+their layout is not set here.
+
+The row of the maintenance (`mt_table`) has the fields of the table first
+and the technical columns `ROW_ID` and `SELKZ` behind them
+(`add_technical_comp( )`, unit-tested): ui-toolkit's layout manager shows the
+first ten components of a row in a layout nobody saved, and in front the two
+cost a table its last fields. The multi-edit table renders `SELKZ` first by
+itself.
 
 The frozen `z2ui5_cl_xml_view` is gone from here and must not come back. It sits
 in abap2UI5-ext (the core's `src/99` until 1.151.0), outside the released API,

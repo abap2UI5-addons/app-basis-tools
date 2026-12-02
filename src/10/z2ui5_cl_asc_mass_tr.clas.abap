@@ -138,9 +138,9 @@ CLASS z2ui5_cl_asc_mass_tr IMPLEMENTATION.
 
     lv_text = val.
     lv_text = to_upper( lv_text ).
-    REPLACE ALL OCCURRENCES OF cl_abap_char_utilities=>cr_lf IN lv_text WITH ` `.
-    REPLACE ALL OCCURRENCES OF cl_abap_char_utilities=>newline IN lv_text WITH ` `.
-    REPLACE ALL OCCURRENCES OF cl_abap_char_utilities=>horizontal_tab IN lv_text WITH ` `.
+    REPLACE ALL OCCURRENCES OF z2ui5_cl_utk_util_context=>cv_char_util_cr_lf IN lv_text WITH ` `.
+    REPLACE ALL OCCURRENCES OF z2ui5_cl_utk_util_context=>cv_char_util_newline IN lv_text WITH ` `.
+    REPLACE ALL OCCURRENCES OF z2ui5_cl_utk_util_context=>cv_char_util_horizontal_tab IN lv_text WITH ` `.
     REPLACE ALL OCCURRENCES OF `,` IN lv_text WITH ` `.
     REPLACE ALL OCCURRENCES OF `;` IN lv_text WITH ` `.
     CONDENSE lv_text.
