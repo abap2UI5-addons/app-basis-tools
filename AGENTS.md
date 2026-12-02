@@ -194,7 +194,7 @@ written; `abap_702.jsonc` the copy `check-702.sh` downports (above).
 
 CI: `ci` (abaplint v750 and ABAP Cloud, the abap2UI5-linter, the rename
 check, the unit tests and `npm run check:702` - one job each), `ci-702`
-(writes and lints the branch `702`, above), `build-rename`, `deploy-pages`,
+(writes and lints the branch `702`, above), `build-rename`,
 `bump-deps` - each a call of the template - and `bump-core` (the core release
 pin, above).
 
