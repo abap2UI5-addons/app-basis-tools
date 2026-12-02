@@ -39,6 +39,34 @@ shrinks — fix something, then refresh it with:
 npx abap2ui5lint --update-baseline
 ```
 
+## Screenshots
+
+The pictures of the README (`docs/img/*.png`) are not taken on a system: they
+are rendered headless with demo data. `npm run screenshots`
+(`scripts/screenshots.mjs`) serves the transpiled runtime `npm run unit`
+builds in `.unit/` with abap2UI5's own Node server, opens every tool in
+Chromium (playwright) behind the real abap2UI5 frontend - UI5 from the
+OpenUI5 CDN the page names - and saves the page. The SAP data the tools would
+read through ui-toolkit's `z2ui5_cl_utk_util_context` comes from
+`scripts/screenshots-data.mjs` instead: made-up rows (`Z_DEMO_*`, `DEMOUSER`),
+and three demo tables for the table tools. Nothing under `src/` knows about
+it.
+
+Regenerate them when a view changes, and look at each picture before you
+commit it:
+
+```sh
+npm run unit                  # once, and again after a change in src/
+npm run screenshots           # all of them
+npm run screenshots -- job    # one
+```
+
+The clock of the run is fixed (`NOW` in the data file), so an image changes
+only where its view or its demo data did. A new tool gets an entry in `TOOLS`
+of the script, a stub for each util method it reads with, and its picture in
+its README section. Without a browser of the installed playwright:
+`npx playwright install chromium`.
+
 ## Conventions
 
 English for code, comments, commit messages and pull requests. Commit subjects

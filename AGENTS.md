@@ -40,6 +40,16 @@ and CI gates every change. It is installed with abapGit and depends on the
 | `src/15/` | The approval inbox `z2ui5_cl_asc_app_inbox` (SBWP): the work items of the current user (`wf_get_worklist` without a user), the detail (`wf_get_detail`) and the actions `wf_decide`, `wf_complete`, `wf_reserve`, `wf_release`, `wf_forward` - Standard ABAP only. What is offered for an item is the pure `offer( )`; before every action `check_action( )` looks the item up in a fresh read of the user's worklist, checks the offer and asks the hook with the task (`inbox_decide`, `inbox_reserve`, `inbox_forward`). The inbox of another user is not offered: `inbox_other_user` exists in the hook for a system's own class and is refused by default |
 | `src/09/` | The table transfer: the app `z2ui5_cl_asc_app_transfer` (export tables into a package, import a package) and its engine `z2ui5_cl_asc_transfer` (the package layout, the comparison of fields and rows, the read and the write) - Standard ABAP and ABAP Cloud; a line of an export is a table or a pattern (`ZTAB*`, `-ZTAB_LOG`): `resolve_requests( )` makes tables of the patterns - `get_pattern_range`, `find_tables` (the one read of `DD02L` by a name range, which the mass transport calls as well; Standard ABAP only) and the pure `expand_requests`; the tables of an export are kept as a selection variant of ui-toolkit (`z2ui5_cl_utk_var_pop_save` / `_read`, handle `ZASC_TRANSFER`, one range line per line typed, a pattern as typed), and an import asks for a transport request unless the user switches that off (`record_unchanged` of `import_table( )` also records the rows of the package the table has unchanged) |
 
+**The README screenshots are generated** (`docs/img/`, outside abapGit's
+`/src/`): `npm run screenshots` (`scripts/screenshots.mjs`) runs the app
+classes on the transpiled runtime of `npm run unit`, behind the real
+frontend in headless Chromium, with the demo rows of
+`scripts/screenshots-data.mjs` in place of the util methods that read SAP
+data - CONTRIBUTING.md, "Screenshots". Not a gate and not part of `npm run
+check`: it needs the unit build, a browser and the UI5 CDN. No demo data in
+`src/` for it; a view that changed gets its picture regenerated and looked
+at.
+
 **One package per tool, one app class per tool.** Every tool app starts
 alone (`?app_start=`) and embeds like `z2ui5_cl_asc_app_maint`: the public
 attributes `mo_parent_view` (the node it renders into, set by the embedder

@@ -42,7 +42,39 @@ with customizing and Z tables, on ABAP Cloud as well as on Standard ABAP.
 
 > Part of [abap2UI5-addons](https://github.com/abap2UI5-addons) - addons and apps for [abap2UI5](https://github.com/abap2UI5/abap2UI5), installed with [abapGit](https://abapgit.org).
 
-<img width="700" alt="Table maintenance with the entries of a database table" src="https://github.com/user-attachments/assets/51a1d7e5-ca7e-4359-9e12-39b00b3c11bf">
+<img width="800" alt="Start page of the system cockpit with one tile per tool" src="docs/img/start.png">
+
+<table>
+<tr>
+<td align="center" valign="top" width="33%"><a href="#display-a-table"><img width="260" alt="Display Table: screenshot of the tool with demo data" src="docs/img/display.png"><br>Display Table</a></td>
+<td align="center" valign="top" width="33%"><a href="#usage"><img width="260" alt="Maintain Table: screenshot of the tool with demo data" src="docs/img/maint.png"><br>Maintain Table</a></td>
+<td align="center" valign="top" width="33%"><a href="#table-transfer"><img width="260" alt="Table Transfer: screenshot of the tool with demo data" src="docs/img/transfer.png"><br>Table Transfer</a></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="33%"><a href="#mass-transport"><img width="260" alt="Mass Transport: screenshot of the tool with demo data" src="docs/img/mass_tr.png"><br>Mass Transport</a></td>
+<td align="center" valign="top" width="33%"><a href="#application-log"><img width="260" alt="Application Log: screenshot of the tool with demo data" src="docs/img/log.png"><br>Application Log</a></td>
+<td align="center" valign="top" width="33%"><a href="#transport-of-copies"><img width="260" alt="Transport of Copies: screenshot of the tool with demo data" src="docs/img/toc.png"><br>Transport of Copies</a></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="33%"><a href="#background-jobs"><img width="260" alt="Background Jobs: screenshot of the tool with demo data" src="docs/img/job.png"><br>Background Jobs</a></td>
+<td align="center" valign="top" width="33%"><a href="#change-documents"><img width="260" alt="Change Documents: screenshot of the tool with demo data" src="docs/img/chdoc.png"><br>Change Documents</a></td>
+<td align="center" valign="top" width="33%"><a href="#number-ranges"><img width="260" alt="Number Ranges: screenshot of the tool with demo data" src="docs/img/numrange.png"><br>Number Ranges</a></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="33%"><a href="#lock-entries"><img width="260" alt="Lock Entries: screenshot of the tool with demo data" src="docs/img/lock.png"><br>Lock Entries</a></td>
+<td align="center" valign="top" width="33%"><a href="#business-documents"><img width="260" alt="Business Documents: screenshot of the tool with demo data" src="docs/img/bds.png"><br>Business Documents</a></td>
+<td align="center" valign="top" width="33%"><a href="#trfc-and-qrfc-monitor"><img width="260" alt="tRFC and qRFC: screenshot of the tool with demo data" src="docs/img/rfc.png"><br>tRFC and qRFC</a></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="33%"><a href="#idocs"><img width="260" alt="IDocs: screenshot of the tool with demo data" src="docs/img/idoc.png"><br>IDocs</a></td>
+<td align="center" valign="top" width="33%"><a href="#short-dumps"><img width="260" alt="Short Dumps: screenshot of the tool with demo data" src="docs/img/dump.png"><br>Short Dumps</a></td>
+<td align="center" valign="top" width="33%"><a href="#approval-inbox"><img width="260" alt="Approval Inbox: screenshot of the tool with demo data" src="docs/img/inbox.png"><br>Approval Inbox</a></td>
+</tr>
+</table>
+
+The screenshots on this page are rendered headless with demo data - the app
+classes on a transpiled runtime, not a system; see
+[CONTRIBUTING.md](CONTRIBUTING.md#screenshots).
 
 ## Why
 
@@ -240,6 +272,8 @@ of the installation with the same name.
 
 ## Usage
 
+<img width="800" alt="Maintain Table: the entries of a table with search, layout, export, import, add and save" src="docs/img/maint.png">
+
 1. Start the app with the table you want to maintain (see above). The entries
    come up in a table; search them with the search field, choose and arrange
    the columns with the layout settings button (ui-toolkit).
@@ -314,7 +348,21 @@ table before and after each save, which is meant for customizing-sized
 tables.
 
 ### Edit entries
-<img width="700" alt="Popup to edit an entry with value help" src="https://github.com/user-attachments/assets/3dc1de8d-4025-48c0-9372-79fd20c4279c">
+
+<img width="800" alt="Maintain Table: the popup to edit an entry, over the list of the entries" src="docs/img/edit.png">
+
+### Display a table
+
+The display starts with the selection - the table, a layout and a
+select-option for every field - and shows the rows of it:
+
+<img width="800" alt="Display Table: the selection with a select-option for every field of the table" src="docs/img/select.png">
+
+<img width="800" alt="Display Table: the rows of the selection with Refresh and Export" src="docs/img/display.png">
+
+### Several tables on one page
+
+<img width="800" alt="View cluster: a tab per table with its number of entries and the maintenance of the selected table" src="docs/img/cluster.png">
 
 ### A selection of rows
 
@@ -360,6 +408,8 @@ into another, as a file. It is a tool for experts: it reads and writes the
 database directly, without the checks of a maintenance dialog, and it takes
 any table name. What it may do to which table is decided by the
 [authorization hook](#authorization).
+
+<img width="800" alt="Table Transfer: the tables of an export, checked, with their number of rows and status" src="docs/img/transfer.png">
 
 **Export.** Type the tables, one per line - `ZTABLE`, or
 `ZTABLE WHERE LAND1 = 'DE'` for a part of the rows (a condition with `SELECT`
@@ -478,6 +528,8 @@ the mass transport, which wrote into a request fixed in its code whatever
 was entered on its selection screen. Standard ABAP only: ABAP
 Cloud records no table entries on a transport request, and the tool says so.
 
+<img width="800" alt="Mass Transport: a selection with a pattern and the test run with the entries of each table" src="docs/img/mass_tr.png">
+
 **Selection.** The tables, one per line (or separated by blanks, commas or
 semicolons): `ZTABLE`, a pattern such as `/ABC/TAB*` (`*` any characters,
 `+` one), and `-ZTABLE` or `-ZTAB_LOG*` to leave tables out. Only transparent
@@ -521,134 +573,210 @@ the root of your view needs no namespace of theirs. The utilities are those
 of ui-toolkit (`z2ui5_cl_utk_util_context`), the popups, select-options and
 selection variants too.
 
-- **Application log** (`src/03`, `z2ui5_cl_asc_app_log`) - select-options with
-  selection variants for object, subobject, external number and user, and a
-  time span with a time on its first and on its last day; the list of log headers (`bal_search`). Choose a log and its
-  messages show below the list in ui-toolkit's message list
-  (`z2ui5_cl_utk_pop_log`, embedded) with a filter by type. Read-only.
-  `factory( i_object, i_subobject, i_id )` or the start parameters `object`,
-  `subobject`, `id` preset the selection and search at once. A chosen log
-  shows its own messages (read by its handle); the list shows the number of
-  messages of each log on Standard ABAP.
-  The mode **Condensed** works over the same selection: it reads the
-  messages of *every* log found (no cut at 500), and lists each distinct
-  message - message class, number, type, variables and text - once, with
-  its category (Error for E/A/X, Warning, Info, Success), how often it
-  occurs, in how many logs, and the first and the last of them. With
-  **Variables: Leave out** a message of a message class counts as the same
-  whatever its variables are (`HU 4711 is locked` and `HU 4712 is locked`
-  are one row, `HU &1 is locked`); filter the list by category or text and sort it by count,
-  category, text or message class, and **Export** saves the list as shown
-  as .xlsx with a last row for the total of the counts. Before it reads, it narrows the logs
-  down by transaction and program (several values with commas, `*` makes
-  a pattern, `A..B` an interval, a leading `!` excludes), problem class
-  (very important / important / less important / all - of the log, or with
-  **Class of: Each message** of every single message, where the utility
-  layer hands the class of a message over) and log mode (any /
-  dialog / batch / batch input) of the log header, and by the message types
-  checked - a log whose header counts no message of a type checked is not
-  read. The logs are read in packages (500 by default), the log memory is
-  freed after each. Transaction, program, problem class, log mode and the
-  counts come from `BALHDR` - Standard ABAP only; on ABAP Cloud those
-  fields are disabled and the message types are applied while condensing.
-  It takes the place of a SAP GUI report that condenses the messages of the
-  application log.
-- **Transport of copies** (`src/04`, `z2ui5_cl_asc_app_toc`) - the abap2UI5
-  app of [abapToC](https://github.com/Kaszub09/abapToC) by Marcin Kaszuba
-  (MIT licence), ported from its fork
-  [abap2UI5-addons/fork-abapToC](https://github.com/abap2UI5-addons/fork-abapToC)
-  onto the utilities of ui-toolkit. The requests of a number, owner and text
-  (released ones, transports of copies and tasks on request); per row or for
-  the selected rows: **create** a transport of copies (`tr_create` of type T,
-  `tr_copy_objects`), **+ release** (`tr_release`), **+ import** into every
-  system of the target or transport group (`tr_get_target_systems`,
-  `tr_import` through the RFC destination of the same name as the system -
-  `SYSTEM` or `SYSTEM.CLIENT`, as abapToC requires them in SM59 - waiting up to
-  the seconds set for the request to reach the import queue). The import
-  status of a new transport of copies in its target systems comes with
-  `tr_check_status`. The description of the new request: `ToC <request>`, the
-  original one, or a custom text asked in a text popup
-  (`z2ui5_cl_utk_pop_textedit`), numbered `#n` if wished - the logic of
-  `z2ui5_cl_asc_toc_descr`, abapToC's `zcl_zabap_toc_description` with its
-  unit tests. Standard ABAP only.
-- **Background jobs** (`src/05`, `z2ui5_cl_asc_app_job`) - select-options for
-  job name and user, the status check boxes of SM37 and a time span of the
-  start; the jobs newest first with their status (`job_search`). Choose a job
-  for its job log (`job_get_log`, shown with `z2ui5_cl_utk_pop_log`).
-  **Cancel Job** on a job that waits or runs aborts or deletes it after a
-  confirmation (`job_cancel`); **Schedule Job** asks for a report and opens
-  ui-toolkit's job popup (`z2ui5_cl_utk_pop_job`: now or at a time, once or
-  periodically). On **ABAP Cloud** there is no released API that lists
-  application jobs, so the list is the jobs you scheduled through the job
-  popup (`z2ui5_cl_utk_pop_job=>history_read( )`), each with its current
-  status (`job_get_status`) and whether it is finished
-  (`job_status_is_final`), with **Refresh**, **Cancel Job**, **Forget** (the
-  entry of the list - the job is not touched) and **Schedule Job**, which
-  asks for a job template. The hook is asked again for every job cancelled
-  (`JOB_CANCEL`) and scheduled (`JOB_SCHEDULE`).
-- **Change documents** (`src/06`, `z2ui5_cl_asc_app_chdoc`) - object class,
-  object id and time span; the changes newest first (`changdoc_read`) with
-  user, date, time, transaction, table, field, old and new value. Read-only.
-  `factory( i_objectclass, i_objectid )` or the start parameters
-  `objectclass` and `objectid` preset it.
-- **Number ranges** (`src/07`, `z2ui5_cl_asc_app_numrange`) - select-options
-  for the number range objects; their intervals (`numrange_get_intervals`):
-  subobject, interval, year, from, to, the current number, external, and how
-  much of a numeric interval is used (warning from 70 %, error from 90 %).
-  Read-only. Standard ABAP only.
-- **Lock entries** (`src/08`, `z2ui5_cl_asc_app_lock`) - the SM12 app of
-  [lock-manager](https://github.com/abap2UI5-addons/lock-manager), ported:
-  lock object (table), user and client with suggestions, a filter on the lock
-  argument (a part of it, or a pattern with `*`), **Refresh** with the filter
-  of the last search, and **Delete Selected** after a confirmation. The
-  entries deleted come from the server-side copy of the last read - only the
-  positions of the selected rows come from the browser. Standard ABAP only.
-- **Business documents** (`src/11`, `z2ui5_cl_asc_app_bds`) - transaction
-  OAOR: class name (with the classes of `BDS_LOCL` as suggestions), class
-  type (`OT`, `BO`, `CL`) and object key; without a key the objects of the
-  class that have documents are listed (`bds_list_keys`, at most 500) to
-  choose from. The documents of the object (`bds_list`) with file name,
-  description, MIME type, size and creation; **Open** shows an image below
-  the list and downloads any other file (`bds_read`), **Delete** removes the
-  selected ones after a confirmation (`bds_delete`). Every access goes
-  through the `bds_*` methods of ui-toolkit's `z2ui5_cl_utk_util_context`
-  (vendored from abap-util), which take a document id only as a document of
-  the object named. `factory( i_classname, i_classtype, i_object_key )` or
-  the start parameters `classname`, `classtype`, `object_key` preset it and
-  search at once. Standard ABAP only.
-- **tRFC and qRFC monitor** (`src/12`, `z2ui5_cl_asc_app_rfc`) - three lists
-  to switch between: the transactional RFC calls that are not through
-  (SM58: recorded and not yet sent, or failed - `trfc_search` by
-  destination, function, status, user and date), the outbound queues (SMQ1,
-  `qrfc_out_get_overview`) and the inbound queues (SMQ2,
-  `qrfc_in_get_overview`) with status, number of entries and error text,
-  selected by queue, destination and status. Choose a row for all its
-  fields. Read-only: nothing is restarted, reprocessed or deleted. Standard
-  ABAP only.
-- **IDocs** (`src/13`, `z2ui5_cl_asc_app_idoc`) - WE02 / WE05:
-  select-options for IDoc number, status, direction (1 outbound, 2 inbound),
-  message type and partner (sender or receiver), and the creation date; the
-  control records newest first with status, partners and times
-  (`idoc_search`). Choose an IDoc for its status records, oldest first, each
-  with its message (`idoc_get_status`). Read-only. Standard ABAP only.
-- **Short dumps** (`src/14`, `z2ui5_cl_asc_app_dump`) - the list of ST22:
-  the dumps of a date range and user, of all clients, newest first, with
-  runtime error, program, user and application server (`dump_search`).
-  Choose one for the fields the list has of it - the long text of a dump
-  stays in ST22. Read-only. Standard ABAP only.
-- **Approval inbox** (`src/15`, `z2ui5_cl_asc_app_inbox`) - the work items of
-  SAP Business Workflow in **your** inbox (`wf_get_worklist`), newest first.
-  Choose one for its description, the values of its container, the attached
-  objects and, for a user decision, its alternatives (`wf_get_detail`).
-  **Decide** with one of the alternatives and an optional note
-  (`wf_decide`) and **Complete** for an item that is no decision
-  (`wf_complete`) are confirmed first; **Reserve** / **Put Back**
-  (`wf_reserve`, `wf_release`) and **Forward** to a user (`wf_forward`) act
-  at once. After every action the inbox is read again; what the workflow
-  refuses is shown as its message. Before an action the item is looked up in
-  a fresh read of your worklist, and the hook is asked with the task of the
-  item (`INBOX_DECIDE`, `INBOX_RESERVE`, `INBOX_FORWARD`). The inbox of
-  another user is not offered. Standard ABAP only.
+### Application Log
+
+`z2ui5_cl_asc_app_log` (`src/03`).
+
+<img width="800" alt="Application Log: the logs of a selection and the messages of the log chosen" src="docs/img/log.png">
+
+Select-options with
+selection variants for object, subobject, external number and user, and a
+time span with a time on its first and on its last day; the list of log headers (`bal_search`). Choose a log and its
+messages show below the list in ui-toolkit's message list
+(`z2ui5_cl_utk_pop_log`, embedded) with a filter by type. Read-only.
+`factory( i_object, i_subobject, i_id )` or the start parameters `object`,
+`subobject`, `id` preset the selection and search at once. A chosen log
+shows its own messages (read by its handle); the list shows the number of
+messages of each log on Standard ABAP.
+The mode **Condensed** works over the same selection: it reads the
+messages of *every* log found (no cut at 500), and lists each distinct
+message - message class, number, type, variables and text - once, with
+its category (Error for E/A/X, Warning, Info, Success), how often it
+occurs, in how many logs, and the first and the last of them. With
+**Variables: Leave out** a message of a message class counts as the same
+whatever its variables are (`HU 4711 is locked` and `HU 4712 is locked`
+are one row, `HU &1 is locked`); filter the list by category or text and sort it by count,
+category, text or message class, and **Export** saves the list as shown
+as .xlsx with a last row for the total of the counts. Before it reads, it narrows the logs
+down by transaction and program (several values with commas, `*` makes
+a pattern, `A..B` an interval, a leading `!` excludes), problem class
+(very important / important / less important / all - of the log, or with
+**Class of: Each message** of every single message, where the utility
+layer hands the class of a message over) and log mode (any /
+dialog / batch / batch input) of the log header, and by the message types
+checked - a log whose header counts no message of a type checked is not
+read. The logs are read in packages (500 by default), the log memory is
+freed after each. Transaction, program, problem class, log mode and the
+counts come from `BALHDR` - Standard ABAP only; on ABAP Cloud those
+fields are disabled and the message types are applied while condensing.
+It takes the place of a SAP GUI report that condenses the messages of the
+application log.
+
+### Transport of Copies
+
+`z2ui5_cl_asc_app_toc` (`src/04`).
+
+<img width="800" alt="Transport of Copies: the requests of a selection with the actions create, release and import" src="docs/img/toc.png">
+
+The abap2UI5
+app of [abapToC](https://github.com/Kaszub09/abapToC) by Marcin Kaszuba
+(MIT licence), ported from its fork
+[abap2UI5-addons/fork-abapToC](https://github.com/abap2UI5-addons/fork-abapToC)
+onto the utilities of ui-toolkit. The requests of a number, owner and text
+(released ones, transports of copies and tasks on request); per row or for
+the selected rows: **create** a transport of copies (`tr_create` of type T,
+`tr_copy_objects`), **+ release** (`tr_release`), **+ import** into every
+system of the target or transport group (`tr_get_target_systems`,
+`tr_import` through the RFC destination of the same name as the system -
+`SYSTEM` or `SYSTEM.CLIENT`, as abapToC requires them in SM59 - waiting up to
+the seconds set for the request to reach the import queue). The import
+status of a new transport of copies in its target systems comes with
+`tr_check_status`. The description of the new request: `ToC <request>`, the
+original one, or a custom text asked in a text popup
+(`z2ui5_cl_utk_pop_textedit`), numbered `#n` if wished - the logic of
+`z2ui5_cl_asc_toc_descr`, abapToC's `zcl_zabap_toc_description` with its
+unit tests. Standard ABAP only.
+
+### Background Jobs
+
+`z2ui5_cl_asc_app_job` (`src/05`).
+
+<img width="800" alt="Background Jobs: the jobs of a selection with their status and Cancel Job" src="docs/img/job.png">
+
+Select-options for
+job name and user, the status check boxes of SM37 and a time span of the
+start; the jobs newest first with their status (`job_search`). Choose a job
+for its job log (`job_get_log`, shown with `z2ui5_cl_utk_pop_log`).
+**Cancel Job** on a job that waits or runs aborts or deletes it after a
+confirmation (`job_cancel`); **Schedule Job** asks for a report and opens
+ui-toolkit's job popup (`z2ui5_cl_utk_pop_job`: now or at a time, once or
+periodically). On **ABAP Cloud** there is no released API that lists
+application jobs, so the list is the jobs you scheduled through the job
+popup (`z2ui5_cl_utk_pop_job=>history_read( )`), each with its current
+status (`job_get_status`) and whether it is finished
+(`job_status_is_final`), with **Refresh**, **Cancel Job**, **Forget** (the
+entry of the list - the job is not touched) and **Schedule Job**, which
+asks for a job template. The hook is asked again for every job cancelled
+(`JOB_CANCEL`) and scheduled (`JOB_SCHEDULE`).
+
+### Change Documents
+
+`z2ui5_cl_asc_app_chdoc` (`src/06`).
+
+<img width="800" alt="Change Documents: the changes of an object with user, time, table, field, old and new value" src="docs/img/chdoc.png">
+
+Object class,
+object id and time span; the changes newest first (`changdoc_read`) with
+user, date, time, transaction, table, field, old and new value. Read-only.
+`factory( i_objectclass, i_objectid )` or the start parameters
+`objectclass` and `objectid` preset it.
+
+### Number Ranges
+
+`z2ui5_cl_asc_app_numrange` (`src/07`).
+
+<img width="800" alt="Number Ranges: the intervals of number range objects with how much of each is used" src="docs/img/numrange.png">
+
+Select-options
+for the number range objects; their intervals (`numrange_get_intervals`):
+subobject, interval, year, from, to, the current number, external, and how
+much of a numeric interval is used (warning from 70 %, error from 90 %).
+Read-only. Standard ABAP only.
+
+### Lock Entries
+
+`z2ui5_cl_asc_app_lock` (`src/08`).
+
+<img width="800" alt="Lock Entries: the lock entries of a selection with Refresh and Delete Selected" src="docs/img/lock.png">
+
+The SM12 app of
+[lock-manager](https://github.com/abap2UI5-addons/lock-manager), ported:
+lock object (table), user and client with suggestions, a filter on the lock
+argument (a part of it, or a pattern with `*`), **Refresh** with the filter
+of the last search, and **Delete Selected** after a confirmation. The
+entries deleted come from the server-side copy of the last read - only the
+positions of the selected rows come from the browser. Standard ABAP only.
+
+### Business Documents
+
+`z2ui5_cl_asc_app_bds` (`src/11`).
+
+<img width="800" alt="Business Documents: the documents of an object with Open and Delete" src="docs/img/bds.png">
+
+Transaction
+OAOR: class name (with the classes of `BDS_LOCL` as suggestions), class
+type (`OT`, `BO`, `CL`) and object key; without a key the objects of the
+class that have documents are listed (`bds_list_keys`, at most 500) to
+choose from. The documents of the object (`bds_list`) with file name,
+description, MIME type, size and creation; **Open** shows an image below
+the list and downloads any other file (`bds_read`), **Delete** removes the
+selected ones after a confirmation (`bds_delete`). Every access goes
+through the `bds_*` methods of ui-toolkit's `z2ui5_cl_utk_util_context`
+(vendored from abap-util), which take a document id only as a document of
+the object named. `factory( i_classname, i_classtype, i_object_key )` or
+the start parameters `classname`, `classtype`, `object_key` preset it and
+search at once. Standard ABAP only.
+
+### tRFC and qRFC Monitor
+
+`z2ui5_cl_asc_app_rfc` (`src/12`).
+
+<img width="800" alt="tRFC and qRFC Monitor: the tRFC calls that are not through, with status and error" src="docs/img/rfc.png">
+
+Three lists
+to switch between: the transactional RFC calls that are not through
+(SM58: recorded and not yet sent, or failed - `trfc_search` by
+destination, function, status, user and date), the outbound queues (SMQ1,
+`qrfc_out_get_overview`) and the inbound queues (SMQ2,
+`qrfc_in_get_overview`) with status, number of entries and error text,
+selected by queue, destination and status. Choose a row for all its
+fields. Read-only: nothing is restarted, reprocessed or deleted. Standard
+ABAP only.
+
+### IDocs
+
+`z2ui5_cl_asc_app_idoc` (`src/13`).
+
+<img width="800" alt="IDocs: the IDocs of a selection and the status records of the IDoc chosen" src="docs/img/idoc.png">
+
+WE02 / WE05:
+select-options for IDoc number, status, direction (1 outbound, 2 inbound),
+message type and partner (sender or receiver), and the creation date; the
+control records newest first with status, partners and times
+(`idoc_search`). Choose an IDoc for its status records, oldest first, each
+with its message (`idoc_get_status`). Read-only. Standard ABAP only.
+
+### Short Dumps
+
+`z2ui5_cl_asc_app_dump` (`src/14`).
+
+<img width="800" alt="Short Dumps: the short dumps of a date range with runtime error, program and user" src="docs/img/dump.png">
+
+The list of ST22:
+the dumps of a date range and user, of all clients, newest first, with
+runtime error, program, user and application server (`dump_search`).
+Choose one for the fields the list has of it - the long text of a dump
+stays in ST22. Read-only. Standard ABAP only.
+
+### Approval Inbox
+
+`z2ui5_cl_asc_app_inbox` (`src/15`).
+
+<img width="800" alt="Approval Inbox: the work items of the user and the detail of a user decision" src="docs/img/inbox.png">
+
+The work items of
+SAP Business Workflow in **your** inbox (`wf_get_worklist`), newest first.
+Choose one for its description, the values of its container, the attached
+objects and, for a user decision, its alternatives (`wf_get_detail`).
+**Decide** with one of the alternatives and an optional note
+(`wf_decide`) and **Complete** for an item that is no decision
+(`wf_complete`) are confirmed first; **Reserve** / **Put Back**
+(`wf_reserve`, `wf_release`) and **Forward** to a user (`wf_forward`) act
+at once. After every action the inbox is read again; what the workflow
+refuses is shown as its message. Before an action the item is looked up in
+a fresh read of your worklist, and the hook is asked with the task of the
+item (`INBOX_DECIDE`, `INBOX_RESERVE`, `INBOX_FORWARD`). The inbox of
+another user is not offered. Standard ABAP only.
 
 ## Authorization
 
@@ -810,6 +938,7 @@ npm run check:702       # a downported copy in build/702, abaplint 7.02 (the bra
 npm run check:abap2ui5  # abap2UI5-linter over apps and views
 npm run rename          # namespace rename check
 npm run unit            # the ABAP Unit tests on the transpiled runtime (CI: unit)
+npm run screenshots     # the screenshots of this page, docs/img (after npm run unit)
 ```
 
 ## Contributing
