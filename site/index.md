@@ -3,7 +3,7 @@ layout: home
 
 hero:
   name: "System Cockpit"
-  text: "SAP GUI admin tools in the browser - tables, table transfer, mass transport, application log, transports of copies, jobs, change documents, number ranges, locks and business documents."
+  text: "SAP GUI admin tools in the browser - tables, table transfer, mass transport, application log, transports of copies, jobs, change documents, number ranges, locks, business documents, tRFC/qRFC, IDocs, short dumps and the approval inbox."
   image:
     src: /logo.svg
     alt: abap2UI5 addons
@@ -23,6 +23,9 @@ features:
   - title: "Application log (SLG1) with the messages of a log, or the messages of all logs condensed with their count, on ABAP Cloud too"
   - title: "Transports of copies: create, release and import with one click (a port of abapToC)"
   - title: "Background jobs (SM37) with their job logs, change documents, number ranges (SNRO), lock entries (SM12) and business documents (OAOR)"
+  - title: "Background jobs on ABAP Cloud: the application jobs scheduled through the job popup, with status, cancel and schedule"
+  - title: "Interface monitor, read-only: tRFC and qRFC (SM58, SMQ1, SMQ2), IDocs with their status records (WE02), short dumps (ST22)"
+  - title: "Approval inbox (SBWP): decide, complete, reserve and forward your workflow items"
   - title: "An authorization hook, z2ui5_if_asc_auth, with defaults by transaction"
   - title: "Generic maintenance screen built from the table structure at runtime"
   - title: "Edit entries in a popup with value help from check tables, fixed values and search helps"
@@ -38,7 +41,7 @@ features:
 
 ## What it does
 
-The system cockpit brings admin tools of SAP GUI into the browser, each an app of its own that can be started alone or embedded into an app of yours: display and maintain tables, the application log, transports of copies, background jobs, change documents, number ranges, lock entries and business documents (OAOR). An authorization hook decides who may use which tool; the start page shows only the tools that work on the system.
+The system cockpit brings admin tools of SAP GUI into the browser, each an app of its own that can be started alone or embedded into an app of yours: display and maintain tables, the application log, transports of copies, background jobs, change documents, number ranges, lock entries, business documents (OAOR), the tRFC and qRFC monitor, IDocs, short dumps and the approval inbox of the workflow. An authorization hook decides who may use which tool; the start page shows only the tools that work on the system.
 
 For tables: choose a table and select its rows with select-options and saved selection variants, then display them (the classic SE16) or maintain them (the classic SM30): the maintenance lets you add, edit, copy and delete entries, with value helps from check tables, fixed values and search helps, and records the changes on a transport request. Both apps export the rows as XLSX, CSV or JSON; the maintenance imports such a file. The table transfer moves whole tables between systems: it exports the tables you name into one package and imports a package into the logon client, per table as insert, update or replacement. It reads the table's structure at runtime, so nothing has to be generated per table. It is for developers and admins who maintain customizing and Z tables, on ABAP Cloud as well as on Standard ABAP, including systems without SM30.
 
@@ -46,7 +49,7 @@ For tables: choose a table and select its rows with select-options and saved sel
 
 - abap2UI5
 - Standard ABAP on SAP NetWeaver AS ABAP 7.50 or higher (branch main); 7.02 - 7.40: the branch 702, with abap2UI5 and ui-toolkit from their 702 branches
-- ABAP Cloud: yes - the tables, the table transfer, the application log and the change documents; the mass transport, transports of copies, jobs, number ranges, locks and business documents need Standard ABAP
+- ABAP Cloud: yes - the tables, the table transfer, the application log, the change documents and the background jobs (the application jobs scheduled through the job popup); the mass transport, transports of copies, number ranges, locks, business documents, the tRFC/qRFC monitor, IDocs, short dumps and the approval inbox need Standard ABAP
 - abap2UI5-addons/ui-toolkit (select-options, layouts, value help, search help and transport request popup)
 
 ## Installation

@@ -14,8 +14,10 @@ installation needed.** The system cockpit is a start page with one tile per
 tool: display and maintain database tables, move tables to another system
 as a file, record all entries of many tables on a transport request, the
 application log (SLG1), transports of copies, background jobs (SM37), change documents, number
-ranges (SNRO), lock entries (SM12) and the documents of the Business
-Document Service (OAOR). Each tool is an app of its own, can be
+ranges (SNRO), lock entries (SM12), the documents of the Business
+Document Service (OAOR), the tRFC and qRFC monitor (SM58, SMQ1, SMQ2),
+IDocs (WE02), short dumps (ST22) and the approval inbox of the workflow
+(SBWP). Each tool is an app of its own, can be
 started alone and embedded into an app of yours, and asks an authorization
 hook before it shows or changes anything; the start page shows only the tools
 that work on the system and that the user may use.
@@ -113,11 +115,15 @@ Good for:
 | Mass Transport | `?app_start=z2ui5_cl_asc_app_mass_tr` | all entries of many tables on one transport request, after a test run - see [Mass transport](#mass-transport) | Standard |
 | Application Log | `?app_start=z2ui5_cl_asc_app_log` | the logs of an object, subobject, external number, user and time span; a log chosen shows its messages (SLG1); the mode Condensed lists each distinct message of all logs found once, with its category and count | Standard, Cloud |
 | Transport of Copies | `?app_start=z2ui5_cl_asc_app_toc` | create, release and import a transport of copies of a request, one or many at once | Standard |
-| Background Jobs | `?app_start=z2ui5_cl_asc_app_job` | the jobs of a name, user, status and time span, and the job log of one (SM37) | Standard |
+| Background Jobs | `?app_start=z2ui5_cl_asc_app_job` | the jobs of a name, user, status and time span, the job log of one, cancel a job, schedule a report (SM37); on ABAP Cloud the application jobs you scheduled through the job popup, with their status | Standard, Cloud |
 | Change Documents | `?app_start=z2ui5_cl_asc_app_chdoc` | the changes of an object of a change document object class: user, time, transaction, table, field, old and new value | Standard, Cloud |
 | Number Ranges | `?app_start=z2ui5_cl_asc_app_numrange` | the intervals of number range objects with their limits, the current number and how much is used (SNRO / SNUM) | Standard |
 | Lock Entries | `?app_start=z2ui5_cl_asc_app_lock` | the lock entries of a lock object, user, client and argument; delete the selected ones (SM12) | Standard |
 | Business Documents | `?app_start=z2ui5_cl_asc_app_bds` | the documents of an object of a BDS class: show an image, download any file, delete the selected ones (OAOR) | Standard |
+| tRFC and qRFC | `?app_start=z2ui5_cl_asc_app_rfc` | the tRFC calls that are not through, the outbound and the inbound qRFC queues with status and number of entries (SM58, SMQ1, SMQ2) - read-only | Standard |
+| IDocs | `?app_start=z2ui5_cl_asc_app_idoc` | the IDocs of a number, status, direction, message type, partner and date; an IDoc chosen shows its status records (WE02 / WE05) - read-only | Standard |
+| Short Dumps | `?app_start=z2ui5_cl_asc_app_dump` | the short dumps of a date range and user with runtime error and program (the list of ST22) - read-only | Standard |
+| Approval Inbox | `?app_start=z2ui5_cl_asc_app_inbox` | your work items of the workflow with description, container and attached objects; decide, complete, reserve, put back, forward (SBWP) | Standard |
 
 A tool that does not run on ABAP Cloud has no tile there, and says so when it
 is started by URL. Each package of `src` is one tool - see [Tools](#tools).
@@ -569,7 +575,17 @@ selection variants too.
   job name and user, the status check boxes of SM37 and a time span of the
   start; the jobs newest first with their status (`job_search`). Choose a job
   for its job log (`job_get_log`, shown with `z2ui5_cl_utk_pop_log`).
-  Read-only. Standard ABAP only - ABAP Cloud has application jobs instead.
+  **Cancel Job** on a job that waits or runs aborts or deletes it after a
+  confirmation (`job_cancel`); **Schedule Job** asks for a report and opens
+  ui-toolkit's job popup (`z2ui5_cl_utk_pop_job`: now or at a time, once or
+  periodically). On **ABAP Cloud** there is no released API that lists
+  application jobs, so the list is the jobs you scheduled through the job
+  popup (`z2ui5_cl_utk_pop_job=>history_read( )`), each with its current
+  status (`job_get_status`) and whether it is finished
+  (`job_status_is_final`), with **Refresh**, **Cancel Job**, **Forget** (the
+  entry of the list - the job is not touched) and **Schedule Job**, which
+  asks for a job template. The hook is asked again for every job cancelled
+  (`JOB_CANCEL`) and scheduled (`JOB_SCHEDULE`).
 - **Change documents** (`src/06`, `z2ui5_cl_asc_app_chdoc`) - object class,
   object id and time span; the changes newest first (`changdoc_read`) with
   user, date, time, transaction, table, field, old and new value. Read-only.
@@ -600,6 +616,39 @@ selection variants too.
   the object named. `factory( i_classname, i_classtype, i_object_key )` or
   the start parameters `classname`, `classtype`, `object_key` preset it and
   search at once. Standard ABAP only.
+- **tRFC and qRFC monitor** (`src/12`, `z2ui5_cl_asc_app_rfc`) - three lists
+  to switch between: the transactional RFC calls that are not through
+  (SM58: recorded and not yet sent, or failed - `trfc_search` by
+  destination, function, status, user and date), the outbound queues (SMQ1,
+  `qrfc_out_get_overview`) and the inbound queues (SMQ2,
+  `qrfc_in_get_overview`) with status, number of entries and error text,
+  selected by queue, destination and status. Choose a row for all its
+  fields. Read-only: nothing is restarted, reprocessed or deleted. Standard
+  ABAP only.
+- **IDocs** (`src/13`, `z2ui5_cl_asc_app_idoc`) - WE02 / WE05:
+  select-options for IDoc number, status, direction (1 outbound, 2 inbound),
+  message type and partner (sender or receiver), and the creation date; the
+  control records newest first with status, partners and times
+  (`idoc_search`). Choose an IDoc for its status records, oldest first, each
+  with its message (`idoc_get_status`). Read-only. Standard ABAP only.
+- **Short dumps** (`src/14`, `z2ui5_cl_asc_app_dump`) - the list of ST22:
+  the dumps of a date range and user, of all clients, newest first, with
+  runtime error, program, user and application server (`dump_search`).
+  Choose one for the fields the list has of it - the long text of a dump
+  stays in ST22. Read-only. Standard ABAP only.
+- **Approval inbox** (`src/15`, `z2ui5_cl_asc_app_inbox`) - the work items of
+  SAP Business Workflow in **your** inbox (`wf_get_worklist`), newest first.
+  Choose one for its description, the values of its container, the attached
+  objects and, for a user decision, its alternatives (`wf_get_detail`).
+  **Decide** with one of the alternatives and an optional note
+  (`wf_decide`) and **Complete** for an item that is no decision
+  (`wf_complete`) are confirmed first; **Reserve** / **Put Back**
+  (`wf_reserve`, `wf_release`) and **Forward** to a user (`wf_forward`) act
+  at once. After every action the inbox is read again; what the workflow
+  refuses is shown as its message. Before an action the item is looked up in
+  a fresh read of your worklist, and the hook is asked with the task of the
+  item (`INBOX_DECIDE`, `INBOX_RESERVE`, `INBOX_FORWARD`). The inbox of
+  another user is not offered. Standard ABAP only.
 
 ## Authorization
 
@@ -621,12 +670,19 @@ The default `z2ui5_cl_asc_auth`:
 | `TABLE_TRANSPORT` | the tool: may start `SE09`; a table: the change authorization of SM30 (`S_TABU_DIS` or `S_TABU_NAM` with activity 02, `S_TABU_CLI` for a cross-client table) - a table of SAP as well | refused - nothing is recorded on a request |
 | `LOG_DISPLAY` | may start `SLG1` (`S_TCODE`) | allowed |
 | `TOC_DISPLAY`, `TOC_CREATE` | may start `SE01` | refused - no transports of copies |
-| `JOB_DISPLAY` | may start `SM37` | refused |
+| `JOB_DISPLAY` | may start `SM37` | allowed - the jobs the user scheduled through the job popup |
+| `JOB_CANCEL` | `SM37` and `S_BTCH_JOB` with the job action `DELE` | allowed |
+| `JOB_SCHEDULE` | may start `SM36` | allowed |
 | `CHDOC_DISPLAY` | may start `SCDO` - the change document display RSSCD100 is a report without a transaction; SCDO, the transaction of the change document objects, exists on every release | allowed |
 | `NUMRANGE_DISPLAY` | may start `SNRO` | refused |
 | `LOCK_DISPLAY` | may start `SM12` | refused |
 | `LOCK_DELETE` | `SM12` and `S_ADMI_FCD` = `ENQA`, the check of SM12 | refused |
 | `BDS_DISPLAY`, `BDS_DELETE` | may start `OAOR` - the BDS checks `S_BDS_DS` on its own | refused |
+| `RFC_DISPLAY` | may start `SM58` | refused |
+| `IDOC_DISPLAY` | may start `WE02` | refused |
+| `DUMP_DISPLAY` | may start `ST22` | refused |
+| `INBOX_DISPLAY`, `INBOX_DECIDE`, `INBOX_RESERVE`, `INBOX_FORWARD` | may start `SBWP`; asked for the tool and again for each action with the task of the work item | refused |
+| `INBOX_OTHER_USER` | refused - no tool offers the inbox of another user; the action is there for a class of yours | refused |
 
 On ABAP Cloud there are no transaction codes: who may launch an app is
 decided by the business catalog that offers it. The start page shows a tile
@@ -644,6 +700,12 @@ check themselves. A class of yours adds what your system needs.
 * Application log, transports of copies, background jobs, change documents,
   number ranges, lock entries and business documents (OAOR) in the browser -
   see [Tools](#tools)
+* Background jobs on ABAP Cloud too: the application jobs scheduled through
+  the job popup with their status, cancel and schedule
+* Interface monitor, read-only: tRFC and qRFC (SM58, SMQ1, SMQ2), IDocs with
+  their status records (WE02) and short dumps (ST22)
+* Approval inbox: decide, complete, reserve and forward your workflow items
+  (`z2ui5_cl_asc_app_inbox`)
 * An authorization hook with defaults by transaction (`z2ui5_if_asc_auth`,
   `z2ui5_cl_asc_auth`)
 * Display the rows of any database table, with select-options, selection
