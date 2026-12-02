@@ -920,11 +920,10 @@ DATA key_set     TYPE temp11.
 
     DATA lv_contflag TYPE c LENGTH 1.
     DATA lv_option   TYPE c LENGTH 1.
+    DATA ls_info     TYPE z2ui5_cl_utk_util_context=>ty_s_ddic_table_info.
+    DATA ls_client   TYPE z2ui5_cl_utk_util_context=>ty_s_client_settings.
     DATA temp11 LIKE sy-subrc.
     DATA temp12 LIKE sy-subrc.
-    DATA lv_dd02l TYPE string.
-    DATA lv_t000 TYPE string.
-        DATA lv_where TYPE string.
 
     IF z2ui5_cl_utk_util_context=>check_abap_cloud( ) = abap_true.
       RETURN.
@@ -941,42 +940,18 @@ DATA key_set     TYPE temp11.
       RETURN.
     ENDIF.
 
-    " by name: neither T000 nor DD02L is released for ABAP Cloud, where the
-    " class has to compile as well
+    " customizing only (delivery class C or G) - application data is not
+    " what the client's change option is about. What cannot be read stays
+    " empty, and the save goes on as before
+    ls_info = z2ui5_cl_utk_util_context=>ddic_get_table_info( mv_table ).
+    lv_contflag = ls_info-contflag.
+    IF lv_contflag <> 'C' AND lv_contflag <> 'G'.
+      RETURN.
+    ENDIF.
 
-    lv_dd02l = `DD02L`.
-
-    lv_t000  = `T000`.
-    TRY.
-        " customizing only (delivery class C or G) - application data is
-        " not what the client's change option is about
-        SELECT SINGLE contflag
-          FROM (lv_dd02l)
-          WHERE tabname  = @mv_table
-            AND as4local = 'A'
-            AND as4vers  = '0000'
-          INTO @lv_contflag.
-        IF sy-subrc <> 0 OR ( lv_contflag <> 'C' AND lv_contflag <> 'G' ).
-          RETURN.
-        ENDIF.
-
-        " T000 is cross-client: its MANDT is the key to read, not the
-        " client handling of the statement - a dynamic condition, as for a
-        " dynamic table
-
-        lv_where = |MANDT = '{ sy-mandt }'|.
-        SELECT SINGLE cccoractiv
-          FROM (lv_t000)
-          WHERE (lv_where)
-          INTO @lv_option.
-        IF sy-subrc = 0.
-          result = lv_option.
-        ENDIF.
-
-      CATCH cx_root.
-        " not readable here - the save goes on as before
-        CLEAR result.
-    ENDTRY.
+    ls_client = z2ui5_cl_utk_util_context=>sys_get_client_settings( ).
+    lv_option = ls_client-cccoractiv.
+    result = lv_option.
 
   ENDMETHOD.
 
@@ -1355,18 +1330,13 @@ DATA state_snapshot TYPE temp13.
     z2ui5_cl_utk_util_context=>lock_call_function( EXPORTING val     = `ENQUEUE_E_TABLE`
                                                              t_param = get_lock_params( )
                                                    IMPORTING subrc   = lv_subrc
-                                                             message = lv_message ).
+                                                             message = lv_message
+                                                             owner   = lv_user ).
 
     CASE lv_subrc.
       WHEN 0.
       WHEN 1.
-        " the kernel names the user holding the lock in the first message
-        " variable; the util hands it on at the end of its message
-        lv_user = sy-msgv1.
-        IF lv_user IS INITIAL AND lv_message CS ` locked by `.
-          lv_user = substring_after( val = lv_message
-                                     sub = ` locked by ` ).
-        ENDIF.
+        " the util names the user holding the lock
         lv_own = sy-uname.
         IF condense( lv_user ) = condense( lv_own ).
           " the own lock of another session: a second browser tab, or the
