@@ -9,9 +9,6 @@ output
 .github/abaplint/rename_run.json
 /.rename_run.json
 .github/out/
-site/node_modules/
-site/.vitepress/cache/
-site/.vitepress/dist/
 build/
 # the abap2UI5 checkout npm run unit builds in
 .unit/
