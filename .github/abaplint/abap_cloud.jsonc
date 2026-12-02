@@ -20,7 +20,7 @@
       // ui-toolkit: the popups, the layouts and the select-options - its main
       // serves ABAP Cloud
       "url": "https://github.com/abap2UI5-addons/ui-toolkit",
-      "branch": "claude/exciting-goodall-7ikyun",
+      "branch": "main",
       "folder": "/ui-toolkit",
       "files": "/src/**/*.*"
     }

@@ -194,15 +194,11 @@ ui-toolkit's ajson copy.
   the job popup `z2ui5_cl_utk_pop_job` with its history
 
 ui-toolkit is pinned: `.github/deps.json` names its branch (`main`) and
-commit (2026-12-02: the branch `claude/exciting-goodall-7ikyun` and its
-commit `5ed0680`, which carry the job, interface and workflow methods the
-tools of `src/05` and `src/12`-`src/15` call - move the three places back to
-`main` and its commit once that branch is merged there. That ui-toolkit is
-written against the core's `main`, where `z2ui5_if_client~window_bind_tab`
-is gone: against the release 1.152.0 its client test double no longer
-compiles and `npm run rename` fails, so the core pin stands on `main` (`702`)
-until a core release without that method exists - then `core-pin.mjs set
-<tag>` again); the `"branch"` of the ui-toolkit dependency in
+commit. Since 2026-12-02 that ui-toolkit is written against the core's
+`main`, where `z2ui5_if_client~window_bind_tab` is gone: against the release
+1.152.0 its client test double no longer compiles and `npm run rename` fails,
+so the core pin stands on `main` (`702`) until a core release without that
+method exists - then `core-pin.mjs set <tag>` again; the `"branch"` of the ui-toolkit dependency in
 `abaplint.jsonc` and `abap_cloud.jsonc` names the same branch, or the CI
 template does not apply the pin (and a local run reads another commit),
 and CI (the shared CI template of abap2UI5-addons, reusable workflows in
@@ -216,7 +212,7 @@ written; `abap_702.jsonc` the copy `check-702.sh` downports (above).
 
 CI: `ci` (abaplint v750 and ABAP Cloud, the abap2UI5-linter, the rename
 check, the unit tests and `npm run check:702` - one job each), `ci-702`
-(writes and lints the branch `702`, above), `build-rename`, `deploy-pages`,
+(writes and lints the branch `702`, above), `build-rename`,
 `bump-deps` - each a call of the template - and `bump-core` (the core release
 pin, above).
 

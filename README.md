@@ -40,7 +40,7 @@ with customizing and Z tables, on ABAP Cloud as well as on Standard ABAP.
 > (`z2ui5_*_asc_*`), so it installs next to them - see
 > [Switching](#switching-from-table-maintenance-se16n-or-table-content-loader).
 
-> Part of [abap2UI5-addons](https://github.com/abap2UI5-addons) - addons and apps for [abap2UI5](https://github.com/abap2UI5/abap2UI5), installed with [abapGit](https://abapgit.org). Documentation: [abap2ui5-addons.github.io/app-system-cockpit](https://abap2ui5-addons.github.io/app-system-cockpit/).
+> Part of [abap2UI5-addons](https://github.com/abap2UI5-addons) - addons and apps for [abap2UI5](https://github.com/abap2UI5/abap2UI5), installed with [abapGit](https://abapgit.org).
 
 <img width="700" alt="Table maintenance with the entries of a database table" src="https://github.com/user-attachments/assets/51a1d7e5-ca7e-4359-9e12-39b00b3c11bf">
 
@@ -810,8 +810,6 @@ npm run check:702       # a downported copy in build/702, abaplint 7.02 (the bra
 npm run check:abap2ui5  # abap2UI5-linter over apps and views
 npm run rename          # namespace rename check
 npm run unit            # the ABAP Unit tests on the transpiled runtime (CI: unit)
-npm run site            # the GitHub Pages site (VitePress) into build/site
-npm run site:dev        # the same with the VitePress dev server
 ```
 
 ## Contributing
