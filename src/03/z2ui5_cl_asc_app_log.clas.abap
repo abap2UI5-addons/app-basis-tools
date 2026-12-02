@@ -1597,22 +1597,35 @@ CLASS z2ui5_cl_asc_app_log IMPLEMENTATION.
 
       list->ele( `columns`
           )->ele( `Column`
+              )->a( n = `width` v = `7rem`
               )->tag( `Text`
                   )->a( n = `text` v = `Date`
           )->end(
           )->ele( `Column`
+              )->a( n = `width`          v = `6rem`
+              )->a( n = `minScreenWidth` v = `Tablet`
+              )->a( n = `demandPopin`    b = abap_true
               )->tag( `Text`
                   )->a( n = `text` v = `Time`
           )->end(
           )->ele( `Column`
+              )->a( n = `width`          v = `8rem`
+              )->a( n = `minScreenWidth` v = `Tablet`
+              )->a( n = `demandPopin`    b = abap_true
               )->tag( `Text`
                   )->a( n = `text` v = `User`
           )->end(
           )->ele( `Column`
+              )->a( n = `width`          v = `12rem`
+              )->a( n = `minScreenWidth` v = `Tablet`
+              )->a( n = `demandPopin`    b = abap_true
               )->tag( `Text`
                   )->a( n = `text` v = `Object`
           )->end(
           )->ele( `Column`
+              )->a( n = `width`          v = `12rem`
+              )->a( n = `minScreenWidth` v = `Desktop`
+              )->a( n = `demandPopin`    b = abap_true
               )->tag( `Text`
                   )->a( n = `text` v = `Subobject`
           )->end(
@@ -1621,8 +1634,11 @@ CLASS z2ui5_cl_asc_app_log IMPLEMENTATION.
                   )->a( n = `text` v = `External ID`
           )->end(
           )->ele( `Column`
-              )->a( n = `hAlign`  v = `End`
-              )->a( n = `visible` b = lv_counted
+              )->a( n = `width`          v = `6rem`
+              )->a( n = `hAlign`         v = `End`
+              )->a( n = `visible`        b = lv_counted
+              )->a( n = `minScreenWidth` v = `Tablet`
+              )->a( n = `demandPopin`    b = abap_true
               )->tag( `Text`
                   )->a( n = `text` v = `Messages` ).
 

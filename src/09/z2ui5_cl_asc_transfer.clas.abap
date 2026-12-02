@@ -1148,7 +1148,7 @@ CLASS z2ui5_cl_asc_transfer IMPLEMENTATION.
           IF <target> IS NOT ASSIGNED.
             CONTINUE.
           ENDIF.
-          ls_column-kind = cl_abap_typedescr=>describe_by_data( <target> )->type_kind.
+          ls_column-kind = z2ui5_cl_utk_util_context=>rtti_get_type_kind( <target> ).
           INSERT ls_column INTO TABLE lt_column.
         ENDLOOP.
         CONTINUE.
@@ -1446,7 +1446,6 @@ CLASS z2ui5_cl_asc_transfer IMPLEMENTATION.
       END OF ty_s_dd02l.
 
     DATA lv_name TYPE string.
-    DATA lo_type TYPE REF TO cl_abap_typedescr.
     DATA lt_comp TYPE abap_component_tab.
     DATA ls_comp TYPE abap_componentdescr.
     DATA lt_dfies TYPE z2ui5_cl_utk_util_context=>ty_t_dfies.
@@ -1465,14 +1464,15 @@ CLASS z2ui5_cl_asc_transfer IMPLEMENTATION.
       RETURN.
     ENDIF.
 
-    " type_not_found is a classic exception - the functional call dumps
-    cl_abap_typedescr=>describe_by_name( EXPORTING  p_name         = lv_name
-                                         RECEIVING  p_descr_ref    = lo_type
-                                         EXCEPTIONS type_not_found = 1
-                                                    OTHERS         = 2 ).
-    IF sy-subrc <> 0 OR lo_type->kind <> cl_abap_typedescr=>kind_struct.
-      RETURN.
-    ENDIF.
+    " the util raises where there is no type of that name
+    TRY.
+        IF z2ui5_cl_utk_util_context=>rtti_describe_by_name( lv_name )->kind
+            <> z2ui5_cl_utk_util_context=>cv_typedescr_kind_struct.
+          RETURN.
+        ENDIF.
+      CATCH cx_root.
+        RETURN.
+    ENDTRY.
 
     " a structure, an append or a view of the dictionary is no table to
     " read rows from and write rows to. By name: DD02L is not released for
@@ -1506,7 +1506,7 @@ CLASS z2ui5_cl_asc_transfer IMPLEMENTATION.
     ENDTRY.
 
     LOOP AT lt_comp INTO ls_comp.
-      IF ls_comp-type IS NOT BOUND OR ls_comp-type->kind <> cl_abap_typedescr=>kind_elem.
+      IF ls_comp-type IS NOT BOUND OR ls_comp-type->kind <> z2ui5_cl_utk_util_context=>cv_typedescr_kind_elem.
         CONTINUE.
       ENDIF.
       CLEAR ls_field.
@@ -1537,7 +1537,7 @@ CLASS z2ui5_cl_asc_transfer IMPLEMENTATION.
       result-client_dependent = ls_dd02l-clidep.
     ELSEIF <field>-is_key = abap_true AND <field>-inttype = `C`
         AND ( <field>-name = `CLIENT` OR <field>-name = `MANDT` )
-        AND <field>-length = 3 * cl_abap_char_utilities=>charsize.
+        AND <field>-length = 3 * z2ui5_cl_utk_util_context=>cv_char_util_charsize.
       result-client_dependent = abap_true.
     ENDIF.
     <field>-is_client = result-client_dependent.
