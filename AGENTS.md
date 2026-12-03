@@ -165,10 +165,12 @@ activate, and with a dynamic `FROM` or `WHERE` an `INTO` in the middle is
 the warning *Possible runtime error: INTO/APPENDING clause should be at the
 end of the SELECT*. abaplint reports neither (ui-toolkit's AGENTS.md has the
 case, 2026-11-30); the 702 downport writes the classic order from this form.
-The three statements with `BYPASSING BUFFER` (the maintenance's `get_data`
-and `get_db_rows`, the transfer's `read_rows`) keep `INTO` behind `FROM` and
-so the warning: where the addition goes once `INTO` stands last is not
-settled for the 702 downport.
+**No `BYPASSING BUFFER`.** With `INTO` last, a newer release wants the
+addition in the clause `OPTIONS` (warning *The addition "BYPASSING" has to
+be used in the clause OPTIONS*), which 7.50 - 7.58 and abaplint's v750 do
+not know; no form is right on every release. The maintenance (`get_data`,
+`get_db_rows`) and the transfer (`read_rows`) read a buffered table through
+its buffer (2026-12-03).
 
 **A linter directive goes behind the declaration**, not between an ABAP Doc
 block and it: `DATA mo_parent_view ... . " abap2ui5lint-disable-line <rule> --
@@ -181,8 +183,7 @@ are off (`abap2ui5lint.jsonc`): the code still carries `boolc( )` and
 
 Names the 702 downport trips over - learned here: a variable named `format`
 or `export` (the downport writes `format = ...`, read as the FORMAT
-statement), a parameter named `table` or `where`, and `BYPASSING BUFFER`
-behind `ORDER BY` (keep it right after `FROM`).
+statement), and a parameter named `table` or `where`.
 
 `mo_parent_view` of `z2ui5_cl_asc_app_maint` is the embedding contract: a view cluster hands
 over **the element this app renders into**, normally the `sap.m.Page`. It used
