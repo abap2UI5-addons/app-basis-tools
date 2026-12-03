@@ -309,10 +309,11 @@ CLASS z2ui5_cl_asc_app_dump IMPLEMENTATION.
                   )->a( n = `text`  v = `From`
                   )->a( n = `class` v = `sapUiTinyMarginEnd`
               )->tag( `DatePicker`
-                  )->a( n = `value`       v = client->_bind( mv_date_from )
-                  )->a( n = `valueFormat` v = `yyyyMMdd`
-                  )->a( n = `width`       v = `12rem`
-                  )->a( n = `class`       v = `sapUiSmallMarginEnd`
+                  )->a( n = `value`         v = client->_bind( mv_date_from )
+                  )->a( n = `valueFormat`   v = `yyyyMMdd`
+                  )->a( n = `displayFormat` v = `medium`
+                  )->a( n = `width`         v = `12rem`
+                  )->a( n = `class`         v = `sapUiSmallMarginEnd`
           )->end(
           )->ele( `HBox`
               )->a( n = `alignItems` v = `Center`
@@ -321,10 +322,11 @@ CLASS z2ui5_cl_asc_app_dump IMPLEMENTATION.
                   )->a( n = `text`  v = `To`
                   )->a( n = `class` v = `sapUiTinyMarginEnd`
               )->tag( `DatePicker`
-                  )->a( n = `value`       v = client->_bind( mv_date_to )
-                  )->a( n = `valueFormat` v = `yyyyMMdd`
-                  )->a( n = `width`       v = `12rem`
-                  )->a( n = `class`       v = `sapUiSmallMarginEnd`
+                  )->a( n = `value`         v = client->_bind( mv_date_to )
+                  )->a( n = `valueFormat`   v = `yyyyMMdd`
+                  )->a( n = `displayFormat` v = `medium`
+                  )->a( n = `width`         v = `12rem`
+                  )->a( n = `class`         v = `sapUiSmallMarginEnd`
           )->end(
           )->tag( `Button`
               )->a( n = `text`  v = `Search`
