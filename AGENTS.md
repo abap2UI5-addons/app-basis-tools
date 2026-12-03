@@ -238,7 +238,7 @@ method exists - then `core-pin.mjs set <tag>` again; the `"branch"` of the ui-to
 `abaplint.jsonc` and `abap_cloud.jsonc` names the same branch, or the CI
 template does not apply the pin (and a local run reads another commit),
 and CI (the shared CI template of abap2UI5-addons, reusable workflows in
-[rap-ext](https://github.com/abap2UI5-addons/rap-ext/blob/main/.github/ci/README.md))
+[rap-runtime](https://github.com/abap2UI5-addons/rap-runtime/blob/main/.github/ci/README.md))
 resolves it there - in every abaplint config, in the rename and in
 `npm run unit`. `bump-deps` moves the pin monthly, in its one pull request;
 the weekly run of `ci` checks its tip, so an upstream rename is still noticed
