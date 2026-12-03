@@ -54,11 +54,11 @@ const CONFIG = {
   // copied into <abap2UI5>/src/<into>/: entries relative to <from>/src
   packages: [
     { into: "zz_ui_kit", from: path.join(WORK, "ui-kit"), entries: ["."] },
-    { into: "zz_app_system_cockpit", from: ROOT, entries: ["."] },
+    { into: "zz_app_basis_tools", from: ROOT, entries: ["."] },
   ],
   // folders earlier versions of this script copied into <abap2UI5>/src/ -
   // removed, so a checkout made by one of them holds no second copy
-  stale: ["zz_app_table_cockpit"],
+  stale: ["zz_app_table_cockpit", "zz_app_system_cockpit"],
 };
 
 // the sibling addons at the commit .github/deps.json pins - the same pins

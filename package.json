@@ -1,5 +1,5 @@
 {
-  "name": "abap2ui5-app-system-cockpit",
+  "name": "abap2ui5-app-basis-tools",
   "private": true,
   "version": "1.0.0",
   "description": "SAP GUI admin tools in the browser: tables, application log, transports of copies, jobs, change documents, number ranges, locks, tRFC/qRFC, IDocs, short dumps and the approval inbox.",
@@ -19,13 +19,13 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/abap2UI5-addons/app-system-cockpit.git"
+    "url": "git+https://github.com/abap2UI5-addons/app-basis-tools.git"
   },
   "license": "MIT",
   "bugs": {
-    "url": "https://github.com/abap2UI5-addons/app-system-cockpit/issues"
+    "url": "https://github.com/abap2UI5-addons/app-basis-tools/issues"
   },
-  "homepage": "https://github.com/abap2UI5-addons/app-system-cockpit#readme",
+  "homepage": "https://github.com/abap2UI5-addons/app-basis-tools#readme",
   "devDependencies": {
     "@abap2ui5/linter": "^0.13.0",
     "@abap2ui5/linter-render": "^0.13.0",
