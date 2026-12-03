@@ -24,7 +24,7 @@
       // ui-toolkit: the popups, the layouts and the select-options - the
       // branch and commit .github/deps.json pins (back to main once merged)
       "url": "https://github.com/abap2UI5-addons/ui-toolkit",
-      "branch": "claude/exciting-goodall-7ikyun",
+      "branch": "main",
       "folder": "/ui-toolkit",
       "files": "/src/**/*.*"
     }
