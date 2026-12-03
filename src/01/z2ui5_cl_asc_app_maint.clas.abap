@@ -132,6 +132,17 @@ CLASS z2ui5_cl_asc_app_maint DEFINITION
       RETURNING
         VALUE(result) TYPE abap_component_tab.
 
+    "! The minScreenWidth of the column at this position among the visible
+    "! ones: the first two are always shown, each further one from a page
+    "! width of 160px per column on (the third from 480px, the eighth from
+    "! 1280px) - below it the column moves under its row (demandPopin). What
+    "! sap.m.Table's autoPopinMode does from UI5 1.76 on, which 1.71 has not
+    CLASS-METHODS column_min_screen_width
+      IMPORTING
+        position      TYPE i
+      RETURNING
+        VALUE(result) TYPE string.
+
   PROTECTED SECTION.
     TYPES:
       BEGIN OF ty_s_keys,
@@ -1684,6 +1695,14 @@ DATA state_snapshot TYPE temp13.
 
   ENDMETHOD.
 
+  METHOD column_min_screen_width.
+
+    IF position > 2.
+      result = |{ position * 160 }px|.
+    ENDIF.
+
+  ENDMETHOD.
+
   METHOD render_table.
 
     FIELD-SYMBOLS <tab> TYPE data.
@@ -1693,6 +1712,8 @@ DATA state_snapshot TYPE temp13.
     DATA temp36 LIKE LINE OF mo_layout->ms_layout-t_layout.
     DATA layout LIKE REF TO temp36.
       DATA lv_index LIKE sy-tabix.
+      DATA lv_position TYPE i.
+      DATA lv_min_width TYPE string.
     DATA cells TYPE REF TO z2ui5_cl_ui5_view_builder.
         DATA sub_col TYPE string.
         DATA index TYPE i.
@@ -1711,7 +1732,6 @@ DATA state_snapshot TYPE temp13.
                       )->a( n = `growingThreshold` v = '100'
                       )->a( n = `width` v = 'auto'
                       )->a( n = `sticky` v = `ColumnHeaders`
-                      )->a( n = `autoPopinMode` b = abap_true
                       )->a( n = `items` v = client->_bind( <tab> )
                       )->a( n = `headerText` t = mv_table ).
 
@@ -1724,7 +1744,6 @@ DATA state_snapshot TYPE temp13.
                         )->tag( `SearchField`
                         )->a( n = `value` v = client->_bind( mv_search_value )
                         )->a( n = `search` v = client->_event( 'BUTTON_SEARCH' )
-                        )->a( n = `change` v = client->_event( 'BUTTON_SEARCH' )
                         )->a( n = `id` v = `SEARCH`
                         )->a( n = `width` v = '17.5rem' ).
 
@@ -1740,8 +1759,16 @@ DATA state_snapshot TYPE temp13.
     LOOP AT mo_layout->ms_layout-t_layout REFERENCE INTO layout.
 
       lv_index = sy-tabix.
+      " the position among the columns shown decides from which page width
+      " on a column stays in the row
+      IF layout->visible = abap_true.
+        lv_position = lv_position + 1.
+      ENDIF.
+      lv_min_width = column_min_screen_width( lv_position ).
 
       columns->ele( `Column`
+          )->a( n = `minScreenWidth` t = lv_min_width
+          )->a( n = `demandPopin` b = boolc( lv_min_width IS NOT INITIAL )
           )->a( n = `visible` v = client->_bind( val       = layout->visible
                                                         tab       = mo_layout->ms_layout-t_layout
                                                         tab_index = lv_index )
@@ -1980,7 +2007,7 @@ DATA state_snapshot TYPE temp13.
         )->a( n = `enabled` v = client->_bind( mv_change_active )
         )->a( n = `text` v = get_txt( roll = 'SICHERN' fallback = `Save` )
         )->a( n = `press` v = client->_event( 'BUTTON_SAVE' )
-        )->a( n = `type` v = 'Success' ).
+        )->a( n = `type` v = 'Emphasized' ).
 
 
     menu = footer->ele( `MenuButton`

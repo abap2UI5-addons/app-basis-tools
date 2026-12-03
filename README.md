@@ -462,6 +462,8 @@ per table:
 | **Insert + update** | as before, and the rows whose key exists are overwritten with the values of the package (`MODIFY`) |
 | **Replace all** | as before, and the rows of the table that are not in the package are deleted - the table is then the one of the package. Not offered for a package that holds a part of the rows (`WHERE`) |
 
+<img width="800" alt="Table Transfer: the tables of an uploaded package with their rows, the mode per table and the result of the test run" src="docs/img/transfer_import.png">
+
 A change of the mode is tested again at once. **Import** then writes all
 tables in one LUW - all of them, or none.
 

@@ -66,6 +66,10 @@ the same pages as a phone shows them, into a folder that is not committed -
 look at a list there too when its columns changed: what does not fit pops in
 under the row (`minScreenWidth` / `demandPopin` of the column).
 
+`UI5_SRC=https://sdk.openui5.org/1.71.80/resources/sap-ui-core.js` renders
+with the oldest release the tools support - look there when a control or a
+layout changed.
+
 The clock of the run is fixed (`NOW` in the data file), so an image changes
 only where its view or its demo data did. A new tool gets an entry in `TOOLS`
 of the script, a stub for each util method it reads with, and its picture in

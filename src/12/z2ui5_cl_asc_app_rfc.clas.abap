@@ -368,8 +368,14 @@ CLASS z2ui5_cl_asc_app_rfc IMPLEMENTATION.
     ENDIF.
 
     ls_variant-handle01 = `ZASC_RFC`.
+    " the Name column of the select-options: a label, the field under it
     mo_filter = z2ui5_cl_utk_var_filter=>factory_by_data( val       = ls_sel
-                                                          s_variant = ls_variant ).
+                                                          s_variant = ls_variant
+                                                          t_label   = VALUE #( ( name = `DEST`     label = `Destination` )
+                                                                                ( name = `FUNCTION` label = `Function Module` )
+                                                                                ( name = `STATUS`   label = `Status` )
+                                                                                ( name = `USER`     label = `User` )
+                                                                                ( name = `QUEUE`    label = `Queue` ) ) ).
     mo_filter->ms_result-tab_name = `RFC Calls and Queues`.
 
     mv_mode = cs_mode-trfc.
@@ -596,25 +602,35 @@ CLASS z2ui5_cl_asc_app_rfc IMPLEMENTATION.
                   )->a( n = `text` v = `Inbound Queues (SMQ2)` ).
 
       IF mv_mode = cs_mode-trfc.
+        " a label and its pickers wrap together on a narrow page
         content->ele( `HBox`
             )->a( n = `alignItems` v = `Center`
+            )->a( n = `wrap`       v = `Wrap`
             )->a( n = `class`      v = `sapUiTinyMarginTop`
-            )->tag( `Label`
-                )->a( n = `text`  v = `Called from`
-                )->a( n = `class` v = `sapUiTinyMarginEnd`
-            )->tag( `DatePicker`
-                )->a( n = `value`       v = client->_bind( mv_date_from )
-                )->a( n = `valueFormat` v = `yyyyMMdd`
-                )->a( n = `width`       v = `12rem`
-                )->a( n = `class`       v = `sapUiSmallMarginEnd`
-            )->tag( `Label`
-                )->a( n = `text`  v = `To`
-                )->a( n = `class` v = `sapUiTinyMarginEnd`
-            )->tag( `DatePicker`
-                )->a( n = `value`       v = client->_bind( mv_date_to )
-                )->a( n = `valueFormat` v = `yyyyMMdd`
-                )->a( n = `width`       v = `12rem`
-                )->a( n = `class`       v = `sapUiSmallMarginEnd`
+            )->ele( `HBox`
+                )->a( n = `alignItems` v = `Center`
+                )->a( n = `wrap`       v = `Wrap`
+                )->tag( `Label`
+                    )->a( n = `text`  v = `Called from`
+                    )->a( n = `class` v = `sapUiTinyMarginEnd`
+                )->tag( `DatePicker`
+                    )->a( n = `value`       v = client->_bind( mv_date_from )
+                    )->a( n = `valueFormat` v = `yyyyMMdd`
+                    )->a( n = `width`       v = `12rem`
+                    )->a( n = `class`       v = `sapUiSmallMarginEnd`
+            )->end(
+            )->ele( `HBox`
+                )->a( n = `alignItems` v = `Center`
+                )->a( n = `wrap`       v = `Wrap`
+                )->tag( `Label`
+                    )->a( n = `text`  v = `To`
+                    )->a( n = `class` v = `sapUiTinyMarginEnd`
+                )->tag( `DatePicker`
+                    )->a( n = `value`       v = client->_bind( mv_date_to )
+                    )->a( n = `valueFormat` v = `yyyyMMdd`
+                    )->a( n = `width`       v = `12rem`
+                    )->a( n = `class`       v = `sapUiSmallMarginEnd`
+            )->end(
             )->tag( `Button`
                 )->a( n = `text`  v = `Search`
                 )->a( n = `icon`  v = `sap-icon://search`
@@ -690,7 +706,7 @@ CLASS z2ui5_cl_asc_app_rfc IMPLEMENTATION.
                 )->a( n = `text` v = `Destination`
         )->end(
         )->ele( `Column`
-            )->a( n = `width` v = `7rem`
+            )->a( n = `width` v = `6rem`
             )->tag( `Text`
                 )->a( n = `text` v = `Status`
         )->end(
@@ -763,7 +779,7 @@ CLASS z2ui5_cl_asc_app_rfc IMPLEMENTATION.
                 )->a( n = `text` v = `Destination`
         )->end(
         )->ele( `Column`
-            )->a( n = `width` v = `7rem`
+            )->a( n = `width` v = `6rem`
             )->tag( `Text`
                 )->a( n = `text` v = `Status`
         )->end(

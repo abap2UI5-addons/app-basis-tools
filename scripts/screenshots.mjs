@@ -44,6 +44,7 @@
  */
 import { createRequire } from "node:module";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { CLIENT, NOW, STUBS, SYSTEM, USER, prepare } from "./screenshots-data.mjs";
@@ -195,12 +196,23 @@ async function launch() {
 }
 
 const settle = async (page) => {
-  await page.waitForLoadState("networkidle");
+  // not fatal: after a download (transfer_import) the page now and then
+  // never reports the network as idle although the roundtrip is through -
+  // what decides is the busy indicator below
+  await page.waitForLoadState("networkidle", { timeout: 10000 }).catch(() => {});
   await page.waitForFunction(() => {
     const core = window.sap?.ui?.getCore?.();
     if (!core || !document.querySelector(".sapMPage, .sapMDialog")) return false;
     const busy = [...document.querySelectorAll(".sapUiLocalBusyIndicator, #sapUiBusyIndicator")];
-    return !busy.some((el) => el.offsetParent !== null && getComputedStyle(el).visibility !== "hidden");
+    // shown: laid out, with a size and not transparent. OpenUI5 1.71 keeps
+    // the closed global indicator in the page - visible by its style, but
+    // 0 x 0 and its animation at opacity 0
+    const shown = (el) => {
+      const box = el.getBoundingClientRect();
+      const style = getComputedStyle(el);
+      return el.offsetParent !== null && box.width > 0 && box.height > 0 && style.visibility !== "hidden" && style.opacity !== "0";
+    };
+    return !busy.some(shown);
   });
   await page.waitForTimeout(500);
 };
@@ -261,6 +273,34 @@ const TOOLS = [
     steps: async (a) => {
       await a.page.locator("textarea").fill("ZDEMO_PLANT\nZDEMO_PLANT_T WHERE SPRAS = 'E'\nZDEMO_SHIP_COND");
       await a.press("Check");
+    },
+  },
+  {
+    // the import list: the package the Export tab downloads is uploaded
+    // again - the same tables, so the test run finds every row unchanged
+    name: "transfer_import",
+    app: "z2ui5_cl_asc_app_transfer",
+    steps: async (a) => {
+      await a.page.locator("textarea").fill("ZDEMO_PLANT\nZDEMO_PLANT_T\nZDEMO_SHIP_COND");
+      await a.press("Check");
+      // the click alone, the page settles once the download has arrived
+      const [download] = await Promise.all([
+        a.page.waitForEvent("download"),
+        a.page.locator(".sapMBtn", { hasText: /^\s*Export\s*$/ }).click(),
+      ]);
+      // under a name without the second of the run - the page shows the name
+      const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "asc-screenshots-")), `transfer_${SYSTEM}_${CLIENT}_demo.zip`);
+      await download.saveAs(file);
+      await a.settle();
+      await a.page.locator(".sapMITBFilter", { hasText: "Import" }).click();
+      await a.settle();
+      await a.press("Upload Package");
+      await a.page.locator(".sapMDialog input[type=file]").setInputFiles(file);
+      await a.settle();
+      await a.page.locator(".sapMDialog .sapMBtnEmphasized").click();
+      await a.settle();
+      fs.rmSync(path.dirname(file), { recursive: true, force: true });
+      await a.press("Test Run");
     },
   },
   {
