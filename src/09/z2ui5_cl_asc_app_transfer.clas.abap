@@ -1289,27 +1289,31 @@ CLASS z2ui5_cl_asc_app_transfer IMPLEMENTATION.
         " run move under the row below a tablet, the mode - three buttons,
         " 18rem - below a desktop. The names of the modes are one word each:
         " popped in on a phone the three share some 300px, and "Insert +
-        " update" was cut to "Insert + up..."
+        " update" was cut to "Insert + up...". The test run has 20rem, the
+        " width of "0 new, 0 changed, 0 deleted, 7 unchanged", and the counts
+        " 8rem with headers of two words: on OpenUI5 1.71 at 1280px the
+        " result of the test run and "Rows in Package" (6rem) broke onto two
+        " lines
         list->ele( `columns`
             )->ele( `Column`
                 )->tag( `Text`
                     )->a( n = `text` v = `Table`
             )->end(
             )->ele( `Column`
-                )->a( n = `width`          v = `6rem`
+                )->a( n = `width`          v = `8rem`
                 )->a( n = `hAlign`         v = `End`
                 )->a( n = `minScreenWidth` v = `Tablet`
                 )->a( n = `demandPopin`    b = abap_true
                 )->tag( `Text`
-                    )->a( n = `text` v = `Rows in Package`
+                    )->a( n = `text` v = `Package Rows`
             )->end(
             )->ele( `Column`
-                )->a( n = `width`          v = `6rem`
+                )->a( n = `width`          v = `8rem`
                 )->a( n = `hAlign`         v = `End`
                 )->a( n = `minScreenWidth` v = `Tablet`
                 )->a( n = `demandPopin`    b = abap_true
                 )->tag( `Text`
-                    )->a( n = `text` v = `Rows in Table`
+                    )->a( n = `text` v = `Table Rows`
             )->end(
             )->ele( `Column`
                 )->a( n = `width`          v = `18rem`
@@ -1319,6 +1323,7 @@ CLASS z2ui5_cl_asc_app_transfer IMPLEMENTATION.
                     )->a( n = `text` v = `Mode`
             )->end(
             )->ele( `Column`
+                )->a( n = `width`          v = `20rem`
                 )->a( n = `minScreenWidth` v = `Tablet`
                 )->a( n = `demandPopin`    b = abap_true
                 )->tag( `Text`

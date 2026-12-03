@@ -1020,8 +1020,14 @@ CLASS z2ui5_cl_asc_app_job IMPLEMENTATION.
       INSERT `${JOBNAME}` INTO TABLE lt_arg.
       INSERT `${JOBCOUNT}` INTO TABLE lt_arg.
 
+      " the hint in a text of its own, which wraps - in the header of the
+      " list it was cut on a phone
+      content->tag( `Text`
+          )->a( n = `text`  v = `Choose a job for its job log.`
+          )->a( n = `class` v = `sapUiSmallMarginTop` ).
+
       list = content->ele( `Table`
-          )->a( n = `headerText` v = `Jobs - choose one for its job log`
+          )->a( n = `headerText` v = `Jobs`
           )->a( n = `noDataText` v = `No jobs - choose a selection and press Search`
           )->a( n = `growing`    b = abap_true
           )->a( n = `items`      v = client->_bind( mt_row ) ).
