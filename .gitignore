@@ -13,7 +13,7 @@ build/
 # the abap2UI5 checkout npm run unit builds in
 .unit/
 
-# the shared CI template: the sibling checkouts of pin-deps.mjs (rap-ext
+# the shared CI template: the sibling checkouts of pin-deps.mjs (rap-runtime
 # .github/ci/README.md) and the folders it fills
 .deps/
 .ci-template/
