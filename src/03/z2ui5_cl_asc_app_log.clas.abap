@@ -1493,10 +1493,11 @@ CLASS z2ui5_cl_asc_app_log IMPLEMENTATION.
                   )->a( n = `text`  v = `From`
                   )->a( n = `class` v = `sapUiTinyMarginEnd`
               )->tag( `DatePicker`
-                  )->a( n = `value`       v = client->_bind( mv_date_from )
-                  )->a( n = `valueFormat` v = `yyyyMMdd`
-                  )->a( n = `width`       v = `12rem`
-                  )->a( n = `class`       v = `sapUiTinyMarginEnd`
+                  )->a( n = `value`         v = client->_bind( mv_date_from )
+                  )->a( n = `valueFormat`   v = `yyyyMMdd`
+                  )->a( n = `displayFormat` v = `medium`
+                  )->a( n = `width`         v = `12rem`
+                  )->a( n = `class`         v = `sapUiTinyMarginEnd`
               )->tag( `TimePicker`
                   )->a( n = `value`         v = client->_bind( mv_time_from )
                   )->a( n = `valueFormat`   v = `HHmmss`
@@ -1512,10 +1513,11 @@ CLASS z2ui5_cl_asc_app_log IMPLEMENTATION.
                   )->a( n = `text`  v = `To`
                   )->a( n = `class` v = `sapUiTinyMarginEnd`
               )->tag( `DatePicker`
-                  )->a( n = `value`       v = client->_bind( mv_date_to )
-                  )->a( n = `valueFormat` v = `yyyyMMdd`
-                  )->a( n = `width`       v = `12rem`
-                  )->a( n = `class`       v = `sapUiTinyMarginEnd`
+                  )->a( n = `value`         v = client->_bind( mv_date_to )
+                  )->a( n = `valueFormat`   v = `yyyyMMdd`
+                  )->a( n = `displayFormat` v = `medium`
+                  )->a( n = `width`         v = `12rem`
+                  )->a( n = `class`         v = `sapUiTinyMarginEnd`
               )->tag( `TimePicker`
                   )->a( n = `value`         v = client->_bind( mv_time_to )
                   )->a( n = `valueFormat`   v = `HHmmss`

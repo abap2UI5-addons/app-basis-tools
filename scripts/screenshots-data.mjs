@@ -31,7 +31,7 @@ const D3 = "20260309";
 // the default selection of the tool: the jobs of the user that start today
 const jobs = [
   { jobname: "Z_DEMO_MONTH_END_CLOSE", jobcount: "23300001", status: "S", user: USER, start_date: D, start_time: "233000" },
-  { jobname: "Z_DEMO_NIGHTLY_IMPORT", jobcount: "09380001", status: "R", user: USER, start_date: D, start_time: "093800" },
+  { jobname: "Z_DEMO_NIGHTLY_IMPORT_OF_ORDERS", jobcount: "09380001", status: "R", user: USER, start_date: D, start_time: "093800" },
   { jobname: "Z_DEMO_PRICE_UPDATE", jobcount: "08150001", status: "F", user: USER, start_date: D, start_time: "081500", end_date: D, end_time: "081742" },
   { jobname: "Z_DEMO_SEND_REMINDERS", jobcount: "07000002", status: "F", user: USER, start_date: D, start_time: "070000", end_date: D, end_time: "070019" },
   { jobname: "Z_DEMO_STOCK_RECONCILE", jobcount: "06000001", status: "A", user: USER, start_date: D, start_time: "060000", end_date: D, end_time: "060311" },
@@ -97,8 +97,8 @@ const documents = [
 ];
 
 const trfc = [
-  { tid: "0A0B0C0D1E2F65F1A0010001", luw_count: "1", dest: "DEMO_QAS_100", function: "Z_DEMO_ORDER_REPLICATE", status: "CPICERR", error_text: "Connection to partner 'demo-qas' broken", user: "DEMOUSER", date: D, time: "092455", retries: 3, tcode: "ZDEMO_ORDER", host: "demohost01" },
-  { tid: "0A0B0C0D1E2F65F1A0010002", luw_count: "1", dest: "DEMO_QAS_100", function: "Z_DEMO_ORDER_REPLICATE", status: "CPICERR", error_text: "Connection to partner 'demo-qas' broken", user: "DEMOUSER", date: D, time: "092731", retries: 3, tcode: "ZDEMO_ORDER", host: "demohost01" },
+  { tid: "0A0B0C0D1E2F65F1A0010001", luw_count: "1", dest: "DEMO_QAS_100", function: "Z_DEMO_SALES_ORDER_REPLICATE", status: "CPICERR", error_text: "Connection to partner 'demo-qas' broken", user: "DEMOUSER", date: D, time: "092455", retries: 3, tcode: "ZDEMO_ORDER", host: "demohost01" },
+  { tid: "0A0B0C0D1E2F65F1A0010002", luw_count: "1", dest: "DEMO_QAS_100", function: "Z_DEMO_SALES_ORDER_REPLICATE", status: "CPICERR", error_text: "Connection to partner 'demo-qas' broken", user: "DEMOUSER", date: D, time: "092731", retries: 3, tcode: "ZDEMO_ORDER", host: "demohost01" },
   { tid: "0A0B0C0D1E2F65F1A0010003", luw_count: "1", dest: "DEMO_WAREHOUSE", function: "Z_DEMO_STOCK_POST", status: "SYSFAIL", error_text: "Material DEMO-4711 is locked by user BATCHUSER", user: "BATCHUSER", date: D, time: "060214", retries: 1, tcode: "", host: "demohost02" },
   { tid: "0A0B0C0D1E2F65F1A0010004", luw_count: "2", dest: "DEMO_WAREHOUSE", function: "Z_DEMO_STOCK_POST", status: "RECORDED", error_text: "", user: "BATCHUSER", date: D, time: "060215", retries: 0, tcode: "", host: "demohost02" },
   { tid: "0A0B0C0D1E2F65F1A0010005", luw_count: "1", dest: "DEMO_ARCHIVE", function: "Z_DEMO_DOCUMENT_STORE", status: "SYSFAIL", error_text: "Repository DEMO_A1 is not available", user: "TESTUSER01", date: D1, time: "163401", retries: 5, tcode: "ZDEMO_DOC", host: "demohost01" },
@@ -133,12 +133,12 @@ const idocStatus = [
 ];
 
 const dumps = [
-  { date: D, time: "092455", host: "demohost01", user: "DEMOUSER", client: CLIENT, modno: "3", runtime_error: "MESSAGE_TYPE_X", program: "Z_DEMO_ORDER_REPLICATE" },
+  { date: D, time: "092455", host: "demohost01", user: "DEMOUSER", client: CLIENT, modno: "3", runtime_error: "MESSAGE_TYPE_X", program: "Z_DEMO_SALES_ORDER_REPLICATE" },
   { date: D, time: "060311", host: "demohost02", user: "BATCHUSER", client: CLIENT, modno: "11", runtime_error: "TIME_OUT", program: "Z_DEMO_STOCK_RECONCILE" },
   { date: D, time: "054402", host: "demohost01", user: "TESTUSER01", client: CLIENT, modno: "5", runtime_error: "ITAB_LINE_NOT_FOUND", program: "ZCL_DEMO_DOCUMENT_STORE=======CP" },
   { date: D, time: "031918", host: "demohost01", user: "TESTUSER01", client: CLIENT, modno: "2", runtime_error: "CONVT_NO_NUMBER", program: "Z_DEMO_PRICE_UPDATE" },
   { date: D, time: "013044", host: "demohost02", user: "DEMOUSER", client: "200", modno: "7", runtime_error: "OBJECTS_OBJREF_NOT_ASSIGNED", program: "ZCL_DEMO_ORDER_IMPORT=========CP" },
-  { date: D, time: "001207", host: "demohost02", user: "BATCHUSER", client: CLIENT, modno: "12", runtime_error: "DBSQL_DUPLICATE_KEY_ERROR", program: "Z_DEMO_NIGHTLY_IMPORT" },
+  { date: D, time: "001207", host: "demohost02", user: "BATCHUSER", client: CLIENT, modno: "12", runtime_error: "DBSQL_DUPLICATE_KEY_ERROR", program: "Z_DEMO_NIGHTLY_IMPORT_OF_ORDERS" },
 ];
 
 const workItems = [

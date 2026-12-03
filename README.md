@@ -458,9 +458,9 @@ per table:
 
 | Mode | What is written |
 |---|---|
-| **Insert new** (the default) | the rows whose key is not in the table (`INSERT`); every row that exists stays as it is - a row of the package whose key exists with other values is counted as *existing with other values* and left alone |
-| **Insert + update** | as before, and the rows whose key exists are overwritten with the values of the package (`MODIFY`) |
-| **Replace all** | as before, and the rows of the table that are not in the package are deleted - the table is then the one of the package. Not offered for a package that holds a part of the rows (`WHERE`) |
+| **Insert** (the default) | the rows whose key is not in the table (`INSERT`); every row that exists stays as it is - a row of the package whose key exists with other values is counted as *existing with other values* and left alone |
+| **Update** | as before, and the rows whose key exists are overwritten with the values of the package (`MODIFY`) |
+| **Replace** | as before, and the rows of the table that are not in the package are deleted - the table is then the one of the package. Not offered for a package that holds a part of the rows (`WHERE`) |
 
 <img width="800" alt="Table Transfer: the tables of an uploaded package with their rows, the mode per table and the result of the test run" src="docs/img/transfer_import.png">
 
@@ -500,7 +500,7 @@ tables in one LUW - all of them, or none.
   the table already, unchanged, is not written and so not recorded - unless
   *Record unchanged rows* is switched on: then the keys of these rows go on
   the request as well, and it carries every row of the package (a hint under
-  the package says so while the switch is on). Never the rows *Insert new*
+  the package says so while the switch is on). Never the rows *Insert*
   skips: the table keeps other values for them.
 - **A backup first.** **Download Backup** writes the tables of the package as
   they are in this system now into a package of their own
