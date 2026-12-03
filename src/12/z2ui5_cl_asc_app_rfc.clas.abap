@@ -587,19 +587,24 @@ CLASS z2ui5_cl_asc_app_rfc IMPLEMENTATION.
           )->a( n = `showIcon` b = abap_true ).
     ELSE.
 
+      " short texts: the three items share the width of a phone - the
+      " list below names the mode in full
       content->ele( `SegmentedButton`
           )->a( n = `selectedKey`     v = client->_bind( mv_mode )
           )->a( n = `selectionChange` v = client->_event( `RFC_MODE` )
           )->ele( `items`
               )->tag( `SegmentedButtonItem`
-                  )->a( n = `key`  v = cs_mode-trfc
-                  )->a( n = `text` v = `tRFC Calls (SM58)`
+                  )->a( n = `key`     v = cs_mode-trfc
+                  )->a( n = `text`    v = `tRFC`
+                  )->a( n = `tooltip` v = `tRFC Calls (SM58)`
               )->tag( `SegmentedButtonItem`
-                  )->a( n = `key`  v = cs_mode-qout
-                  )->a( n = `text` v = `Outbound Queues (SMQ1)`
+                  )->a( n = `key`     v = cs_mode-qout
+                  )->a( n = `text`    v = `qRFC Out`
+                  )->a( n = `tooltip` v = `Outbound Queues (SMQ1)`
               )->tag( `SegmentedButtonItem`
-                  )->a( n = `key`  v = cs_mode-qin
-                  )->a( n = `text` v = `Inbound Queues (SMQ2)` ).
+                  )->a( n = `key`     v = cs_mode-qin
+                  )->a( n = `text`    v = `qRFC In`
+                  )->a( n = `tooltip` v = `Inbound Queues (SMQ2)` ).
 
       IF mv_mode = cs_mode-trfc.
         " a label and its pickers wrap together on a narrow page
@@ -689,8 +694,14 @@ CLASS z2ui5_cl_asc_app_rfc IMPLEMENTATION.
 
     INSERT `${ROW_ID}` INTO TABLE lt_arg.
 
+    " the hint in a text of its own, which wraps - in the header of the
+    " list it was cut on a phone
+    content->tag( `Text`
+        )->a( n = `text`  v = `The tRFC calls that are not through. Choose one for its fields.`
+        )->a( n = `class` v = `sapUiSmallMarginTop` ).
+
     list = content->ele( `Table`
-        )->a( n = `headerText` v = `tRFC calls that are not through - choose one for its fields`
+        )->a( n = `headerText` v = `tRFC Calls (SM58)`
         )->a( n = `noDataText` v = `No tRFC calls - choose a selection and press Search`
         )->a( n = `growing`    b = abap_true
         )->a( n = `items`      v = client->_bind( mt_row ) ).
@@ -760,12 +771,23 @@ CLASS z2ui5_cl_asc_app_rfc IMPLEMENTATION.
   METHOD view_queues.
 
     DATA list TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA lv_header TYPE string.
     DATA lt_arg TYPE string_table.
 
     INSERT `${ROW_ID}` INTO TABLE lt_arg.
 
+    IF mv_mode = cs_mode-qout.
+      lv_header = `Outbound Queues (SMQ1)`.
+    ELSE.
+      lv_header = `Inbound Queues (SMQ2)`.
+    ENDIF.
+
+    content->tag( `Text`
+        )->a( n = `text`  v = `Choose a queue for its fields.`
+        )->a( n = `class` v = `sapUiSmallMarginTop` ).
+
     list = content->ele( `Table`
-        )->a( n = `headerText` v = `qRFC queues - choose one for its fields`
+        )->a( n = `headerText` t = lv_header
         )->a( n = `noDataText` v = `No queues - choose a selection and press Search`
         )->a( n = `growing`    b = abap_true
         )->a( n = `items`      v = client->_bind( mt_queue ) ).

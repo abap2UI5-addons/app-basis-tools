@@ -577,8 +577,14 @@ CLASS z2ui5_cl_asc_app_idoc IMPLEMENTATION.
 
       INSERT `${DOCNUM}` INTO TABLE lt_arg.
 
+      " the hint in a text of its own, which wraps - in the header of the
+      " list it was cut on a phone
+      content->tag( `Text`
+          )->a( n = `text`  v = `Choose an IDoc for its status records.`
+          )->a( n = `class` v = `sapUiSmallMarginTop` ).
+
       list = content->ele( `Table`
-          )->a( n = `headerText` v = `IDocs - choose one for its status records`
+          )->a( n = `headerText` v = `IDocs`
           )->a( n = `noDataText` v = `No IDocs - choose a selection and press Search`
           )->a( n = `growing`    b = abap_true
           )->a( n = `items`      v = client->_bind( mt_row ) ).

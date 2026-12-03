@@ -143,6 +143,21 @@ CLASS z2ui5_cl_asc_app_maint DEFINITION
       RETURNING
         VALUE(result) TYPE string.
 
+    "! The header of a column, and so the label of the column popped in
+    "! under its row: the text the layout carries (the long text of the data
+    "! element, or the one the user gave the column) - where that is only a
+    "! technical name (the field or the data element), the field label of the
+    "! dictionary entry (medium, long, field text), and the field name where
+    "! the dictionary has none
+    CLASS-METHODS column_label
+      IMPORTING
+        tlabel        TYPE string
+        fname         TYPE clike
+        rollname      TYPE clike
+        dfies         TYPE z2ui5_cl_utk_util_context=>ty_t_dfies
+      RETURNING
+        VALUE(result) TYPE string.
+
   PROTECTED SECTION.
     TYPES:
       BEGIN OF ty_s_keys,
@@ -1703,6 +1718,33 @@ DATA state_snapshot TYPE temp13.
 
   ENDMETHOD.
 
+  METHOD column_label.
+
+    DATA ls_dfies LIKE LINE OF dfies.
+
+    result = tlabel.
+    IF result IS NOT INITIAL AND result <> fname AND result <> rollname.
+      RETURN.
+    ENDIF.
+
+    CLEAR result.
+    READ TABLE dfies INTO ls_dfies WITH KEY fieldname = fname.
+    IF sy-subrc = 0.
+      IF ls_dfies-scrtext_m IS NOT INITIAL.
+        result = ls_dfies-scrtext_m.
+      ELSEIF ls_dfies-scrtext_l IS NOT INITIAL.
+        result = ls_dfies-scrtext_l.
+      ELSEIF ls_dfies-fieldtext IS NOT INITIAL.
+        result = ls_dfies-fieldtext.
+      ENDIF.
+    ENDIF.
+
+    IF result IS INITIAL.
+      result = fname.
+    ENDIF.
+
+  ENDMETHOD.
+
   METHOD render_table.
 
     FIELD-SYMBOLS <tab> TYPE data.
@@ -1714,6 +1756,9 @@ DATA state_snapshot TYPE temp13.
       DATA lv_index LIKE sy-tabix.
       DATA lv_position TYPE i.
       DATA lv_min_width TYPE string.
+      DATA lv_label TYPE string.
+      DATA lv_fname TYPE string.
+      DATA header TYPE REF TO z2ui5_cl_ui5_view_builder.
     DATA cells TYPE REF TO z2ui5_cl_ui5_view_builder.
         DATA sub_col TYPE string.
         DATA index TYPE i.
@@ -1765,8 +1810,12 @@ DATA state_snapshot TYPE temp13.
         lv_position = lv_position + 1.
       ENDIF.
       lv_min_width = column_min_screen_width( lv_position ).
+      lv_label = column_label( tlabel   = layout->tlabel
+                               fname    = layout->fname
+                               rollname = layout->rollname
+                               dfies    = mt_dfies ).
 
-      columns->ele( `Column`
+      header = columns->ele( `Column`
           )->a( n = `minScreenWidth` t = lv_min_width
           )->a( n = `demandPopin` b = boolc( lv_min_width IS NOT INITIAL )
           )->a( n = `visible` v = client->_bind( val       = layout->visible
@@ -1779,7 +1828,12 @@ DATA state_snapshot TYPE temp13.
                                                         tab       = mo_layout->ms_layout-t_layout
                                                         tab_index = lv_index )
           )->tag( `Text`
-          )->a( n = `text` v = layout->tlabel ).
+          )->a( n = `text` t = lv_label ).
+      " the field name for whoever knows the table by it
+      lv_fname = layout->fname.
+      IF lv_label <> lv_fname.
+        header->a( n = `tooltip` t = lv_fname ).
+      ENDIF.
 
     ENDLOOP.
 
@@ -2916,6 +2970,8 @@ url = client->get( )-s_config-search ) INTO TABLE temp61.
     DATA layout LIKE REF TO temp65.
       DATA lv_index LIKE sy-tabix.
       DATA path TYPE string.
+      DATA lv_label TYPE string.
+      DATA lv_fname TYPE string.
       DATA lv_pass TYPE i.
       DATA col TYPE REF TO z2ui5_cl_ui5_view_builder.
     READ TABLE mo_layout->ms_layout-t_layout WITH KEY fname = 'SELKZ' ASSIGNING <selkz_column>.
@@ -2976,11 +3032,19 @@ url = client->get( )-s_config-search ) INTO TABLE temp61.
                                                tab       = mo_layout->ms_layout-t_layout
                                                tab_index = lv_index ) ).
       ENDIF.
+      lv_label = column_label( tlabel   = layout->tlabel
+                               fname    = layout->fname
+                               rollname = layout->rollname
+                               dfies    = mt_dfies ).
       col = col->a( n = `sortProperty` v = path
                       )->a( n = `filterProperty` v = path
                       )->tag( `Text`
-                      )->a( n = `text` v = layout->tlabel
-                      )->ele( n = `template` ns = `table` ).
+                      )->a( n = `text` t = lv_label ).
+      lv_fname = layout->fname.
+      IF lv_label <> lv_fname.
+        col->a( n = `tooltip` t = lv_fname ).
+      ENDIF.
+      col = col->ele( n = `template` ns = `table` ).
 
       IF layout->fname = 'SELKZ'.
 
