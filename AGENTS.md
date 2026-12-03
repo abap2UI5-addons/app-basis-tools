@@ -283,7 +283,10 @@ Three rules that are easy to get wrong:
 **A result list is a `sap.m.Table` whose columns have a `width`** - every
 column but the one that names the row (the job, the function module, the
 work item) and those of running text (a description, an error text), which
-share what is left: a date and time `11rem`, a user `8rem`, a status `7rem`.
+share what is left: a date and time `11rem`, a user `8rem`, a status `7rem`
+(narrower where it stands beside the name on a phone: `6rem` in the lists
+of tRFC calls and queues, `5rem` in the list of jobs - at `7rem` a name of
+22 characters and the TID of 24 broke by one).
 Without widths the fixed layout gives every column the same share of the
 page, and a job or function name was broken in the middle because its column
 got a seventh of it while a client column stood empty beside it. The name
@@ -294,9 +297,32 @@ short columns first and breaks `Reserved` after seven letters - seen on
 OpenUI5 1.71 with the demo data. Every column that is not needed to
 recognize the row has `minScreenWidth` (`Tablet`, `Desktop`) and
 `demandPopin`: on a narrow screen it moves under the row instead of narrowing
-the others - `SCREENSHOT_WIDTH=360` shows it (CONTRIBUTING.md). The
+the others - `SCREENSHOT_WIDTH=360` shows it (CONTRIBUTING.md). A row
+of inputs above a list (the date range, Search) is an `HBox` with
+`wrap = Wrap`: without it the row runs off the right edge of a phone. The
 select-options above a list are ui-toolkit's (`z2ui5_cl_utk_var_filter`),
-their layout is not set here.
+their layout is not set here - a tool passes the labels of its fields
+(`t_label` of `factory_by_data( )`: "Job Name" for `JOBNAME`), since the
+fields of a tool's `ty_s_sel` are strings without a data element; variants
+and the tool's own reads keep the technical names.
+
+**OpenUI5 1.71 is the floor, and the linter does not see every view.** The
+abap2UI5-linter reconstructs a view that one method builds; a view whose
+nodes travel through method parameters and return values
+(`z2ui5_cl_asc_app_maint`: `render_main_head( )` returns the page,
+`render_table( page )` fills it) is not reconstructed: its attributes are
+read one by one, but not as members of a control, so the version floor is
+not applied to them, and the run only counts the class in its summary
+(`render ... 1 skipped (built in helper methods)`) - `autoPopinMode` (1.76),
+`SearchField.change` (1.77) and the button type `Success` (1.73) stood in
+that view through a green gate (2026-12). Check such a view by hand against the `@since` of
+`node_modules/@abap2ui5/linter/data/properties.json`. The maintenance pops
+its columns in by `minScreenWidth` / `demandPopin` per column
+(`column_min_screen_width( )`, unit-tested), which 1.71 has.
+
+**The start page is a tile per tool with the icon in the tile's content**,
+under the subtitle - not `headerImage`, which floats beside the title
+without a gap: a title that fills its line ran into the icon.
 
 The row of the maintenance (`mt_table`) has the fields of the table first
 and the technical columns `ROW_ID` and `SELKZ` behind them

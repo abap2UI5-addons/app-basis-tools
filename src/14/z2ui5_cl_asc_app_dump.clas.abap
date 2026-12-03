@@ -172,8 +172,10 @@ CLASS z2ui5_cl_asc_app_dump IMPLEMENTATION.
     ENDIF.
 
     ls_variant-handle01 = `ZASC_DUMP`.
+    " the Name column of the select-options: a label, the field under it
     mo_filter = z2ui5_cl_utk_var_filter=>factory_by_data( val       = ls_sel
-                                                          s_variant = ls_variant ).
+                                                          s_variant = ls_variant
+                                                          t_label   = VALUE #( ( name = `USER` label = `User` ) ) ).
     mo_filter->ms_result-tab_name = `Short Dumps`.
 
     " the default of ST22: the dumps of today
@@ -296,24 +298,34 @@ CLASS z2ui5_cl_asc_app_dump IMPLEMENTATION.
           )->a( n = `showIcon` b = abap_true ).
     ELSE.
 
+      " a label and its pickers wrap together on a narrow page
       content->ele( `HBox`
           )->a( n = `alignItems` v = `Center`
-          )->tag( `Label`
-              )->a( n = `text`  v = `From`
-              )->a( n = `class` v = `sapUiTinyMarginEnd`
-          )->tag( `DatePicker`
-              )->a( n = `value`       v = client->_bind( mv_date_from )
-              )->a( n = `valueFormat` v = `yyyyMMdd`
-              )->a( n = `width`       v = `12rem`
-              )->a( n = `class`       v = `sapUiSmallMarginEnd`
-          )->tag( `Label`
-              )->a( n = `text`  v = `To`
-              )->a( n = `class` v = `sapUiTinyMarginEnd`
-          )->tag( `DatePicker`
-              )->a( n = `value`       v = client->_bind( mv_date_to )
-              )->a( n = `valueFormat` v = `yyyyMMdd`
-              )->a( n = `width`       v = `12rem`
-              )->a( n = `class`       v = `sapUiSmallMarginEnd`
+          )->a( n = `wrap`       v = `Wrap`
+          )->ele( `HBox`
+              )->a( n = `alignItems` v = `Center`
+              )->a( n = `wrap`       v = `Wrap`
+              )->tag( `Label`
+                  )->a( n = `text`  v = `From`
+                  )->a( n = `class` v = `sapUiTinyMarginEnd`
+              )->tag( `DatePicker`
+                  )->a( n = `value`       v = client->_bind( mv_date_from )
+                  )->a( n = `valueFormat` v = `yyyyMMdd`
+                  )->a( n = `width`       v = `12rem`
+                  )->a( n = `class`       v = `sapUiSmallMarginEnd`
+          )->end(
+          )->ele( `HBox`
+              )->a( n = `alignItems` v = `Center`
+              )->a( n = `wrap`       v = `Wrap`
+              )->tag( `Label`
+                  )->a( n = `text`  v = `To`
+                  )->a( n = `class` v = `sapUiTinyMarginEnd`
+              )->tag( `DatePicker`
+                  )->a( n = `value`       v = client->_bind( mv_date_to )
+                  )->a( n = `valueFormat` v = `yyyyMMdd`
+                  )->a( n = `width`       v = `12rem`
+                  )->a( n = `class`       v = `sapUiSmallMarginEnd`
+          )->end(
           )->tag( `Button`
               )->a( n = `text`  v = `Search`
               )->a( n = `icon`  v = `sap-icon://search`

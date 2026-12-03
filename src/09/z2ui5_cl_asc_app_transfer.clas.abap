@@ -1285,35 +1285,45 @@ CLASS z2ui5_cl_asc_app_transfer IMPLEMENTATION.
             )->a( n = `type`  v = `Emphasized`
             )->a( n = `press` v = client->_event( `IMPORT_RUN` ) ).
 
+        " the table names the row and has no width; the counts and the test
+        " run move under the row below a tablet, the mode - three buttons,
+        " 26rem - below a desktop
         list->ele( `columns`
             )->ele( `Column`
-                )->a( n = `width` v = `14rem`
                 )->tag( `Text`
                     )->a( n = `text` v = `Table`
             )->end(
             )->ele( `Column`
-                )->a( n = `width`  v = `6rem`
-                )->a( n = `hAlign` v = `End`
+                )->a( n = `width`          v = `6rem`
+                )->a( n = `hAlign`         v = `End`
+                )->a( n = `minScreenWidth` v = `Tablet`
+                )->a( n = `demandPopin`    b = abap_true
                 )->tag( `Text`
                     )->a( n = `text` v = `Rows in Package`
             )->end(
             )->ele( `Column`
-                )->a( n = `width`  v = `6rem`
-                )->a( n = `hAlign` v = `End`
+                )->a( n = `width`          v = `6rem`
+                )->a( n = `hAlign`         v = `End`
+                )->a( n = `minScreenWidth` v = `Tablet`
+                )->a( n = `demandPopin`    b = abap_true
                 )->tag( `Text`
                     )->a( n = `text` v = `Rows in Table`
             )->end(
             )->ele( `Column`
-                )->a( n = `width` v = `25rem`
+                )->a( n = `width`          v = `26rem`
+                )->a( n = `minScreenWidth` v = `Desktop`
+                )->a( n = `demandPopin`    b = abap_true
                 )->tag( `Text`
                     )->a( n = `text` v = `Mode`
             )->end(
             )->ele( `Column`
+                )->a( n = `minScreenWidth` v = `Tablet`
+                )->a( n = `demandPopin`    b = abap_true
                 )->tag( `Text`
                     )->a( n = `text` v = `Test Run`
             )->end(
             )->ele( `Column`
-                )->a( n = `width` v = `10rem`
+                )->a( n = `width` v = `8rem`
                 )->tag( `Text`
                     )->a( n = `text` v = `Status` ).
 
