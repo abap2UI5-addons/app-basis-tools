@@ -1,16 +1,16 @@
-# app-system-cockpit
+# app-basis-tools
 
 [![abap2UI5-addons](https://img.shields.io/badge/abap2UI5--addons-app-1873b4)](https://github.com/abap2UI5-addons)
 [![ABAP](https://img.shields.io/badge/ABAP-Cloud%20%7C%20Standard%20%E2%89%A5%207.02-blue)](#installation)
 [![abap2UI5](https://img.shields.io/badge/requires-abap2UI5-blue)](https://github.com/abap2UI5/abap2UI5)
 [![ui-toolkit](https://img.shields.io/badge/requires-ui--toolkit-blue)](https://github.com/abap2UI5-addons/ui-toolkit)
-[![License](https://img.shields.io/github/license/abap2UI5-addons/app-system-cockpit)](LICENSE)
+[![License](https://img.shields.io/github/license/abap2UI5-addons/app-basis-tools)](LICENSE)
 <br>
-[![CI](https://img.shields.io/github/actions/workflow/status/abap2UI5-addons/app-system-cockpit/ci.yaml?branch=main&label=CI)](https://github.com/abap2UI5-addons/app-system-cockpit/actions/workflows/ci.yaml)
-[![7.02](https://img.shields.io/github/actions/workflow/status/abap2UI5-addons/app-system-cockpit/ci-702.yaml?branch=main&label=7.02)](https://github.com/abap2UI5-addons/app-system-cockpit/actions/workflows/ci-702.yaml)
+[![CI](https://img.shields.io/github/actions/workflow/status/abap2UI5-addons/app-basis-tools/ci.yaml?branch=main&label=CI)](https://github.com/abap2UI5-addons/app-basis-tools/actions/workflows/ci.yaml)
+[![7.02](https://img.shields.io/github/actions/workflow/status/abap2UI5-addons/app-basis-tools/ci-702.yaml?branch=main&label=7.02)](https://github.com/abap2UI5-addons/app-basis-tools/actions/workflows/ci-702.yaml)
 
 **The admin tools of SAP GUI in your browser - no Eclipse or SAP GUI
-installation needed.** The system cockpit is a start page with one tile per
+installation needed.** The basis tools are a start page with one tile per
 tool: display and maintain database tables, move tables to another system
 as a file, record all entries of many tables on a transport request, the
 application log (SLG1), transports of copies, background jobs (SM37), change documents, number
@@ -32,7 +32,7 @@ tables: any number of them into one package, and the package into another
 system. For developers and admins who work
 with customizing and Z tables, on ABAP Cloud as well as on Standard ABAP.
 
-> app-system-cockpit is the successor of
+> app-basis-tools is the successor of
 > [table-maintenance](https://github.com/abap2UI5-addons/legacy-table-maintenance),
 > [se16n](https://github.com/abap2UI5-addons/legacy-se16n) and
 > [table-content-loader](https://github.com/abap2UI5-addons/table-content-loader).
@@ -42,7 +42,7 @@ with customizing and Z tables, on ABAP Cloud as well as on Standard ABAP.
 
 > Part of [abap2UI5-addons](https://github.com/abap2UI5-addons) - addons and apps for [abap2UI5](https://github.com/abap2UI5/abap2UI5), installed with [abapGit](https://abapgit.org).
 
-<img width="800" alt="Start page of the system cockpit with one tile per tool" src="docs/img/start.png">
+<img width="800" alt="Start page of the basis tools with one tile per tool" src="docs/img/start.png">
 
 <table>
 <tr>
@@ -230,13 +230,13 @@ wins over the URL parameter.
 
 ### Switching from table-maintenance, se16n or table-content-loader
 
-The old apps stay unchanged and can stay installed. app-system-cockpit has
+The old apps stay unchanged and can stay installed. app-basis-tools has
 names of its own and builds on ui-toolkit instead of layout-management and
 popups, so install ui-toolkit first. Saved layouts and selection variants of
 the old apps are not taken over - users save them again. Then replace the
 names - in launchpad tiles and `?app_start=` links too:
 
-| Before | app-system-cockpit |
+| Before | app-basis-tools |
 |---|---|
 | `z2ui5_cl_tm_001` (table-maintenance) | `z2ui5_cl_asc_app_maint` |
 | `z2ui5_cl_tm_002` (table-maintenance) | `z2ui5_cl_asc_app_cluster` |
@@ -253,7 +253,7 @@ What changes beyond the names:
 
 - **Saved layouts and selection variants are not taken over.** They lived
   in the tables of layout-management and range-filter, and
-  app-system-cockpit keeps its own in ui-toolkit's tables (`z2ui5_utk1` -
+  app-basis-tools keeps its own in ui-toolkit's tables (`z2ui5_utk1` -
   `z2ui5_utk3`): users save them again in the new apps.
 - **The loader's apps are gone.** Their work is the export of the display
   and the maintenance and the import of the maintenance; the import writes
@@ -867,7 +867,7 @@ check themselves. A class of yours adds what your system needs.
 
 ## Commits
 
-The abap2UI5 addons (ui-toolkit, app-system-cockpit and the others) share one
+The abap2UI5 addons (ui-toolkit, app-basis-tools and the others) share one
 commit model:
 
 - **The addon commits only in its own apps.** A popup or app of the addon

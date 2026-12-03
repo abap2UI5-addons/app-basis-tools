@@ -1,8 +1,8 @@
 # AGENTS.md
 
-Single source of truth for agents working on **app-system-cockpit**.
+Single source of truth for agents working on **app-basis-tools**.
 
-The system cockpit: admin tools of SAP GUI in the browser, each an app of its
+The basis tools: admin tools of SAP GUI in the browser, each an app of its
 own - display, maintain, export and import the content of database tables,
 move tables to another system as a file, all entries of many tables on a transport request, the application log (SLG1), transports of copies, background jobs (SM37),
 change documents, number ranges (SNRO), lock entries (SM12), business
