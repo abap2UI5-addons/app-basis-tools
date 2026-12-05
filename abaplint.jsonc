@@ -31,7 +31,10 @@
   ],
   "syntax": {
     "version": "v750",
-    "errorNamespace": "^(Z|Y|LCL_|TY_|LIF_)"
+    // "." - every name is checked, not only Z/Y ones: the released-API
+    // dependency makes a standard name that does not exist a finding instead
+    // of a void type. Measured on abaplint 2.120.125: 0 findings
+    "errorNamespace": "."
   },
   "rules": {
     "downport": true,
@@ -54,6 +57,57 @@
     // been fixed once by hand
     "strict_sql": true,
     "wrong_abapdoc_position": true,
-    "abapdoc_html_tag": true
+    "abapdoc_html_tag": true,
+    // Correctness rules abap2UI5 runs on its own code, added 2026-12 where they
+    // report nothing here (abaplint 2.120.125: 0 findings). The ones whose default
+    // severity is Warning are written as errors: a Warning never fails the run
+    "abapdoc_short_link": true,
+    "abapdoc_shorttext_length": true,
+    "boolean_flag_via_if": true,
+    "bound_check_after_create": true,
+    "cast_via_generic_reference": true,
+    "character_field_literal_blanks": {
+      "severity": "Error",
+      "searchPattern": true,
+      "concatenation": true
+    },
+    "clear_before_overwrite": true,
+    "constant_condition": true,
+    "copy_of_initial_variable": true,
+    "field_symbol_never_assigned": true,
+    "inline_generic_source": true,
+    "is_assigned_in_loop": {
+      "severity": "Error"
+    },
+    "loop_target_misuse": true,
+    "redundant_cast": true,
+    "sort_required": {
+      "severity": "Error",
+      "binarySearch": true,
+      "adjacentDuplicates": true
+    },
+    "stale_subrc": {
+      "severity": "Error"
+    },
+    "suspicious_loop": {
+      "severity": "Error",
+      "unchangedCondition": true
+    },
+    "unhandled_classic_exception": {
+      "severity": "Error",
+      "missingOthers": true,
+      "missingExceptions": true,
+      "allowLiteralArguments": true,
+      "missingErrorMessage": false
+    },
+    "dynamic_where_empty": true,
+    "alias_never_reassigned": true,
+    "copy_chain": true,
+    "unnecessary_copy": true,
+    "forbidden_kernel_write": {
+      "allow": [
+        "^$"
+      ]
+    }
   }
 }
