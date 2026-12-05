@@ -344,7 +344,7 @@ CLASS z2ui5_cl_asc_app_cluster IMPLEMENTATION.
     DATA lv_count TYPE i.
 
     TRY.
-        SELECT COUNT(*) FROM (tabname) INTO @lv_count.
+        SELECT COUNT(*) FROM (tabname) INTO lv_count.
         result = |{ lv_count }|.
       CATCH cx_root.
         " no such table, or no access - the tab shows no count
