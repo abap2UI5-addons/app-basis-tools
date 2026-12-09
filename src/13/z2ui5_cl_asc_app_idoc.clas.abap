@@ -377,6 +377,8 @@ CLASS z2ui5_cl_asc_app_idoc IMPLEMENTATION.
 
     DATA ls_sel TYPE ty_s_sel.
     DATA ls_variant TYPE z2ui5_cl_utk_var_db=>ty_s_db.
+    DATA temp1 TYPE z2ui5_cl_utk_var_filter=>ty_t_label.
+    DATA temp2 LIKE LINE OF temp1.
 
     mv_check_cloud = z2ui5_cl_utk_util_context=>check_abap_cloud( ).
     IF mv_check_cloud = abap_false.
@@ -385,13 +387,25 @@ CLASS z2ui5_cl_asc_app_idoc IMPLEMENTATION.
 
     ls_variant-handle01 = `ZASC_IDOC`.
     " the Name column of the select-options: a label, the field under it
+    CLEAR temp1.
+    temp2-name = `DOCNUM`.
+    temp2-label = `IDoc Number`.
+    INSERT temp2 INTO TABLE temp1.
+    temp2-name = `STATUS`.
+    temp2-label = `Status`.
+    INSERT temp2 INTO TABLE temp1.
+    temp2-name = `DIRECTION`.
+    temp2-label = `Direction`.
+    INSERT temp2 INTO TABLE temp1.
+    temp2-name = `MESSAGE_TYPE`.
+    temp2-label = `Message Type`.
+    INSERT temp2 INTO TABLE temp1.
+    temp2-name = `PARTNER`.
+    temp2-label = `Partner`.
+    INSERT temp2 INTO TABLE temp1.
     mo_filter = z2ui5_cl_utk_var_filter=>factory_by_data( val       = ls_sel
                                                           s_variant = ls_variant
-                                                          t_label   = VALUE #( ( name = `DOCNUM`       label = `IDoc Number` )
-                                                                                ( name = `STATUS`       label = `Status` )
-                                                                                ( name = `DIRECTION`    label = `Direction` )
-                                                                                ( name = `MESSAGE_TYPE` label = `Message Type` )
-                                                                                ( name = `PARTNER`      label = `Partner` ) ) ).
+                                                          t_label   = temp1 ).
     mo_filter->ms_result-tab_name = `IDocs`.
 
     " the default of WE02: the IDocs created today
