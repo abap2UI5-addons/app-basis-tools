@@ -714,7 +714,7 @@ DATA key_set     TYPE temp11.
 
           IF <del_org> IS NOT INITIAL.
             " sy-subrc 4 only means a row was no longer in the database
-            DELETE (mv_table) FROM TABLE @<del_org>.
+            DELETE (mv_table) FROM TABLE <del_org>.
           ENDIF.
 
 
@@ -724,10 +724,10 @@ DATA key_set     TYPE temp11.
           temp6 = sy-subrc.
           sy-subrc = temp7.
           IF temp6 = 0.
-            MODIFY (mv_table) FROM TABLE @<tab_org>.
+            MODIFY (mv_table) FROM TABLE <tab_org>.
           ELSE.
-            DELETE (mv_table) FROM TABLE @<tab_org>.
-            INSERT (mv_table) FROM TABLE @<tab_org>.
+            DELETE (mv_table) FROM TABLE <tab_org>.
+            INSERT (mv_table) FROM TABLE <tab_org>.
           ENDIF.
           subrc = sy-subrc.
 
@@ -1116,10 +1116,9 @@ DATA key_set     TYPE temp11.
 
         " the rows of the selection
         SELECT *
-          FROM (mv_table)
+          FROM (mv_table) INTO CORRESPONDING FIELDS OF TABLE <table>
           WHERE (mv_where)
-          ORDER BY PRIMARY KEY
-          INTO CORRESPONDING FIELDS OF TABLE @<table>.
+          ORDER BY PRIMARY KEY.
 
         SORT <table>.
 
@@ -1218,10 +1217,9 @@ DATA key_set     TYPE temp11.
 
     TRY.
         SELECT *
-          FROM (mv_table)
+          FROM (mv_table) INTO CORRESPONDING FIELDS OF TABLE <db>
           WHERE (where_clause)
-          ORDER BY PRIMARY KEY
-          INTO CORRESPONDING FIELDS OF TABLE @<db>.
+          ORDER BY PRIMARY KEY.
       CATCH cx_root.
         CLEAR result.
     ENDTRY.

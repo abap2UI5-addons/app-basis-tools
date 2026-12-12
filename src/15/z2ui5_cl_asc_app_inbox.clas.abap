@@ -226,7 +226,9 @@ CLASS z2ui5_cl_asc_app_inbox IMPLEMENTATION.
 
   METHOD status_text.
 
-    CASE to_upper( val ).
+    DATA temp1 TYPE string.
+    temp1 = to_upper( val ).
+    CASE temp1.
       WHEN `READY`.
         result = `Ready`.
       WHEN `SELECTED`.
@@ -251,7 +253,9 @@ CLASS z2ui5_cl_asc_app_inbox IMPLEMENTATION.
 
   METHOD status_state.
 
-    CASE to_upper( val ).
+    DATA temp1 TYPE string.
+    temp1 = to_upper( val ).
+    CASE temp1.
       WHEN `SELECTED` OR `STARTED`.
         result = `Information`.
       WHEN `COMMITTED` OR `WAITING`.
