@@ -165,6 +165,8 @@ CLASS z2ui5_cl_asc_app_dump IMPLEMENTATION.
 
     DATA ls_sel TYPE ty_s_sel.
     DATA ls_variant TYPE z2ui5_cl_utk_var_db=>ty_s_db.
+    DATA temp1 TYPE z2ui5_cl_utk_var_filter=>ty_t_label.
+    DATA temp2 LIKE LINE OF temp1.
 
     mv_check_cloud = z2ui5_cl_utk_util_context=>check_abap_cloud( ).
     IF mv_check_cloud = abap_false.
@@ -173,9 +175,13 @@ CLASS z2ui5_cl_asc_app_dump IMPLEMENTATION.
 
     ls_variant-handle01 = `ZASC_DUMP`.
     " the Name column of the select-options: a label, the field under it
+    CLEAR temp1.
+    temp2-name = `USER`.
+    temp2-label = `User`.
+    INSERT temp2 INTO TABLE temp1.
     mo_filter = z2ui5_cl_utk_var_filter=>factory_by_data( val       = ls_sel
                                                           s_variant = ls_variant
-                                                          t_label   = VALUE #( ( name = `USER` label = `User` ) ) ).
+                                                          t_label   = temp1 ).
     mo_filter->ms_result-tab_name = `Short Dumps`.
 
     " the default of ST22: the dumps of today
