@@ -77,7 +77,7 @@ CLASS z2ui5_cl_asc_app_log DEFINITION
         cnt_i      TYPE i,
         cnt_s      TYPE i,
       END OF ty_s_head.
-    TYPES ty_t_head TYPE STANDARD TABLE OF ty_s_head WITH EMPTY KEY.
+    TYPES ty_t_head TYPE STANDARD TABLE OF ty_s_head WITH DEFAULT KEY.
 
     TYPES:
       "! a distinct message of the logs read and how often it occurs
@@ -111,7 +111,7 @@ CLASS z2ui5_cl_asc_app_log DEFINITION
         "! message occurs in it
         last_log TYPE string,
       END OF ty_s_cond.
-    TYPES ty_t_cond TYPE STANDARD TABLE OF ty_s_cond WITH EMPTY KEY.
+    TYPES ty_t_cond TYPE STANDARD TABLE OF ty_s_cond WITH DEFAULT KEY.
     "! the condensed messages while they are counted - one row a message
     TYPES ty_t_cond_key TYPE SORTED TABLE OF ty_s_cond
           WITH UNIQUE KEY type id no v1 v2 v3 v4 key_text.
@@ -211,7 +211,7 @@ CLASS z2ui5_cl_asc_app_log DEFINITION
         first_log TYPE string,
         last_log  TYPE string,
       END OF ty_s_export.
-    TYPES ty_t_export TYPE STANDARD TABLE OF ty_s_export WITH EMPTY KEY.
+    TYPES ty_t_export TYPE STANDARD TABLE OF ty_s_export WITH DEFAULT KEY.
 
     "! the condensed messages as they are exported, and a last row with the
     "! total of the counts
@@ -876,6 +876,8 @@ CLASS z2ui5_cl_asc_app_log IMPLEMENTATION.
     DATA ls_variant TYPE z2ui5_cl_utk_var_db=>ty_s_db.
     DATA lv_from TYPE d.
     FIELD-SYMBOLS <filter> TYPE z2ui5_cl_utk_util_context=>ty_s_filter_multi.
+    DATA temp1 TYPE z2ui5_cl_utk_var_filter=>ty_t_label.
+    DATA temp2 LIKE LINE OF temp1.
 
     mv_check_authorized = z2ui5_cl_asc_auth=>check( z2ui5_if_asc_auth=>cs_action-log_display ).
     mv_check_cloud = z2ui5_cl_utk_util_context=>check_abap_cloud( ).
@@ -898,12 +900,22 @@ CLASS z2ui5_cl_asc_app_log IMPLEMENTATION.
 
     ls_variant-handle01 = `ZASC_LOG`.
     " the Name column of the select-options: a label, the field under it
+    CLEAR temp1.
+    temp2-name = `OBJECT`.
+    temp2-label = `Object`.
+    INSERT temp2 INTO TABLE temp1.
+    temp2-name = `SUBOBJECT`.
+    temp2-label = `Subobject`.
+    INSERT temp2 INTO TABLE temp1.
+    temp2-name = `EXTERNAL_ID`.
+    temp2-label = `External ID`.
+    INSERT temp2 INTO TABLE temp1.
+    temp2-name = `USER`.
+    temp2-label = `User`.
+    INSERT temp2 INTO TABLE temp1.
     mo_filter = z2ui5_cl_utk_var_filter=>factory_by_data( val       = ls_sel
                                                           s_variant = ls_variant
-                                                          t_label   = VALUE #( ( name = `OBJECT`      label = `Object` )
-                                                                                ( name = `SUBOBJECT`   label = `Subobject` )
-                                                                                ( name = `EXTERNAL_ID` label = `External ID` )
-                                                                                ( name = `USER`        label = `User` ) ) ).
+                                                          t_label   = temp1 ).
     mo_filter->ms_result-tab_name = `Log`.
 
     LOOP AT mo_filter->ms_result-t_filter ASSIGNING <filter>.
@@ -1025,6 +1037,7 @@ CLASS z2ui5_cl_asc_app_log IMPLEMENTATION.
   METHOD on_search.
 
     DATA lv_more TYPE abap_bool.
+        DATA lx_error TYPE REF TO cx_root.
 
     IF mv_check_authorized = abap_false.
       RETURN.
@@ -1035,7 +1048,7 @@ CLASS z2ui5_cl_asc_app_log IMPLEMENTATION.
         search_logs( EXPORTING max_rows = mc_max_rows
                      IMPORTING logs     = mt_log
                                more     = lv_more ).
-      CATCH cx_root INTO DATA(lx_error).
+      CATCH cx_root INTO lx_error.
         client->message_box_display( text = search_error_text( lx_error )
                                      type = `error` ).
         RETURN.

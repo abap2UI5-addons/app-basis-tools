@@ -70,17 +70,15 @@ CLASS z2ui5_cl_asc_app_display IMPLEMENTATION.
 
     lv_read = max_rows + 1.
     TRY.
-        SELECT * FROM (mo_prev->mv_tabname)
+        SELECT * FROM (mo_prev->mv_tabname) UP TO lv_read ROWS INTO CORRESPONDING FIELDS OF TABLE <tab>
           WHERE (lv_where)
-          ORDER BY PRIMARY KEY
-          INTO CORRESPONDING FIELDS OF TABLE @<tab> UP TO @lv_read ROWS ##SUBRC_OK.
+          ORDER BY PRIMARY KEY ##SUBRC_OK.
 
       CATCH cx_sy_dynamic_osql_error.
         " a view without key fields has no primary key to sort by - the
         " rows are read unsorted then
-        SELECT * FROM (mo_prev->mv_tabname)
-          WHERE (lv_where)
-          INTO CORRESPONDING FIELDS OF TABLE @<tab> UP TO @lv_read ROWS ##SUBRC_OK. "#EC CI_NOORDER
+        SELECT * FROM (mo_prev->mv_tabname) UP TO lv_read ROWS INTO CORRESPONDING FIELDS OF TABLE <tab>
+          WHERE (lv_where) ##SUBRC_OK. "#EC CI_NOORDER
     ENDTRY.
 
     IF lines( <tab> ) > max_rows.
