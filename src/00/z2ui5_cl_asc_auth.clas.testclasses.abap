@@ -38,7 +38,6 @@ CLASS ltcl_default DEFINITION FINAL FOR TESTING
     METHODS customer_table_by_origin FOR TESTING.
     METHODS import_no_plain_name_denied FOR TESTING.
     METHODS import_into_production_denied FOR TESTING.
-    METHODS maintain_against_scc4_denied FOR TESTING.
 ENDCLASS.
 
 
@@ -180,8 +179,6 @@ CLASS ltcl_default IMPLEMENTATION.
     cl_abap_unit_assert=>assert_false(
       z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-table_import_prod ) ).
     cl_abap_unit_assert=>assert_false(
-      z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-table_maintain_scc4 ) ).
-    cl_abap_unit_assert=>assert_false(
       z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-table_transport ) ).
     cl_abap_unit_assert=>assert_false(
       z2ui5_cl_asc_auth=>cloud_supported( z2ui5_if_asc_auth=>cs_action-bds_display ) ).
@@ -319,15 +316,6 @@ CLASS ltcl_default IMPLEMENTATION.
 
     cl_abap_unit_assert=>assert_false(
       mi_cut->check_authorized( action = z2ui5_if_asc_auth=>cs_action-table_import_prod ) ).
-
-  ENDMETHOD.
-
-  METHOD maintain_against_scc4_denied.
-
-    " the client settings apply unless a class of the system says otherwise
-    cl_abap_unit_assert=>assert_false(
-      mi_cut->check_authorized( action = z2ui5_if_asc_auth=>cs_action-table_maintain_scc4
-                                object = `ZTAB` ) ).
 
   ENDMETHOD.
 

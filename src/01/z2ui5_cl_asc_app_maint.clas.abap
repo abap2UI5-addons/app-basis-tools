@@ -181,6 +181,10 @@ CLASS z2ui5_cl_asc_app_maint DEFINITION
     DATA client            TYPE REF TO z2ui5_if_client.
     DATA check_initialized TYPE abap_bool.
     DATA mv_multi_edit     TYPE abap_bool.
+    " expert mode, switched on in the menu: the save ignores the client
+    " settings (SCC4) for every table - kept for the session, also when
+    " another table is chosen
+    DATA mv_expert_mode    TYPE abap_bool.
 
     DATA mv_ucomm_tmp      TYPE string.
     " the edit lock is held in a stateful session, from the first change
@@ -421,9 +425,7 @@ CLASS z2ui5_cl_asc_app_maint DEFINITION
     "! changes allowed, `3` no transports; empty when it does not apply:
     "! ABAP Cloud, a cross-client table (T000-CCNOCLIIND is not checked) or
     "! a table that is no customizing table (delivery class other than C or
-    "! G), when T000 or DD02L cannot be read, or when the authorization hook
-    "! lets the table be saved against the client settings
-    "! (table_maintain_scc4 - the switch of a system, refused by default)
+    "! G), when T000 or DD02L cannot be read, or in expert mode
     METHODS get_client_change_option
       RETURNING
         VALUE(result) TYPE string.
@@ -957,6 +959,12 @@ DATA key_set     TYPE temp11.
       RETURN.
     ENDIF.
 
+    " expert mode: the user has switched the client settings off for the
+    " session, every table is saved as without them
+    IF mv_expert_mode = abap_true.
+      RETURN.
+    ENDIF.
+
     " the client-specific setting covers client-dependent tables only
 
 
@@ -979,18 +987,6 @@ DATA key_set     TYPE temp11.
 
     ls_client = z2ui5_cl_utk_util_context=>sys_get_client_settings( ).
     lv_option = ls_client-cccoractiv.
-    IF lv_option IS INITIAL.
-      RETURN.
-    ENDIF.
-
-    " the switch of a system that keeps customizing tables open in a client:
-    " its class of the hook allows the table, and the save goes on as without
-    " the client settings
-    IF z2ui5_cl_asc_auth=>check( action = z2ui5_if_asc_auth=>cs_action-table_maintain_scc4
-                                 object = mv_table ) = abap_true.
-      RETURN.
-    ENDIF.
-
     result = lv_option.
 
   ENDMETHOD.
@@ -1704,6 +1700,14 @@ DATA state_snapshot TYPE temp13.
     DATA page TYPE REF TO z2ui5_cl_ui5_view_builder.
     page = render_main_head( ).
 
+    IF mv_expert_mode = abap_true AND ms_config-read_only = abap_false.
+      page->tag( `MessageStrip`
+          )->a( n = `text` v = `Expert mode: the client settings (SCC4) are ignored - every table is saved, also where the client allows no changes to customizing.`
+          )->a( n = `type` v = `Warning`
+          )->a( n = `showIcon` b = abap_true
+          )->a( n = `class` v = `sapUiSmallMargin` ).
+    ENDIF.
+
     IF mv_multi_edit = abap_false.
 
       render_table( page ).
@@ -1985,6 +1989,7 @@ DATA state_snapshot TYPE temp13.
     DATA lv_format LIKE LINE OF temp43.
       DATA temp44 TYPE string_table.
     DATA menu TYPE REF TO z2ui5_cl_ui5_view_builder.
+    DATA lv_expert_text TYPE string.
     footer = page->ele( `footer`
                        )->ele( `OverflowToolbar` ).
 
@@ -2093,6 +2098,19 @@ DATA state_snapshot TYPE temp13.
         )->a( n = `icon`  v = 'sap-icon://key-user-settings'
         )->a( n = `text`  v = get_txt( roll = 'POWL_ADMIN_TY' fallback = `Multi-Edit` )
         )->a( n = `press` v = client->_event( 'BUTTON_EDIT' ) ).
+
+    " the client settings exist on Standard ABAP only
+    IF z2ui5_cl_utk_util_context=>check_abap_cloud( ) = abap_false.
+      IF mv_expert_mode = abap_true.
+        lv_expert_text = `Expert Mode Off`.
+      ELSE.
+        lv_expert_text = `Expert Mode`.
+      ENDIF.
+      menu->tag( `MenuItem`
+          )->a( n = `icon`  v = 'sap-icon://wrench'
+          )->a( n = `text`  t = lv_expert_text
+          )->a( n = `press` v = client->_event( 'BUTTON_EXPERT' ) ).
+    ENDIF.
 
     render_main_display( page ).
   ENDMETHOD.
@@ -2441,6 +2459,20 @@ DATA state_snapshot TYPE temp13.
         IF check_change_allowed( ) = abap_true.
           button_copy( ).
         ENDIF.
+
+      WHEN 'BUTTON_EXPERT'.
+
+        IF check_change_allowed( ) = abap_false.
+          RETURN.
+        ENDIF.
+        IF mv_expert_mode = abap_true.
+          mv_expert_mode = abap_false.
+          client->message_toast_display( `Expert mode off - the client settings (SCC4) apply again.` ).
+        ELSE.
+          mv_expert_mode = abap_true.
+          client->message_toast_display( `Expert mode on - the client settings (SCC4) are ignored when saving.` ).
+        ENDIF.
+        render_main( ).
 
     ENDCASE.
   ENDMETHOD.
