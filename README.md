@@ -298,6 +298,12 @@ of the installation with the same name.
   chosen) and tables of other delivery classes. The request popup offers your modifiable customizing
   tasks only, so the entries of a cross-client table may be refused by the
   request as well.
+- **Expert mode.** The menu of the footer switches it on and off (Standard
+  ABAP only, not in read-only mode). While it is on, a warning stands above
+  the table and the save ignores the client settings (SCC4) for every
+  table: a client with *no changes allowed* saves all the same, and with
+  *automatic recording* **No Transport** is accepted. It stays on for the
+  session, also when another table is chosen.
 - **ABAP Cloud records nothing on a transport request.** The request popup
   of ui-toolkit has no Cloud implementation yet, so there the save writes the
   database without asking for a request, and the menu has no transport
