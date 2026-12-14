@@ -28,6 +28,11 @@ INTERFACE z2ui5_if_asc_auth
       "! the table transfer: write into a productive client (T000-CCCATEGORY
       "! = P) - asked once per import, without an object
       table_import_prod TYPE string VALUE `TABLE_IMPORT_PROD`,
+      "! the maintenance: save a customizing table although the client
+      "! settings (SCC4) say otherwise - no changes allowed, or automatic
+      "! recording without a request. The switch for a system that keeps
+      "! such tables open in a client - object: the table
+      table_maintain_scc4 TYPE string VALUE `TABLE_MAINTAIN_SCC4`,
       "! the mass transport: record all entries of a table on a transport
       "! request - object: the table, empty for the tool
       table_transport  TYPE string VALUE `TABLE_TRANSPORT`,

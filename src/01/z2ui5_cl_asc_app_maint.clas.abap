@@ -421,7 +421,9 @@ CLASS z2ui5_cl_asc_app_maint DEFINITION
     "! changes allowed, `3` no transports; empty when it does not apply:
     "! ABAP Cloud, a cross-client table (T000-CCNOCLIIND is not checked) or
     "! a table that is no customizing table (delivery class other than C or
-    "! G), or when T000 or DD02L cannot be read
+    "! G), when T000 or DD02L cannot be read, or when the authorization hook
+    "! lets the table be saved against the client settings
+    "! (table_maintain_scc4 - the switch of a system, refused by default)
     METHODS get_client_change_option
       RETURNING
         VALUE(result) TYPE string.
@@ -977,6 +979,18 @@ DATA key_set     TYPE temp11.
 
     ls_client = z2ui5_cl_utk_util_context=>sys_get_client_settings( ).
     lv_option = ls_client-cccoractiv.
+    IF lv_option IS INITIAL.
+      RETURN.
+    ENDIF.
+
+    " the switch of a system that keeps customizing tables open in a client:
+    " its class of the hook allows the table, and the save goes on as without
+    " the client settings
+    IF z2ui5_cl_asc_auth=>check( action = z2ui5_if_asc_auth=>cs_action-table_maintain_scc4
+                                 object = mv_table ) = abap_true.
+      RETURN.
+    ENDIF.
+
     result = lv_option.
 
   ENDMETHOD.

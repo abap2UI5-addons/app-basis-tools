@@ -297,7 +297,10 @@ of the installation with the same name.
   tables, *no transports allowed* (a request chosen there is used as
   chosen) and tables of other delivery classes. The request popup offers your modifiable customizing
   tasks only, so the entries of a cross-client table may be refused by the
-  request as well.
+  request as well. A system that keeps customizing tables open in a client
+  switches the check off in its class of the authorization hook: where
+  `TABLE_MAINTAIN_SCC4` is allowed for the table, the save ignores the
+  client settings (refused by default; [Authorization](#authorization)).
 - **ABAP Cloud records nothing on a transport request.** The request popup
   of ui-toolkit has no Cloud implementation yet, so there the save writes the
   database without asking for a request, and the menu has no transport
@@ -797,6 +800,7 @@ The default `z2ui5_cl_asc_auth`:
 | `TABLE_EXPORT` | the tool: allowed; a table: the display authorization of SE16 | allowed for a plain table name |
 | `TABLE_IMPORT` | a table of the customer (`Z`, `Y`, or a namespace SAP did not deliver) with the change authorization of SM30: `S_TABU_DIS` or `S_TABU_NAM` with activity 02, and `S_TABU_CLI` for a cross-client table | allowed for a plain table name |
 | `TABLE_IMPORT_PROD` | refused - nothing is imported into a productive client | never asked: the role of the client cannot be read |
+| `TABLE_MAINTAIN_SCC4` | refused - the maintenance saves a customizing table as the client settings (SCC4) allow, as SM30 does; a class of yours that allows the table switches the check off for it | never asked: ABAP Cloud has no client settings |
 | `TABLE_TRANSPORT` | the tool: may start `SE09`; a table: the change authorization of SM30 (`S_TABU_DIS` or `S_TABU_NAM` with activity 02, `S_TABU_CLI` for a cross-client table) - a table of SAP as well | refused - nothing is recorded on a request |
 | `LOG_DISPLAY` | may start `SLG1` (`S_TCODE`) | allowed |
 | `TOC_DISPLAY`, `TOC_CREATE` | may start `SE01` | refused - no transports of copies |

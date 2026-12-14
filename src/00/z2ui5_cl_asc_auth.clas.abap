@@ -24,10 +24,12 @@
 "! the customer (check_customer_table( )) the user may change - S_TABU_DIS
 "! or S_TABU_NAM with the activity 02, and S_TABU_CLI for a cross-client
 "! table, the checks of SM30. An import into a productive client
-"! (table_import_prod) is refused. The mass transport needs the start
-"! authorization of SE09, the transport organizer, and records a table the
-"! user may change - the change authorization of SM30 as for an import, for
-"! a table of SAP as well (table_transport).
+"! (table_import_prod) is refused, and so is a save of the maintenance
+"! against the client settings of SCC4 (table_maintain_scc4). The mass
+"! transport needs the start authorization of SE09, the transport
+"! organizer, and records a table the user may change - the change
+"! authorization of SM30 as for an import, for a table of SAP as well
+"! (table_transport).
 "!
 "! ABAP Cloud has no transaction codes: the tools that work there
 "! (cloud_supported( )) are allowed - access is given by the business
@@ -442,6 +444,12 @@ CLASS z2ui5_cl_asc_auth IMPLEMENTATION.
       WHEN z2ui5_if_asc_auth=>cs_action-table_import_prod.
         " a productive client takes no rows from a file - a system that
         " wants it says so in a class of its own
+        result = abap_false.
+        RETURN.
+
+      WHEN z2ui5_if_asc_auth=>cs_action-table_maintain_scc4.
+        " the client settings apply as in SM30 - a system that keeps
+        " customizing tables open in a client says so in a class of its own
         result = abap_false.
         RETURN.
 
