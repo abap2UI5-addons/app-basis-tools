@@ -433,16 +433,24 @@ CLASS z2ui5_cl_asc_app_job IMPLEMENTATION.
     DATA ls_sel TYPE ty_s_sel.
     DATA ls_variant TYPE z2ui5_cl_utk_var_db=>ty_s_db.
     FIELD-SYMBOLS <filter> TYPE z2ui5_cl_utk_util_context=>ty_s_filter_multi.
+    DATA temp1 TYPE z2ui5_cl_utk_var_filter=>ty_t_label.
+    DATA temp2 LIKE LINE OF temp1.
 
     mv_check_cloud = z2ui5_cl_utk_util_context=>check_abap_cloud( ).
     mv_check_authorized = z2ui5_cl_asc_auth=>check( z2ui5_if_asc_auth=>cs_action-job_display ).
 
     ls_variant-handle01 = `ZASC_JOB`.
     " the Name column of the select-options: a label, the field under it
+    CLEAR temp1.
+    temp2-name = `JOBNAME`.
+    temp2-label = `Job Name`.
+    INSERT temp2 INTO TABLE temp1.
+    temp2-name = `USER`.
+    temp2-label = `User`.
+    INSERT temp2 INTO TABLE temp1.
     mo_filter = z2ui5_cl_utk_var_filter=>factory_by_data( val       = ls_sel
                                                           s_variant = ls_variant
-                                                          t_label   = VALUE #( ( name = `JOBNAME` label = `Job Name` )
-                                                                                ( name = `USER`    label = `User` ) ) ).
+                                                          t_label   = temp1 ).
     mo_filter->ms_result-tab_name = `Jobs`.
 
     " the defaults of SM37: the own jobs of today, every status but scheduled

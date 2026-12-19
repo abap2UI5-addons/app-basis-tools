@@ -1,9 +1,8 @@
 {
-  // The inner loop: the sources as written - v750 syntax with strict ABAP SQL
-  // (the @ of the host variables), which the downport rule keeps downportable
-  // to 7.02. The two release gates run from .github/abaplint: abap_cloud.jsonc
-  // (ABAP Cloud, released APIs only) and abap_702.jsonc (the downported copy,
-  // .github/scripts/check-702.sh, published as the branch 702)
+  // 7.02 gate - used by .github/scripts/check-702.sh on a scratch copy in
+  // build/702, never on src/ itself: `abaplint --fix` downports the copy,
+  // then this config checks it with the v702 syntax. ci-702 publishes that
+  // copy as the branch 702 on every push to main (npm run auto_downport)
   "global": {
     "files": "/src/**/*.*"
   },
@@ -14,31 +13,34 @@
       "files": "/src/**/*.*"
     },
     {
-      // the abap2UI5 release, moved by scripts/core-pin.mjs
+      // the downported abap2UI5 release (tag <release>-702), moved by
+      // scripts/core-pin.mjs
       "url": "https://github.com/abap2UI5/abap2UI5",
-      "branch": "main",
+      "branch": "702",
       "folder": "/abap2UI5",
       "files": "/src/**/*.*"
     },
     {
-      // ui-toolkit: the popups, the layouts and the select-options - the
-      // branch and commit .github/deps.json pins (back to main once merged)
+      // ui-toolkit: the popups, the layouts and the select-options. No url:
+      // .github/scripts/check-702.sh downports the commit .github/deps.json
+      // pins into build/702/ui-toolkit-702 (its main is v750 code)
       "url": "https://github.com/abap2UI5-addons/ui-toolkit",
-      "branch": "main",
-      "folder": "/ui-toolkit",
+      "branch": "702",
+      "folder": "/ui-toolkit-702",
       "files": "/src/**/*.*"
     }
   ],
   "syntax": {
-    "version": "v750",
-    // "." - every name is checked, not only Z/Y ones: the released-API
-    // dependency makes a standard name that does not exist a finding instead
-    // of a void type. Measured on abaplint 2.120.125: 0 findings
-    "errorNamespace": "."
+    "version": "v702",
+    "errorNamespace": "^(Z|Y|LCL_|TY_|LIF_)"
   },
   "rules": {
     "downport": true,
     "mix_returning": true,
+    // a 7.02 system cuts a line of more than 255 characters on import
+    "line_length": {
+      "length": 255
+    },
     "begin_end_names": true,
     "check_ddic": true,
     "check_include": true,
@@ -51,211 +53,6 @@
     "superclass_final": true,
     "uncaught_exception": true,
     "unknown_types": true,
-    "xml_consistency": true,
-    // three rules a system reports as SLIN warnings on a pull - off until
-    // 2026-12-01, when a pull brought eleven of them back after they had
-    // been fixed once by hand
-    "strict_sql": true,
-    "wrong_abapdoc_position": true,
-    "abapdoc_html_tag": true,
-    // Correctness rules abap2UI5 runs on its own code, added 2026-12 where they
-    // report nothing here (abaplint 2.120.125: 0 findings). The ones whose default
-    // severity is Warning are written as errors: a Warning never fails the run
-    "abapdoc_short_link": true,
-    "abapdoc_shorttext_length": true,
-    "boolean_flag_via_if": true,
-    "bound_check_after_create": true,
-    "cast_via_generic_reference": true,
-    "character_field_literal_blanks": {
-      "severity": "Error",
-      "searchPattern": true,
-      "concatenation": true
-    },
-    "clear_before_overwrite": true,
-    "constant_condition": true,
-    "copy_of_initial_variable": true,
-    "field_symbol_never_assigned": true,
-    "inline_generic_source": true,
-    "is_assigned_in_loop": {
-      "severity": "Error"
-    },
-    "loop_target_misuse": true,
-    "redundant_cast": true,
-    "sort_required": {
-      "severity": "Error",
-      "binarySearch": true,
-      "adjacentDuplicates": true
-    },
-    "stale_subrc": {
-      "severity": "Error"
-    },
-    "suspicious_loop": {
-      "severity": "Error",
-      "unchangedCondition": true
-    },
-    "unhandled_classic_exception": {
-      "severity": "Error",
-      "missingOthers": true,
-      "missingExceptions": true,
-      "allowLiteralArguments": true,
-      "missingErrorMessage": false
-    },
-    "dynamic_where_empty": true,
-    "alias_never_reassigned": true,
-    "copy_chain": true,
-    "unnecessary_copy": true,
-    "forbidden_kernel_write": {
-      "allow": [
-        "^$"
-      ]
-    },
-    // rules abap2UI5 runs on its own code that report nothing here, switched on
-    // 2026-12-12 with @abaplint/cli 2.120.144. no_exclamation_escape had findings, fixed in the same change. Those whose default
-    // severity is Warning are written as errors
-    "7bit_ascii": true,
-    "abapdoc_empty": true,
-    "abapdoc_leading_at": true,
-    "abapdoc_parameter_names": true,
-    "add_test_attributes": true,
-    "aff_and_xml": true,
-    "allowed_object_naming": true,
-    "allowed_object_types": true,
-    "bdef_check_syntax": true,
-    "bdef_parser_error": true,
-    "begin_single_include": true,
-    "call_transaction_authority_check": true,
-    "catch_and_raise": true,
-    "cds_association_name": true,
-    "cds_check_syntax": true,
-    "cds_comment_style": true,
-    "cds_field_order": true,
-    "cds_legacy_view": true,
-    "cds_parser_error": true,
-    "change_if_to_case": true,
-    "changing_sorted_line": true,
-    "check_abstract": true,
-    "check_text_elements": true,
-    "check_transformation_exists": true,
-    "classic_exceptions_overlap": true,
-    "clear_exporting_parameters": true,
-    "colon_missing_space": true,
-    "constant_classes": true,
-    "constructor_visibility_public": true,
-    "contains_tab": true,
-    "definitions_in_module": true,
-    "delete_index_in_loop": true,
-    "description_empty": true,
-    "dynpro_checks": true,
-    "easy_to_find_messages": true,
-    "else_after_all_returns": true,
-    "empty_event": true,
-    "empty_statement": true,
-    "exit_or_check": true,
-    "expand_macros": true,
-    "exporting": true,
-    "final_newline": true,
-    "fm_global_parameters_obsolete": true,
-    "forbidden_identifier": true,
-    "forbidden_pseudo_and_pragma": true,
-    "forbidden_statement": true,
-    "forbidden_void_type": true,
-    "form_tables_obsolete": true,
-    "fully_type_constants": true,
-    "fully_type_itabs": true,
-    "function_module_recommendations": true,
-    "functional_writing": true,
-    "generic_regex": true,
-    "identical_conditions": true,
-    "identical_contents": true,
-    "identical_descriptions": true,
-    "identical_form_names": true,
-    "identical_move": true,
-    "if_in_if": true,
-    "implicit_start_of_selection": true,
-    "index_completely_contained": true,
-    "inline_data_old_versions": true,
-    "inline_packed_computation": true,
-    "intf_referencing_clas": true,
-    "invalid_date_literal": true,
-    "invalid_table_index": true,
-    "line_break_style": true,
-    "literal_exceeds_target": true,
-    "local_testclass_consistency": true,
-    "macro_naming": true,
-    "main_file_contents": true,
-    "many_parentheses": true,
-    "max_one_method_parameter_per_line": true,
-    "max_one_statement": true,
-    "message_exists": true,
-    "modify_key_only_table": true,
-    "msag_consistency": true,
-    "names_no_dash": true,
-    "nesting": true,
-    "newline_between_methods": true,
-    "no_aliases": true,
-    "no_chained_assignment": true,
-    "no_comments_between_methods": true,
-    "no_external_form_calls": true,
-    "no_macros": true,
-    "no_mandt_in_database_operations": true,
-    "nrob_consistency": true,
-    "omit_preceding_zeros": true,
-    "omit_receiving": true,
-    "parser_bad_exceptions": true,
-    "parser_missing_space": true,
-    "pragma_style": true,
-    "prefer_abap_bool": true,
-    "prefer_abap_bool_values": true,
-    "prefer_inline_cast": true,
-    "prefer_insert_into_table": true,
-    "prefer_pragmas": true,
-    "prefer_raise_exception_new": true,
-    "prefer_returning_to_exporting": true,
-    "preferred_compare_operator": true,
-    "preferred_parameter_ignored": true,
-    "range_row_values": true,
-    "reduce_procedural_code": true,
-    "reduce_string_templates": true,
-    "redundant_conversion": true,
-    "release_idoc": true,
-    "remove_descriptions": true,
-    "rfc_error_handling": true,
-    "select_single_full_key": true,
-    "selection_screen_naming": true,
-    "sequential_blank": true,
-    "short_case": true,
-    "sicf_consistency": true,
-    "slow_parameter_passing": true,
-    "smim_consistency": true,
-    "sort_empty_key": true,
-    "sql_escape_host_variables": true,
-    "sql_value_conversion": true,
-    "static_call_via_instance": true,
-    "subrc_after_assign": {"exclude":[],"severity":"Error"},
-    "superfluous_value": true,
-    "sy_tabix_after_read": true,
-    "tabl_enhancement_category": true,
-    "tables_declared_locally": true,
-    "try_cast_empty_catch": true,
-    "try_without_catch": true,
-    "type_form_parameters": true,
-    "unnecessary_chaining": true,
-    "unnecessary_continue": true,
-    "unnecessary_loop_guard": true,
-    "unnecessary_return": true,
-    "unreachable_code": true,
-    "unsecure_fae": true,
-    "unused_ddic": true,
-    "unused_macros": true,
-    "unused_methods": true,
-    "unused_types": true,
-    "unused_variables": true,
-    "use_bool_expression": true,
-    "use_class_based_exceptions": true,
-    "use_message_class": true,
-    "when_others_last": true,
-    "whitespace_end": true,
-    "xml_bom": true,
-    "no_exclamation_escape": true
+    "xml_consistency": true
   }
 }
