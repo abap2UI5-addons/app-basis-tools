@@ -521,11 +521,11 @@ CLASS z2ui5_cl_asc_pop_edit IMPLEMENTATION.
   METHOD on_event.
 
     " read-only: the popup only closes - whatever else a request asks for
-    IF mv_read_only = abap_true AND client->get( )-event <> 'POPUP_CLOSE'.
+    IF mv_read_only = abap_true AND client->get_event( ) <> 'POPUP_CLOSE'.
       RETURN.
     ENDIF.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN 'POPUP_DELETE'.
 
@@ -1017,7 +1017,7 @@ CLASS z2ui5_cl_asc_pop_edit IMPLEMENTATION.
     TRY.
         " War es die F4 Hilfe?
 
-        temp27 ?= client->get_app( client->get( )-s_draft-id_prev_app ).
+        temp27 ?= client->get_app_prev( ).
 
         app = temp27.
 
@@ -1066,7 +1066,7 @@ CLASS z2ui5_cl_asc_pop_edit IMPLEMENTATION.
     TRY.
         " War es die Such-Hilfe?
 
-        temp30 ?= client->get_app( client->get( )-s_draft-id_prev_app ).
+        temp30 ?= client->get_app_prev( ).
 
         app = temp30.
 

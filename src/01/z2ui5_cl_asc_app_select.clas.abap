@@ -147,7 +147,7 @@ CLASS z2ui5_cl_asc_app_select IMPLEMENTATION.
   METHOD on_event.
         DATA temp2 TYPE REF TO z2ui5_cl_asc_app_display.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN `POPUP_LAYOUT`.
         client->nav_app_call( z2ui5_cl_utk_layo_manager=>choose_layout(

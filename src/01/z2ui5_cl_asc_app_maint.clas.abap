@@ -584,7 +584,7 @@ DATA key_set     TYPE temp11.
 
     IF ms_transport IS INITIAL.
 
-      mv_ucomm_tmp = client->get( )-event.
+      mv_ucomm_tmp = client->get_event( ).
       client->nav_app_call( z2ui5_cl_utk_pop_show_tr=>factory( ) ).
 
     ELSE.
@@ -1003,7 +1003,7 @@ DATA key_set     TYPE temp11.
 
     IF ms_transport IS INITIAL.
 
-      mv_ucomm_tmp = client->get( )-event.
+      mv_ucomm_tmp = client->get_event( ).
       client->nav_app_call( z2ui5_cl_utk_pop_show_tr=>factory( ) ).
 
     ELSE.
@@ -2295,7 +2295,7 @@ DATA state_snapshot TYPE temp13.
           DATA temp5 TYPE xsdboolean.
           FIELD-SYMBOLS <tab_edit> TYPE data.
           FIELD-SYMBOLS <tab_edit_tmp> TYPE data.
-    CASE client->get( )-event.
+    CASE client->get_event( ).
 
       WHEN 'BACK'.
 
@@ -2875,7 +2875,7 @@ url = client->get( )-s_config-search ) INTO TABLE temp61.
     TRY.
 
 
-        temp63 ?= client->get_app( client->get( )-s_draft-id_prev_app ).
+        temp63 ?= client->get_app_prev( ).
 
         app = temp63.
 
@@ -2922,7 +2922,7 @@ url = client->get( )-s_config-search ) INTO TABLE temp61.
     TRY.
         " War es das Layout?
 
-        temp64 ?= client->get_app( client->get( )-s_draft-id_prev_app ).
+        temp64 ?= client->get_app_prev( ).
 
         app = temp64.
 
@@ -2958,14 +2958,14 @@ url = client->get( )-s_config-search ) INTO TABLE temp61.
       RETURN.
     ENDIF.
 
-    CASE client->get( )-event.
+    CASE client->get_event( ).
       WHEN 'TRANSPORT_ALL'.
 
         transport_all( ).
 
       WHEN 'TRANSPORT_CHANGE'.
 
-        mv_ucomm_tmp = client->get( )-event.
+        mv_ucomm_tmp = client->get_event( ).
         client->nav_app_call( z2ui5_cl_utk_pop_show_tr=>factory( ) ).
 
     ENDCASE.
@@ -3235,7 +3235,7 @@ url = client->get( )-s_config-search ) INTO TABLE temp61.
 
     TRY.
 
-        temp67 ?= client->get_app( client->get( )-s_draft-id_prev_app ).
+        temp67 ?= client->get_app_prev( ).
 
         app = temp67.
 
@@ -3387,7 +3387,7 @@ url = client->get( )-s_config-search ) INTO TABLE temp61.
   METHOD on_event_table_input.
       DATA table TYPE string.
 
-    IF client->get( )-event = `TABLE_OPEN`.
+    IF client->get_event( ) = `TABLE_OPEN`.
 
 
       table = to_upper( condense( mv_table_input ) ).
