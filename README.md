@@ -667,6 +667,26 @@ entry of the list - the job is not touched) and **Schedule Job**, which
 asks for a job template. The hook is asked again for every job cancelled
 (`JOB_CANCEL`) and scheduled (`JOB_SCHEDULE`).
 
+#### Job Finder (Standard ABAP)
+
+In Background Jobs, enter the technical selection name (for example
+`S_WERKS`) and a value in internal format (`1000`). Choose the date range
+and statuses, then **Search**. Clear both inputs to return to the job list.
+
+The finder checks the newest 500 jobs in the selection and shows one row per
+matching ABAP step with report and variant. It reads each distinct report and
+variant once per search. A parameter must match exactly. Select-options use
+ABAP range semantics, including intervals, patterns and exclusions. Comparisons
+are on strings, so use internal keys with leading zeros. Missing fields and
+steps without a named variant do not match. The summary counts inaccessible
+or unsupported variant steps separately.
+
+Values come from RS_VARIANT_CONTENTS at search time (RSPARAMS width, trimmed).
+Dynamic values depend on what the system resolves at that moment. This cannot
+reconstruct historical executions. Full variant contents stay on the server.
+The JOB_FIND authorization hook runs for the search and for each report.
+This version needs ui-toolkit with job_steps and variant_read.
+
 ### Change Documents
 
 `z2ui5_cl_asc_app_chdoc` (`src/06`).
@@ -806,6 +826,7 @@ The default `z2ui5_cl_asc_auth`:
 | `TABLE_TRANSPORT` | the tool: may start `SE09`; a table: the change authorization of SM30 (`S_TABU_DIS` or `S_TABU_NAM` with activity 02, `S_TABU_CLI` for a cross-client table) - a table of SAP as well | refused - nothing is recorded on a request |
 | `LOG_DISPLAY` | may start `SLG1` (`S_TCODE`) | allowed |
 | `TOC_DISPLAY`, `TOC_CREATE` | may start `SE01` | refused - no transports of copies |
+| `JOB_FIND` | `SM37` and `S_BTCH_ADM` with `BTCADMIN = Y` | unavailable |
 | `JOB_DISPLAY` | may start `SM37` | allowed - the jobs the user scheduled through the job popup |
 | `JOB_CANCEL` | `SM37` and `S_BTCH_JOB` with the job action `DELE` | allowed |
 | `JOB_SCHEDULE` | may start `SM36` | allowed |

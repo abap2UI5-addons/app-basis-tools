@@ -3,6 +3,8 @@ CLASS ltcl_job DEFINITION FINAL FOR TESTING
   RISK LEVEL HARMLESS.
 
   PRIVATE SECTION.
+    METHODS search_ranges FOR TESTING.
+    METHODS search_parameter FOR TESTING.
     METHODS status_as_text FOR TESTING.
     METHODS status_colour FOR TESTING.
     METHODS no_status_reads_all FOR TESTING.
@@ -19,6 +21,31 @@ ENDCLASS.
 
 
 CLASS ltcl_job IMPLEMENTATION.
+
+  METHOD search_ranges.
+
+    DATA lt_entries TYPE z2ui5_cl_utk_util_context=>ty_t_variant_value.
+    lt_entries = VALUE #( ( selname = `S_WERKS` kind = `S` sign = `I` option = `BT` low = `1000` high = `1999` )
+                          ( selname = `S_WERKS` kind = `S` sign = `E` option = `EQ` low = `1100` ) ).
+    cl_abap_unit_assert=>assert_true( z2ui5_cl_asc_app_job=>matches(
+        field = `s_werks` val = `1000` entries = lt_entries ) ).
+    cl_abap_unit_assert=>assert_false( z2ui5_cl_asc_app_job=>matches(
+        field = `S_WERKS` val = `1100` entries = lt_entries ) ).
+    cl_abap_unit_assert=>assert_false( z2ui5_cl_asc_app_job=>matches(
+        field = `S_WERKS` val = `2000` entries = lt_entries ) ).
+    cl_abap_unit_assert=>assert_false( z2ui5_cl_asc_app_job=>matches(
+        field = `OTHER` val = `1000` entries = lt_entries ) ).
+
+  ENDMETHOD.
+
+  METHOD search_parameter.
+
+    cl_abap_unit_assert=>assert_true( z2ui5_cl_asc_app_job=>matches(
+        field = `P_BUKRS` val = `0001` entries = VALUE #( ( selname = `P_BUKRS` kind = `P` low = `0001` ) ) ) ).
+    cl_abap_unit_assert=>assert_equals( exp = abap_undefined act = z2ui5_cl_asc_app_job=>matches(
+        field = `X` val = `1` entries = VALUE #( ( selname = `X` kind = `S` sign = `I` option = `??` ) ) ) ).
+
+  ENDMETHOD.
 
   METHOD status_as_text.
 

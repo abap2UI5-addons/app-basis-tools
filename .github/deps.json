@@ -1,6 +1,6 @@
 {
   "abap2UI5-addons/ui-toolkit": {
-    "branch": "main",
-    "sha": "df5eba6bb188f6f15cdd3eabb3d978754b4e5182"
+    "branch": "feat/job-finder",
+    "sha": "e20a821008ebcfd47fc04c51fd176e5c290fa9fa"
   }
 }

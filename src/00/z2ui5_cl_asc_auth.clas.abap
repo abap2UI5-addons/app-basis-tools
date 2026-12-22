@@ -183,6 +183,7 @@ CLASS z2ui5_cl_asc_auth IMPLEMENTATION.
           OR z2ui5_if_asc_auth=>cs_action-toc_create.
         result = `SE01`.
       WHEN z2ui5_if_asc_auth=>cs_action-job_display
+          OR z2ui5_if_asc_auth=>cs_action-job_find
           OR z2ui5_if_asc_auth=>cs_action-job_cancel.
         result = `SM37`.
       WHEN z2ui5_if_asc_auth=>cs_action-job_schedule.
@@ -457,6 +458,15 @@ CLASS z2ui5_cl_asc_auth IMPLEMENTATION.
                                                         field    = `S_ADMI_FCD`
                                                         value    = `ENQA`
                                                         activity = `` ).
+        RETURN.
+
+      WHEN z2ui5_if_asc_auth=>cs_action-job_find.
+        " Variant contents can disclose business data across users.
+        result = xsdbool( z2ui5_cl_utk_util_context=>auth_check_tcode( get_tcode( action ) ) = abap_true
+                      AND z2ui5_cl_utk_util_context=>auth_check( object   = `S_BTCH_ADM`
+                                                               field    = `BTCADMIN`
+                                                               value    = `Y`
+                                                               activity = `` ) = abap_true ).
         RETURN.
 
       WHEN z2ui5_if_asc_auth=>cs_action-job_cancel.

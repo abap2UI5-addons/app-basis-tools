@@ -41,6 +41,8 @@ INTERFACE z2ui5_if_asc_auth
       "! background jobs (SM37); on ABAP Cloud the application jobs the user
       "! scheduled through the job popup
       job_display      TYPE string VALUE `JOB_DISPLAY`,
+      "! inspect current variant contents, object: report or empty for the tool
+      job_find         TYPE string VALUE `JOB_FIND`,
       "! cancel a job: abort one that runs, delete one that waits - object:
       "! the job name
       job_cancel       TYPE string VALUE `JOB_CANCEL`,

@@ -50,6 +50,7 @@ CLASS z2ui5_cl_asc_app_job DEFINITION
         jobname     TYPE string,
         jobcount    TYPE string,
         status      TYPE string,
+        variant_hit TYPE string,
         status_text TYPE string,
         "! the ValueState of the status
         state       TYPE string,
@@ -93,6 +94,18 @@ CLASS z2ui5_cl_asc_app_job DEFINITION
 
     DATA mo_filter    TYPE REF TO z2ui5_cl_utk_var_filter.
     DATA ms_status    TYPE ty_s_status.
+    DATA mv_field TYPE string.
+    DATA mv_value TYPE string.
+    DATA mv_summary TYPE string.
+
+    CLASS-METHODS matches
+      IMPORTING
+        field         TYPE string
+        val           TYPE string
+        entries       TYPE z2ui5_cl_utk_util_context=>ty_t_variant_value
+      RETURNING
+        VALUE(result) TYPE abap_bool.
+
     "! the time span of the start, as the DatePicker writes it (yyyyMMdd)
     DATA mv_date_from TYPE string.
     DATA mv_date_to   TYPE string.
@@ -185,6 +198,7 @@ CLASS z2ui5_cl_asc_app_job DEFINITION
     METHODS on_event.
     METHODS on_navigated.
     METHODS on_search.
+    METHODS find_variants.
     METHODS on_log.
     METHODS read_history.
     METHODS on_refresh.
@@ -506,6 +520,98 @@ CLASS z2ui5_cl_asc_app_job IMPLEMENTATION.
 
   ENDMETHOD.
 
+  METHOD matches.
+
+    DATA lt_range TYPE RANGE OF string.
+    DATA ls_entry TYPE z2ui5_cl_utk_util_context=>ty_s_variant_value.
+    DATA lv_field TYPE string.
+
+    lv_field = to_upper( field ).
+    LOOP AT entries INTO ls_entry WHERE selname = lv_field.
+      IF ls_entry-kind = `P`.
+        result = xsdbool( ls_entry-low = val ).
+        RETURN.
+      ENDIF.
+      IF ls_entry-kind <> `S` OR ( ls_entry-sign <> `I` AND ls_entry-sign <> `E` ).
+        result = abap_undefined.
+        RETURN.
+      ENDIF.
+      CASE ls_entry-option.
+        WHEN `EQ` OR `NE` OR `BT` OR `NB` OR `CP` OR `NP` OR `GE` OR `GT` OR `LE` OR `LT`.
+          INSERT VALUE #( sign = ls_entry-sign option = ls_entry-option
+                          low = ls_entry-low high = ls_entry-high ) INTO TABLE lt_range.
+        WHEN OTHERS.
+          result = abap_undefined.
+          RETURN.
+      ENDCASE.
+    ENDLOOP.
+    result = xsdbool( lt_range IS NOT INITIAL AND val IN lt_range ).
+
+  ENDMETHOD.
+
+  METHOD find_variants.
+
+    TYPES:
+      BEGIN OF ty_s_cache,
+        progname TYPE c LENGTH 40,
+        variant  TYPE c LENGTH 14,
+        hit      TYPE abap_bool,
+      END OF ty_s_cache.
+    DATA lt_cache TYPE HASHED TABLE OF ty_s_cache WITH UNIQUE KEY progname variant.
+    DATA ls_cache TYPE ty_s_cache.
+    DATA lt_steps TYPE z2ui5_cl_utk_util_context=>ty_t_job_step.
+    DATA ls_step TYPE z2ui5_cl_utk_util_context=>ty_s_job_step.
+    DATA lt_jobs TYPE z2ui5_cl_utk_util_context=>ty_t_job_info.
+    DATA ls_row TYPE ty_s_row.
+    DATA lv_unknown TYPE i.
+    DATA lv_count TYPE i.
+
+    IF mv_check_cloud = abap_true OR mv_field IS INITIAL OR mv_value IS INITIAL
+       OR z2ui5_cl_asc_auth=>check( z2ui5_if_asc_auth=>cs_action-job_find ) = abap_false.
+      CLEAR mt_row.
+      mv_summary = `Job Finder requires permission, a selection field and a value.`.
+      RETURN.
+    ENDIF.
+    LOOP AT mt_row INTO ls_row.
+      INSERT VALUE #( jobname = ls_row-jobname jobcount = ls_row-jobcount ) INTO TABLE lt_jobs.
+    ENDLOOP.
+    lt_steps = z2ui5_cl_utk_util_context=>job_steps( lt_jobs ).
+    CLEAR mt_row.
+    LOOP AT lt_steps INTO ls_step WHERE progname IS NOT INITIAL AND variant IS NOT INITIAL.
+      READ TABLE lt_cache INTO ls_cache WITH TABLE KEY progname = ls_step-progname variant = ls_step-variant.
+      IF sy-subrc <> 0.
+        ls_cache-progname = ls_step-progname.
+        ls_cache-variant = ls_step-variant.
+        ls_cache-hit = abap_undefined.
+        IF z2ui5_cl_asc_auth=>check( action = z2ui5_if_asc_auth=>cs_action-job_find
+                                     object = CONV string( ls_step-progname ) ) = abap_true.
+          TRY.
+              ls_cache-hit = matches( field   = mv_field
+                                      val     = mv_value
+                                      entries = z2ui5_cl_utk_util_context=>variant_read(
+                                                    report = ls_step-progname variant = ls_step-variant ) ).
+            CATCH z2ui5_cx_utk_util_error.
+              ls_cache-hit = abap_undefined.
+          ENDTRY.
+        ENDIF.
+        INSERT ls_cache INTO TABLE lt_cache.
+      ENDIF.
+      CASE ls_cache-hit.
+        WHEN abap_undefined.
+          lv_unknown = lv_unknown + 1.
+        WHEN abap_true.
+          READ TABLE mt_row_read INTO ls_row WITH KEY jobname = ls_step-jobname jobcount = ls_step-jobcount.
+          IF sy-subrc = 0.
+            ls_row-variant_hit = |Step { ls_step-stepcount } - { ls_step-progname } / { ls_step-variant }|.
+            INSERT ls_row INTO TABLE mt_row.
+          ENDIF.
+      ENDCASE.
+    ENDLOOP.
+    lv_count = lines( lt_jobs ).
+    mv_summary = |{ lines( mt_row ) } matching steps in { lv_count } jobs. Unresolved steps: { lv_unknown }.|.
+
+  ENDMETHOD.
+
   METHOD on_search.
 
     DATA lt_filter TYPE z2ui5_cl_utk_util_context=>ty_t_filter_multi.
@@ -514,7 +620,7 @@ CLASS z2ui5_cl_asc_app_job IMPLEMENTATION.
     DATA ls_row TYPE ty_s_row.
 
     lt_filter = mo_filter->ms_result-t_filter.
-    CLEAR: mt_row, mt_row_read.
+    CLEAR: mt_row, mt_row_read, mv_summary.
 
     " one row more than shown: only then are there more
     lt_job = z2ui5_cl_utk_util_context=>job_search(
@@ -543,6 +649,15 @@ CLASS z2ui5_cl_asc_app_job IMPLEMENTATION.
       INSERT ls_row INTO TABLE mt_row.
     ENDLOOP.
     mt_row_read = mt_row.
+
+    IF mv_field IS NOT INITIAL OR mv_value IS NOT INITIAL.
+      find_variants( ).
+      mt_row_read = mt_row.
+      IF lines( lt_job ) > mc_max_rows.
+        mv_summary = |{ mv_summary } Only the newest { mc_max_rows } jobs were scanned. Narrow the date range.|.
+      ENDIF.
+      RETURN.
+    ENDIF.
 
     IF lines( lt_job ) > mc_max_rows.
       client->message_toast_display( |Only the newest { mc_max_rows } jobs are shown| ).
@@ -973,6 +1088,22 @@ CLASS z2ui5_cl_asc_app_job IMPLEMENTATION.
               )->a( n = `text`     v = `Cancelled`
               )->a( n = `selected` v = client->_bind( ms_status-cancelled ) ).
 
+      IF z2ui5_cl_asc_auth=>check( z2ui5_if_asc_auth=>cs_action-job_find ) = abap_true.
+        content->tag( `Text`
+            )->a( n = `text` v = `Job Finder - optional filter on current variant values (internal format)` ).
+        content->ele( `HBox`
+            )->a( n = `wrap` v = `Wrap`
+            )->tag( `Input`
+                )->a( n = `placeholder` v = `Field, e.g. S_WERKS`
+                )->a( n = `width` v = `14rem`
+                )->a( n = `value` v = client->_bind( mv_field )
+            )->tag( `Input`
+                )->a( n = `placeholder` v = `Value, e.g. 1000`
+                )->a( n = `width` v = `14rem`
+                )->a( n = `value` v = client->_bind( mv_value ) ).
+        content->tag( `Text` )->a( n = `text` v = client->_bind( mv_summary ) ).
+      ENDIF.
+
       " a label and its pickers wrap together on a narrow page
       content->ele( `HBox`
           )->a( n = `alignItems` v = `Center`
@@ -1081,7 +1212,7 @@ CLASS z2ui5_cl_asc_app_job IMPLEMENTATION.
               )->ele( `cells`
                   )->tag( `ObjectIdentifier`
                       )->a( n = `title` v = `{JOBNAME}`
-                      )->a( n = `text`  v = `{JOBCOUNT}`
+                      )->a( n = `text`  v = `{JOBCOUNT} {VARIANT_HIT}`
                   )->tag( `ObjectStatus`
                       )->a( n = `text`  v = `{STATUS_TEXT}`
                       )->a( n = `state` v = `{STATE}`
