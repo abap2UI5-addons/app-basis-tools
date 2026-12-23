@@ -2,9 +2,11 @@
 
 **[Open the browser demo](https://abap2ui5-addons.github.io/app-basis-tools/)** · No SAP login required.
 
-Choose **Search** to find three sample jobs, then open **ZDEMO_BILLING** to see why it was cancelled. Change the status filters and search again. The demo covers job search and logs only. It cannot schedule or cancel SAP jobs.
+Explore all 15 tools with local sample data. Try **Maintain Table** to edit a plant, **Background Jobs** to inspect a cancelled billing run, or **Approval Inbox** to decide a purchase requisition.
 
-Use sample data only. Reload the page to reset the demo. [How the demo works](web/README.md)
+[Open multiple tables](https://abap2ui5-addons.github.io/app-basis-tools/?tool=cluster) · [Examples for every tool](web/README.md)
+
+SAP operations are simulated in the current tab. Use sample files only. Choose **Reset demo** to discard changes. Downloads stay on your device.
 
 [![abap2UI5-addons](https://img.shields.io/badge/abap2UI5--addons-app-1873b4)](https://github.com/abap2UI5-addons)
 [![ABAP](https://img.shields.io/badge/ABAP-Cloud%20%7C%20Standard%20%E2%89%A5%207.02-blue)](#installation)

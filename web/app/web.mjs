@@ -1,16 +1,28 @@
 // Adapted from app-pdf-form-editor and abap2UI5/browser-demo (MIT).
 
 import {initializeABAP} from "../.runtime/node/output/init.mjs";
+import {installDemo} from "./demo.mjs";
 import pins from "../pins.json";
 
 {
   const url = new URL(window.location.href);
-  url.searchParams.set("app_start", pins.app);
+  const tool = url.searchParams.get("tool");
+  const apps = ["select", "maint", "cluster", "transfer", "mass_tr", "log", "toc", "job",
+    "chdoc", "numrange", "lock", "bds", "rfc", "idoc", "dump", "inbox"];
+  url.searchParams.set("app_start", apps.includes(tool) ? "z2ui5_cl_asc_app_" + tool : pins.app);
+  const defaults = {
+    table: "ZDEMO_PLANT", tables: "ZDEMO_PLANT,ZDEMO_PLANT_T,ZDEMO_SHIP_COND",
+    object: "ZDEMO_ORDER", objectclass: "ZDEMO_ORDER", objectid: "4500001234",
+    classname: "ZDEMO_ORDER", classtype: "BO", object_key: "4500001234"
+  };
+  for (const [key, value] of Object.entries(defaults)) {
+    if (!url.searchParams.has(key)) url.searchParams.set(key, value);
+  }
   window.history.replaceState(null, "", url);
 }
 
 // Keep the backend and its transient SQLite database in this tab.
-await initializeABAP().then(() => abap.Classes["Z2UI5_CL_DEMO_DATA"].seed()).catch(error => {
+await initializeABAP().then(() => installDemo(abap)).catch(error => {
   document.body.textContent = "Could not initialize ABAP: " + error.message;
   throw error;
 });
@@ -21,7 +33,7 @@ let backendQueue = Promise.resolve();
 
 function backendFetch(input, options = {}) {
   const run = backendQueue.then(() => backendRequest(input, options));
-  backendQueue = run.catch(() => {});
+  backendQueue = run.catch(error => console.error(error.stack || error.message));
   return run;
 }
 
@@ -55,6 +67,9 @@ async function backendRequest(input, options) {
     url,
   };
 
+  // One ABAP session per tab. There is no ICF cookie store to switch
+  // into header mode when the maintenance editor enters a stateful LUW.
+  delete req.headers["sap-contextid-accept"];
   await abap.Classes["CL_EXPRESS_ICF_SHIM"].run({req, res, class: "ZCL_SICF"});
 
   const hasBody = status !== 204 && status !== 205 && status !== 304;
@@ -195,6 +210,15 @@ try {
       document.addEventListener("DOMContentLoaded", resolve, {once: true}));
   }
 
+  // Keep the sandbox boundary visible even in a tool opened directly.
+  const strip = `<aside aria-label="Browser demo" style="position:fixed;inset:0 0 auto;z-index:2;
+      background:#102a43;color:#fff;display:flex;align-items:center;gap:1em;padding:0 12px;
+      height:36px;font:13px system-ui">
+    <strong>Demo</strong><span style="flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">Local sample data · No SAP connection</span>
+    <a style="color:#b6e4ff" href="?tool=cluster" target="_blank" rel="noopener">Multi-table view</a>
+    <a style="color:#fff" href="./">Reset demo</a></aside>`;
+  html = html.replace(/<body[^>]*>/i, tag => tag + strip)
+    .replace("</head>", "<style>body.sapUiBody{box-sizing:border-box;padding-top:36px}</style></head>");
   document.open();
   document.write(html);
   document.close();
