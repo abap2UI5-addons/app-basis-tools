@@ -30,17 +30,12 @@ git -C "$utk" checkout --quiet "$sha"
 (
   cd "$utk"
   cp .github/abaplint/abap_702.jsonc abaplint.jsonc 2>/dev/null || true
+  # the pinned commit may not set tableExpressionNotFound yet
+  sed -i 's/"downport": true/"downport": { "tableExpressionNotFound": "ASSERT 1 = 0." }/' abaplint.jsonc
   "$root/node_modules/.bin/abaplint" --fix abaplint.jsonc > /dev/null 2>&1 || true
-  find src -type f -name '*.abap' -exec sed -i -e 's/ RAISE EXCEPTION TYPE cx_sy_itab_line_not_found/ ASSERT 1 = 0/g' {} +
 )
 
 cd "$build"
 # --fix exits non-zero while findings remain; the check below decides
 npx abaplint --fix abaplint.jsonc > /dev/null 2>&1 || true
-# what auto_downport publishes: `npm run syfixes` turns the downport's
-# RAISE EXCEPTION TYPE cx_sy_itab_line_not_found into ASSERT 1 = 0. From
-# abaplint 2.120.120 on the check reports that RAISE in a method with classic
-# EXCEPTIONS - the published branch never has it, so the gate checks the same
-# code
-find src -type f -name '*.abap' -exec sed -i -e 's/ RAISE EXCEPTION TYPE cx_sy_itab_line_not_found/ ASSERT 1 = 0/g' {} +
 npx abaplint abaplint.jsonc
