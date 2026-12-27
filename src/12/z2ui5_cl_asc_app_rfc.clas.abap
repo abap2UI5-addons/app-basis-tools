@@ -177,7 +177,9 @@ CLASS z2ui5_cl_asc_app_rfc IMPLEMENTATION.
 
   METHOD trfc_state.
 
-    CASE to_upper( val ).
+    DATA temp1 TYPE string.
+    temp1 = to_upper( val ).
+    CASE temp1.
       WHEN `CPICERR` OR `SYSFAIL` OR `ANORETRY` OR `ARETRY`.
         result = `Error`.
       WHEN `SYSLOAD` OR `RETRY` OR `MODIFY` OR `NOSEND` OR `NOSENDS` OR `WAITING` OR `WCONFIRM`.
@@ -194,7 +196,9 @@ CLASS z2ui5_cl_asc_app_rfc IMPLEMENTATION.
 
   METHOD queue_state.
 
-    CASE to_upper( val ).
+    DATA temp1 TYPE string.
+    temp1 = to_upper( val ).
+    CASE temp1.
       WHEN `SYSFAIL` OR `CPICERR` OR `ANORETRY` OR `ARETRY`.
         result = `Error`.
       WHEN `STOP` OR `WAITSTOP` OR `WAITING` OR `WAITUPDA` OR `RETRY` OR `NOSEND` OR `NOSENDS`
@@ -361,6 +365,8 @@ CLASS z2ui5_cl_asc_app_rfc IMPLEMENTATION.
 
     DATA ls_sel TYPE ty_s_sel.
     DATA ls_variant TYPE z2ui5_cl_utk_var_db=>ty_s_db.
+    DATA temp1 TYPE z2ui5_cl_utk_var_filter=>ty_t_label.
+    DATA temp2 LIKE LINE OF temp1.
 
     mv_check_cloud = z2ui5_cl_utk_util_context=>check_abap_cloud( ).
     IF mv_check_cloud = abap_false.
@@ -369,13 +375,25 @@ CLASS z2ui5_cl_asc_app_rfc IMPLEMENTATION.
 
     ls_variant-handle01 = `ZASC_RFC`.
     " the Name column of the select-options: a label, the field under it
+    CLEAR temp1.
+    temp2-name = `DEST`.
+    temp2-label = `Destination`.
+    INSERT temp2 INTO TABLE temp1.
+    temp2-name = `FUNCTION`.
+    temp2-label = `Function Module`.
+    INSERT temp2 INTO TABLE temp1.
+    temp2-name = `STATUS`.
+    temp2-label = `Status`.
+    INSERT temp2 INTO TABLE temp1.
+    temp2-name = `USER`.
+    temp2-label = `User`.
+    INSERT temp2 INTO TABLE temp1.
+    temp2-name = `QUEUE`.
+    temp2-label = `Queue`.
+    INSERT temp2 INTO TABLE temp1.
     mo_filter = z2ui5_cl_utk_var_filter=>factory_by_data( val       = ls_sel
                                                           s_variant = ls_variant
-                                                          t_label   = VALUE #( ( name = `DEST`     label = `Destination` )
-                                                                                ( name = `FUNCTION` label = `Function Module` )
-                                                                                ( name = `STATUS`   label = `Status` )
-                                                                                ( name = `USER`     label = `User` )
-                                                                                ( name = `QUEUE`    label = `Queue` ) ) ).
+                                                          t_label   = temp1 ).
     mo_filter->ms_result-tab_name = `RFC Calls and Queues`.
 
     mv_mode = cs_mode-trfc.

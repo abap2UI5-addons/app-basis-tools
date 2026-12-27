@@ -1544,9 +1544,8 @@ CLASS z2ui5_cl_asc_transfer IMPLEMENTATION.
 
     TRY.
         SELECT COUNT(*)
-          FROM (lv_tabname)
-          WHERE (lv_where)
-          INTO @result.
+          FROM (lv_tabname) INTO result
+          WHERE (lv_where).
       CATCH cx_root INTO lx_error.
         raise( |{ lv_tabname } cannot be read: { lx_error->get_text( ) }| ).
     ENDTRY.
@@ -1577,11 +1576,9 @@ CLASS z2ui5_cl_asc_transfer IMPLEMENTATION.
 
     TRY.
         SELECT *
-          FROM (lv_tabname)
+          FROM (lv_tabname) UP TO max_rows ROWS INTO TABLE <rows>
           WHERE (lv_where)
-          ORDER BY PRIMARY KEY
-          INTO TABLE @<rows>
-          UP TO @max_rows ROWS.
+          ORDER BY PRIMARY KEY.
       CATCH cx_root INTO lx_error.
         raise( |{ lv_tabname } cannot be read: { lx_error->get_text( ) }| ).
     ENDTRY.
@@ -1888,14 +1885,14 @@ CLASS z2ui5_cl_asc_transfer IMPLEMENTATION.
 
         IF <delete> IS NOT INITIAL.
           " sy-subrc 4 only means a row was no longer in the database
-          DELETE (lv_tabname) FROM TABLE @<delete>.
+          DELETE (lv_tabname) FROM TABLE <delete>.
         ENDIF.
 
         IF <write> IS NOT INITIAL.
           IF result-mode = cs_mode-insert_new.
-            INSERT (lv_tabname) FROM TABLE @<write>.
+            INSERT (lv_tabname) FROM TABLE <write>.
           ELSE.
-            MODIFY (lv_tabname) FROM TABLE @<write>.
+            MODIFY (lv_tabname) FROM TABLE <write>.
           ENDIF.
           lv_subrc = sy-subrc.
         ENDIF.
